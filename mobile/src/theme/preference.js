@@ -1,5 +1,5 @@
 const themePreferenceValues = ["light", "dark", "system"];
-const THEME_STORAGE_KEY = "vaxinsight.themePreference";
+const THEME_STORAGE_KEY = "VaxInfo.themePreference";
 
 function isValidThemePreference(value) {
   return themePreferenceValues.includes(value);

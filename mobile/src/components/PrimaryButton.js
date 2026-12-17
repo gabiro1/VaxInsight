@@ -49,7 +49,7 @@ export function SecondaryButton({ label, onPress, loading = false, disabled = fa
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.orange} />
+         <ActivityIndicator color={colors.primaryAccent} />
       ) : (
         <AppText style={styles.secondaryLabel}>{label}</AppText>
       )}
@@ -103,7 +103,7 @@ const createStyles = (colors) => StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.pill,
-    backgroundColor: colors.orange,
+    backgroundColor: colors.primaryAccent,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -122,16 +122,16 @@ const createStyles = (colors) => StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.orange,
+    borderColor: colors.primaryAccent,
     alignItems: "center",
     justifyContent: "center",
   },
   secondaryLabel: {
-    color: colors.orange,
+    color: colors.primaryAccent,
     fontFamily: typography.family.bodySemibold,
     fontSize: 15,
   },
-  pressedSecondary: { backgroundColor: colors.orangeLight },
+  pressedSecondary: { backgroundColor: colors.accentBackground },
   disabledSecondary: { opacity: 0.45 },
   danger: {
     minHeight: 52,
@@ -147,7 +147,7 @@ const createStyles = (colors) => StyleSheet.create({
     fontSize: 15,
   },
   textLabel: {
-    color: colors.orange,
+    color: colors.primaryAccent,
     fontFamily: typography.family.bodySemibold,
     fontSize: 14,
   },

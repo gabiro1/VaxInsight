@@ -1,14 +1,15 @@
 from html import escape
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_current_user, require_permissions
+from app.api.dependencies import require_authenticated_user, require_permissions
 from app.api.docs import documented_responses
 from app.core.config import settings
 from app.core.permissions import Permission
+from app.core.security import password_strength_error
 from app.database.dependencies import get_db
 from app.models.user import User, UserRole
 from app.schemas.auth import (
@@ -56,7 +57,11 @@ from app.services.auth import (
     request_password_reset,
     verify_email,
 )
-from app.services.email import EmailDeliveryError, mobile_action_url
+from app.services.email import (
+    EmailDeliveryError,
+    EmailRecipientRejectedError,
+    mobile_action_url,
+)
 from app.services.rate_limit import enforce_rate_limit
 from app.services.sessions import (
     InvalidRefreshToken,
@@ -80,34 +85,139 @@ role_manage_dependency = require_permissions(Permission.ROLE_MANAGE)
 def invitation_landing_page(
     token: str = Query(..., min_length=32, max_length=512),
 ):
-    """Render a clickable browser handoff for email clients and Expo Go."""
+    """Render the browser invitation form for desktop and mobile browsers."""
 
+    return _invitation_page(token)
+
+
+def _invitation_page(
+    token: str,
+    *,
+    error_message: str | None = None,
+    success: bool = False,
+    response_status: int = status.HTTP_200_OK,
+) -> HTMLResponse:
+    """Render a no-store invitation page without exposing session tokens."""
+
+    safe_token = escape(token, quote=True)
     mobile_url = mobile_action_url("invite", token)
-    if mobile_url is None:
-        return HTMLResponse(
-            content=(
-                "<!doctype html><html><body>"
-                "<h1>Invitation link unavailable</h1>"
-                "<p>Open this invitation from a configured VaxInsight app.</p>"
-                "</body></html>"
-            ),
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            headers={"Cache-Control": "no-store"},
+    mobile_link = (
+        f'<p><a href="{escape(mobile_url, quote=True)}">'
+        "Open this invitation in the VaxInfo mobile app</a></p>"
+        if mobile_url
+        else ""
+    )
+    error_html = (
+        f'<p class="error" role="alert">{escape(error_message)}</p>'
+        if error_message
+        else ""
+    )
+    body = (
+        "<h1>VaxInfo invitation</h1>"
+        "<p>Your invitation is ready. Create a password to activate your account.</p>"
+        f"{error_html}"
+        "<form method=\"post\" action=\"\">"
+        f'<input type="hidden" name="token" value="{safe_token}">'
+        "<label for=\"password\">Password</label>"
+        '<input id="password" name="password" type="password" '
+        'minlength="12" maxlength="128" autocomplete="new-password" required>'
+        "<label for=\"confirm_password\">Confirm password</label>"
+        '<input id="confirm_password" name="confirm_password" type="password" '
+        'minlength="12" maxlength="128" autocomplete="new-password" required>'
+        '<p class="hint">Use 8 to 128 characters with uppercase, lowercase, '
+        "a number, and a special character.</p>"
+        '<button type="submit">Activate account</button>'
+        "</form>"
+        f"{mobile_link}"
+    )
+    if success:
+        body = (
+            "<h1>Account activated</h1>"
+            "<p>Your VaxInfo account is ready. You can now sign in with "
+            "the email address from your invitation and the password you created.</p>"
         )
 
-    safe_mobile_url = escape(mobile_url, quote=True)
     return HTMLResponse(
         content=(
-            "<!doctype html><html><head><meta name=\"viewport\" "
-            "content=\"width=device-width,initial-scale=1\"></head><body>"
-            "<h1>VaxInsight invitation</h1>"
-            "<p>Your invitation is ready. Open it in the VaxInsight app to "
-            "choose a password.</p>"
-            f"<p><a href=\"{safe_mobile_url}\">Open invitation in VaxInsight</a></p>"
-            "</body></html>"
+            "<!doctype html><html lang=\"en\"><head>"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>VaxInfo invitation</title>"
+            "<style>"
+            "body{font-family:Arial,sans-serif;background:#f3eee3;color:#111;"
+            "margin:0;padding:24px}main{max-width:480px;margin:8vh auto;background:#fff;"
+            "padding:28px;border-radius:16px;box-shadow:0 8px 30px #0002}"
+            "label{display:block;font-weight:600;margin:18px 0 6px}"
+            "input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d8d0c5;"
+            "border-radius:8px;font-size:16px}button{margin-top:22px;width:100%;padding:13px;"
+            "border:0;border-radius:999px;background:#d9541e;color:#fff;font-size:16px;"
+            "font-weight:700}.hint{color:#665f56;font-size:13px}.error{color:#a52d24;"
+            "background:#f9e5e1;padding:12px;border-radius:8px}a{color:#b64116}"
+            "</style></head><body><main>"
+            f"{body}"
+            "</main></body></html>"
         ),
+        status_code=response_status,
         headers={"Cache-Control": "no-store"},
     )
+
+
+@router.post(
+    "/accept-invitation",
+    response_class=HTMLResponse,
+    include_in_schema=False,
+)
+def accept_invitation_browser(
+    request: Request,
+    token: str = Form(...),
+    password: str = Form(...),
+    confirm_password: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    """Accept an invitation from the browser without returning API tokens."""
+
+    if not 32 <= len(token) <= 512:
+        return _invitation_page(
+            token,
+            error_message="This invitation link is invalid or incomplete.",
+            response_status=status.HTTP_400_BAD_REQUEST,
+        )
+    password_error = password_strength_error(password)
+    if password_error:
+        return _invitation_page(
+            token,
+            error_message=password_error,
+            response_status=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        )
+    if password != confirm_password:
+        return _invitation_page(
+            token,
+            error_message="The passwords do not match.",
+            response_status=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        )
+
+    enforce_rate_limit(
+        db,
+        request,
+        scope="invitation_accept",
+        limit=settings.INVITATION_RATE_LIMIT,
+    )
+
+    try:
+        accept_invitation(db, token, password)
+    except EmailAlreadyRegistered:
+        return _invitation_page(
+            token,
+            error_message="An account with this invitation already exists.",
+            response_status=status.HTTP_409_CONFLICT,
+        )
+    except InvalidInvitation:
+        return _invitation_page(
+            token,
+            error_message="This invitation is invalid or expired.",
+            response_status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    return _invitation_page(token, success=True)
 
 
 @router.post(
@@ -158,6 +268,14 @@ def register(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="An account with this email already exists",
+        ) from None
+    except EmailRecipientRejectedError:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                "We could not deliver a verification email to this address. "
+                "Use an email address you can access."
+            ),
         ) from None
     except EmailDeliveryError:
         raise HTTPException(
@@ -251,17 +369,37 @@ def create_account_invitation(
         identity=invitation_data.email,
     )
 
+    account_action_base_url = settings.ACCOUNT_ACTION_BASE_URL
+    if not account_action_base_url:
+        if settings.APP_ENV == "production":
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Invitation browser link is not configured",
+            )
+        account_action_base_url = (
+            f"{str(request.base_url).rstrip('/')}/api/v1/auth"
+        )
+
     try:
         invitation = create_invitation(
             db,
             email=invitation_data.email,
             role=invitation_data.role,
             invited_by=current_user,
+            account_action_base_url=account_action_base_url,
         )
     except EmailAlreadyRegistered:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="An account with this email already exists",
+        ) from None
+    except EmailRecipientRejectedError:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                "We could not deliver an invitation to this address. "
+                "Use an email address the invitee can access."
+            ),
         ) from None
     except (EmailDeliveryError, InvalidInvitation):
         raise HTTPException(
@@ -381,7 +519,7 @@ def refresh_tokens(
 )
 def logout(
     token_data: LogoutRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     revoke_refresh_token(db, token_data.refresh_token, current_user)
@@ -399,7 +537,7 @@ def logout(
     tags=["Accounts"],
 )
 def logout_all(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     revoke_all_sessions(db, current_user.id)
@@ -433,7 +571,7 @@ def logout_all(
 )
 def change_my_password(
     password_data: PasswordChange,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     try:
@@ -636,7 +774,7 @@ def resend_email_verification(
 )
 def update_my_profile(
     profile_data: ProfileUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     email_changed = (
@@ -690,7 +828,7 @@ def update_my_profile(
     tags=["Accounts"],
 )
 def delete_my_account(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     try:
@@ -836,7 +974,7 @@ def update_account_role(
     responses=documented_responses(status.HTTP_401_UNAUTHORIZED),
     tags=["Authentication"],
 )
-def token_check(current_user: User = Depends(get_current_user)):
+def token_check(current_user: User = Depends(require_authenticated_user)):
     """Verify the authenticated user's access token."""
 
     return {
@@ -856,7 +994,7 @@ def token_check(current_user: User = Depends(get_current_user)):
     responses=documented_responses(status.HTTP_401_UNAUTHORIZED),
     tags=["Accounts"],
 )
-def get_my_profile(current_user: User = Depends(get_current_user)):
+def get_my_profile(current_user: User = Depends(require_authenticated_user)):
     """Retrieve the currently authenticated user's profile."""
 
     return current_user

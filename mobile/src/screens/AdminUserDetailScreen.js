@@ -13,6 +13,7 @@ import { AppText } from "../components/AppText";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
+import { InvalidRouteState } from "../components/InvalidRouteState";
 import { PrimaryButton, SecondaryButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
 import { useAuth } from "../context/AuthContext";
@@ -107,6 +108,7 @@ export function AdminUserDetailScreen({ navigation, route }) {
   };
 
   if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
+  if (!userId) return <InvalidRouteState navigation={navigation} title={t.adminUserDetails} />;
   if (loading && !account) return <FullScreenLoader label={t.loading} />;
   if (error && !account) {
     return (

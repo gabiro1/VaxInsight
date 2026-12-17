@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_current_user
+from app.api.dependencies import require_authenticated_user
 from app.api.docs import documented_responses
 from app.database.dependencies import get_db
 from app.models.user import User
@@ -32,8 +32,8 @@ router = APIRouter()
     response_description="The authenticated user's notification preferences.",
     summary="Get notification preferences",
     description=(
-        "Return the authenticated user's cadence for new published vaccine-content "
-        "notifications, creating the daily default when necessary."
+        "Return the authenticated user's cadence for published vaccine-content and "
+        "post-analysis reminder notifications, creating the daily default when necessary."
     ),
     responses=documented_responses(
         status.HTTP_401_UNAUTHORIZED,
@@ -42,7 +42,7 @@ router = APIRouter()
     tags=["Notifications"],
 )
 def get_preferences(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     try:
@@ -60,7 +60,10 @@ def get_preferences(
     status_code=status.HTTP_200_OK,
     response_description="The updated notification preferences.",
     summary="Update notification preferences",
-    description="Set the authenticated user's notification cadence.",
+    description=(
+        "Set the authenticated user's cadence for content and post-analysis reminder "
+        "notifications."
+    ),
     responses=documented_responses(
         status.HTTP_401_UNAUTHORIZED,
         status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -70,7 +73,7 @@ def get_preferences(
 )
 def update_preferences(
     preference_data: NotificationPreferencesUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     try:
@@ -105,7 +108,7 @@ def update_preferences(
 )
 def register_device(
     device_data: NotificationDeviceRegistration,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     try:
@@ -139,7 +142,7 @@ def register_device(
 )
 def delete_device(
     device_id: UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     try:

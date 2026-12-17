@@ -4,6 +4,9 @@ from typing import Any
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.models.questions import VaccineQuestion
+from app.models.fact_check import FactCheckRevision, FactCheckResolution
+from app.services.fact_checks import visible_approval_conditions
 from app.models.auth import Invitation, RefreshSession
 from app.models.narrative import Narrative
 from app.models.review import (
@@ -196,6 +199,17 @@ def get_dashboard_summary(db: Session) -> dict[str, Any]:
     }
 
 
+def get_owner_question_counts(db: Session, owner_id) -> dict[str, int]:
+    question_counts = dict(db.execute(select(VaccineQuestion.status, func.count(VaccineQuestion.id))
+        .where(VaccineQuestion.asked_by_user_id == owner_id, VaccineQuestion.is_guest.is_(False),
+               VaccineQuestion.mode == "private_human")
+        .group_by(VaccineQuestion.status)).all())
+    return {
+        "pending_human_questions": question_counts.get("awaiting_review", 0),
+        "answered_human_questions": question_counts.get("responded", 0),
+    }
+
+
 def get_personal_dashboard_summary(
     db: Session,
     *,
@@ -204,7 +218,13 @@ def get_personal_dashboard_summary(
 ) -> dict[str, Any]:
     """Return only activity and status data owned by one authenticated account."""
 
-    owner_filter = Narrative.submitted_by_id == owner_id
+    owner_filter = and_(Narrative.submitted_by_id == owner_id, Narrative.is_guest.is_(False))
+    approved = db.scalar(select(func.count(func.distinct(Narrative.id)))
+        .select_from(FactCheckRevision).join(Narrative).where(*visible_approval_conditions(owner_id)))
+    resolved = db.scalar(select(func.count(func.distinct(Narrative.id)))
+        .select_from(FactCheckResolution).join(FactCheckRevision).join(Narrative)
+        .where(*visible_approval_conditions(owner_id)))
+    questions = get_owner_question_counts(db, owner_id)
     active_assignment = NarrativeAssignment.status == AssignmentStatus.ACTIVE.value
     review_in_progress = NarrativeAssignment.review_status.in_(
         (
@@ -248,6 +268,30 @@ def get_personal_dashboard_summary(
         or 0
     )
 
+    today = datetime.now(UTC).date()
+    week_start = today - timedelta(days=today.weekday())
+    activity_by_day = []
+    for offset in range(7):
+        day = week_start + timedelta(days=offset)
+        day_start = datetime(day.year, day.month, day.day, tzinfo=UTC)
+        day_end = day_start + timedelta(days=1)
+        day_count = (
+            db.scalar(
+                select(func.count(Narrative.id)).where(
+                    owner_filter,
+                    Narrative.submitted_at >= day_start,
+                    Narrative.submitted_at < day_end,
+                )
+            )
+            or 0
+        )
+        activity_by_day.append(
+            {
+                "label": day.strftime("%a"),
+                "value": day_count,
+            }
+        )
+
     recent_rows = db.execute(
         select(Narrative, NarrativeAssignment.review_status)
         .outerjoin(
@@ -267,7 +311,17 @@ def get_personal_dashboard_summary(
             "submitted": submitted,
             "under_review": under_review,
             "reviewed": reviewed,
+            "approved_private_replies": approved,
+            "resolved_private_narratives": resolved,
+            **questions,
         },
+        "activity_by_day": activity_by_day,
+        "activity_range": (
+            f"{week_start.strftime('%d %b')} - "
+            f"{(week_start + timedelta(days=6)).strftime('%d %b')}"
+        ),
+        "activity_today_label": today.strftime("%A"),
+        "activity_today_value": activity_by_day[today.weekday()]["value"],
         "recent_narratives": [
             {
                 "id": narrative.id,

@@ -11,6 +11,12 @@ from pydantic import (
     model_validator,
 )
 
+from app.core.security import (
+    PASSWORD_MAX_LENGTH,
+    PASSWORD_MIN_LENGTH,
+    validate_password_strength,
+)
+
 UserRoleValue = Literal["community_member", "chw", "reviewer", "administrator"]
 StaffRoleValue = Literal["chw", "reviewer", "administrator"]
 
@@ -30,13 +36,16 @@ class UserRegister(BaseModel):
         examples=["person@example.com"],
     )
     password: str = Field(
-        min_length=12,
-        max_length=128,
-        description="Account password; must contain 12 to 128 characters.",
+        min_length=PASSWORD_MIN_LENGTH,
+        max_length=PASSWORD_MAX_LENGTH,
+        description=(
+            "Account password; must contain 8 to 128 characters, including "
+            "uppercase, lowercase, number, and special characters."
+        ),
     )
     confirm_password: str = Field(
-        min_length=12,
-        max_length=128,
+        min_length=PASSWORD_MIN_LENGTH,
+        max_length=PASSWORD_MAX_LENGTH,
         description="The password repeated for confirmation.",
     )
 
@@ -53,6 +62,11 @@ class UserRegister(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return str(value).strip().lower()
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        return validate_password_strength(value)
 
     @model_validator(mode="after")
     def passwords_match(self):
@@ -158,10 +172,15 @@ class InvitationAccept(BaseModel):
         description="Single-use invitation token received through email.",
     )
     password: str = Field(
-        min_length=12,
-        max_length=128,
+        min_length=PASSWORD_MIN_LENGTH,
+        max_length=PASSWORD_MAX_LENGTH,
         description="Password for the newly created account.",
     )
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        return validate_password_strength(value)
 
 
 class InvitationResponse(BaseModel):
@@ -190,14 +209,22 @@ class LogoutRequest(BaseModel):
 class PasswordChange(BaseModel):
     current_password: str = Field(
         min_length=1,
-        max_length=128,
+        max_length=PASSWORD_MAX_LENGTH,
         description="Current account password.",
     )
     new_password: str = Field(
-        min_length=12,
-        max_length=128,
-        description="Replacement password; must contain 12 to 128 characters.",
+        min_length=PASSWORD_MIN_LENGTH,
+        max_length=PASSWORD_MAX_LENGTH,
+        description=(
+            "Replacement password; must contain 8 to 128 characters, including "
+            "uppercase, lowercase, number, and special characters."
+        ),
     )
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str) -> str:
+        return validate_password_strength(value)
 
 
 class PasswordResetRequest(BaseModel):
@@ -233,10 +260,18 @@ class PasswordResetConfirm(BaseModel):
         description="Single-use password-reset token received through email.",
     )
     new_password: str = Field(
-        min_length=12,
-        max_length=128,
-        description="Replacement password; must contain 12 to 128 characters.",
+        min_length=PASSWORD_MIN_LENGTH,
+        max_length=PASSWORD_MAX_LENGTH,
+        description=(
+            "Replacement password; must contain 8 to 128 characters, including "
+            "uppercase, lowercase, number, and special characters."
+        ),
     )
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str) -> str:
+        return validate_password_strength(value)
 
 
 class EmailVerificationRequest(BaseModel):

@@ -1,5 +1,6 @@
 import { NavigationContainer, DarkTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useEffect } from "react";
 import { View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 
@@ -7,7 +8,13 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { AuthChoiceScreen } from "../screens/AuthChoiceScreen";
+import { PrivateFactChecksScreen } from "../screens/PrivateFactChecksScreen";
+import { staffRole } from "../utils/privateFactCheck";
+import { GuestQuestionScreen } from "../screens/GuestQuestionScreen";
+import { AskHumanScreen, HumanQueueScreen } from "../screens/HumanQuestionScreens";
+import { mayAsk, mayReview } from "../utils/humanQuestions";
 import { HomeScreen } from "../screens/HomeScreen";
+import { InitializationFailureScreen } from "../screens/InitializationFailureScreen";
 import { OfficialVaccineInfoScreen } from "../screens/OfficialVaccineInfoScreen";
 import { ResourcesScreen } from "../screens/ResourcesScreen";
 import { VaccineArticleDetailScreen } from "../screens/VaccineArticleDetailScreen";
@@ -18,34 +25,56 @@ import { RegisterScreen } from "../screens/RegisterScreen";
 import { VerifyEmailScreen } from "../screens/VerifyEmailScreen";
 import { InvitationAcceptScreen } from "../screens/InvitationAcceptScreen";
 import { AccountScreen } from "../screens/AccountScreen";
+import { EditPersonalDetailsScreen } from "../screens/EditPersonalDetailsScreen";
+import { SettingsScreen } from "../screens/SettingsScreen";
+import { HelpSupportScreen } from "../screens/HelpSupportScreen";
+import { NotificationInboxScreen } from "../screens/NotificationInboxScreen";
+import { NotificationSettingsScreen } from "../screens/NotificationSettingsScreen";
 import { AdminAccessDeniedScreen } from "../screens/AdminAccessDeniedScreen";
 import { AdminAuditScreen } from "../screens/AdminAuditScreen";
 import { AdminDashboardScreen } from "../screens/AdminDashboardScreen";
+import { AdminAssignmentManagementScreen } from "../screens/AdminAssignmentManagementScreen";
 import { AdminInvitationDetailScreen } from "../screens/AdminInvitationDetailScreen";
 import { AdminInvitationsScreen } from "../screens/AdminInvitationsScreen";
 import { AdminInviteScreen } from "../screens/AdminInviteScreen";
+import { AdminNarrativeImportScreen } from "../screens/AdminNarrativeImportScreen";
 import { AdminPermissionsScreen } from "../screens/AdminPermissionsScreen";
 import { AdminRoleDetailScreen } from "../screens/AdminRoleDetailScreen";
 import { AdminRolesScreen } from "../screens/AdminRolesScreen";
 import { AdminUserDetailScreen } from "../screens/AdminUserDetailScreen";
 import { AdminUsersScreen } from "../screens/AdminUsersScreen";
+import { FaqDesk } from "../screens/FaqScreens";
+import { ArticleReportsScreen } from "../screens/ArticleReportScreens";
+import { mayReport } from "../utils/articleReports";
 import { AdminVaccineContentScreen } from "../screens/AdminVaccineContentScreen";
 import { SessionExpiredScreen } from "../screens/SessionExpiredScreen";
 import { NarrativeListScreen } from "../screens/NarrativeListScreen";
 import { NarrativeComposerScreen } from "../screens/NarrativeComposerScreen";
 import { NarrativeDetailScreen } from "../screens/NarrativeDetailScreen";
 import { NarrativeHistoryScreen } from "../screens/NarrativeHistoryScreen";
-import { ReviewQueueScreen } from "../screens/ReviewQueueScreen";
-import { ReviewDetailScreen } from "../screens/ReviewDetailScreen";
-import { ReviewHistoryScreen } from "../screens/ReviewHistoryScreen";
+import { TrackNarrativeScreen } from "../screens/TrackNarrativeScreen";
+import { ApprovedNarrativesScreen } from "../screens/ApprovedNarrativesScreen";
 import { QuestionComposerScreen } from "../screens/QuestionComposerScreen";
 import { QuestionDetailScreen } from "../screens/QuestionDetailScreen";
 import { QuestionListScreen } from "../screens/QuestionListScreen";
-import { QuestionReviewDetailScreen } from "../screens/QuestionReviewDetailScreen";
 import { QuestionReviewQueueScreen } from "../screens/QuestionReviewQueueScreen";
+import { QuestionReviewDetailScreen } from "../screens/QuestionReviewDetailScreen";
+import { AnalysisAboutScreen } from "../screens/AnalysisAboutScreen";
+import { AnalysisExplanationScreen } from "../screens/AnalysisExplanationScreen";
+import { AnalysisGlobalExplanationScreen } from "../screens/AnalysisGlobalExplanationScreen";
+import { AnalysisInsightsScreen } from "../screens/AnalysisInsightsScreen";
+import { AnalysisPredictionScreen } from "../screens/AnalysisPredictionScreen";
+import { AnalysisResultsScreen } from "../screens/AnalysisResultsScreen";
+import { ReviewQueueScreen } from "../screens/ReviewQueueScreen";
+import { ReviewDetailScreen } from "../screens/ReviewDetailScreen";
+import { ReviewHistoryScreen } from "../screens/ReviewHistoryScreen";
 import { WelcomeScreen } from "../screens/WelcomeScreen";
 import { FullScreenLoader } from "../components/StateView";
-import { BottomTabBar, isMainRoute } from "../components/BottomTabBar";
+import {
+  BottomTabBar,
+  isMainRoute,
+  isPublicMainRoute,
+} from "../components/BottomTabBar";
 
 const Stack = createNativeStackNavigator();
 
@@ -53,16 +82,37 @@ function withAuthenticatedShell(ScreenComponent) {
   return function AuthenticatedShell(props) {
     const { user } = useAuth();
     const routeName = props.route?.name;
-    const primaryRoute = user?.role === "reviewer" ? "ReviewQueue" : "NarrativeList";
-    const questionRoute = user?.role === "reviewer" ? "QuestionReviewQueue" : null;
+    const primaryRoute =
+      user?.role === "reviewer"
+        ? "ReviewQueue"
+        : user?.role === "administrator"
+          ? "Admin"
+          : "NarrativeList";
     return (
       <View style={{ flex: 1 }}>
         <ScreenComponent {...props} />
-        {isMainRoute(routeName, primaryRoute, questionRoute) ? (
+        {isMainRoute(routeName, primaryRoute) ? (
           <BottomTabBar
             navigation={props.navigation}
             primaryRoute={primaryRoute}
-            questionRoute={questionRoute}
+            routeName={routeName}
+          />
+        ) : null}
+      </View>
+    );
+  };
+}
+
+function withPublicShell(ScreenComponent) {
+  return function PublicShell(props) {
+    const routeName = props.route?.name;
+    return (
+      <View style={{ flex: 1 }}>
+        <ScreenComponent {...props} />
+        {isPublicMainRoute(routeName) ? (
+          <BottomTabBar
+            guest
+            navigation={props.navigation}
             routeName={routeName}
           />
         ) : null}
@@ -77,20 +127,42 @@ const AuthenticatedOfficialVaccineInfoScreen = withAuthenticatedShell(
 );
 const AuthenticatedAccountScreen = withAuthenticatedShell(AccountScreen);
 const AuthenticatedResourcesScreen = withAuthenticatedShell(ResourcesScreen);
-const AuthenticatedAdminDashboardScreen = withAuthenticatedShell(AdminDashboardScreen);
-const AuthenticatedNarrativeListScreen = withAuthenticatedShell(NarrativeListScreen);
-const AuthenticatedReviewQueueScreen = withAuthenticatedShell(ReviewQueueScreen);
-const AuthenticatedQuestionListScreen = withAuthenticatedShell(QuestionListScreen);
-const AuthenticatedQuestionReviewQueueScreen = withAuthenticatedShell(QuestionReviewQueueScreen);
+const AuthenticatedApprovedNarrativesScreen = withAuthenticatedShell(
+  ApprovedNarrativesScreen,
+);
+const AuthenticatedAdminDashboardScreen =
+  withAuthenticatedShell(AdminDashboardScreen);
+const AuthenticatedNarrativeListScreen =
+  withAuthenticatedShell(NarrativeListScreen);
+const AuthenticatedReviewQueueScreen =
+  withAuthenticatedShell(ReviewQueueScreen);
+const AuthenticatedSettingsScreen = withAuthenticatedShell(SettingsScreen);
+const PublicHomeScreen = withPublicShell(HomeScreen);
+const PublicVaccineInfoScreen = withPublicShell(OfficialVaccineInfoScreen);
+const PublicAccountScreen = withPublicShell(AccountScreen);
+const PublicMoreScreen = withPublicShell(AccountScreen);
+const PublicQuestionComposerScreen = withPublicShell(QuestionComposerScreen);
+const PublicNarrativeComposerScreen = withPublicShell(NarrativeComposerScreen);
+
+function canResumePendingDestination(user, destination) {
+  if (!destination?.name) return false;
+  if (destination.name === "NarrativeComposer") {
+    return ["community_member", "chw", "administrator"].includes(user?.role);
+  }
+  if (destination.name === "QuestionComposer") {
+    return ["community_member", "chw", "reviewer"].includes(user?.role);
+  }
+  return false;
+}
 
 const linking = {
-  prefixes: ["vaxinsight://", "exp://"],
+  prefixes: ["VaxInfo://", "exp://"],
   config: {
-      screens: {
-        Welcome: "",
-        PasswordResetConfirm: "reset-password/:token",
-        InvitationAccept: "invite/:token",
-      },
+    screens: {
+      Welcome: "",
+      PasswordResetConfirm: "reset-password/:token",
+      InvitationAccept: "invite/:token",
+    },
   },
 };
 
@@ -121,91 +193,288 @@ function LoadingScreen() {
 }
 
 export function RootNavigator() {
-  const { session, sessionExpired, pendingEmailVerification, ready } = useAuth();
+  const {
+    user,
+    session,
+    sessionExpired,
+    initializationError,
+    retryInitialization,
+    pendingAuthDestination,
+    pendingEmailVerification,
+    consumePendingAuthentication,
+    ready,
+  } = useAuth();
   const { colors, isDark } = useTheme();
 
+  const canResumeDestination = canResumePendingDestination(
+    session?.user,
+    pendingAuthDestination,
+  );
+  const authenticatedInitialRoute = canResumeDestination
+    ? pendingAuthDestination.name
+    : "Home";
+  const initialRouteName = sessionExpired
+    ? "SessionExpired"
+    : pendingEmailVerification
+      ? "VerifyEmail"
+      : session
+        ? authenticatedInitialRoute
+        : "Welcome";
+
+  useEffect(() => {
+    if (session && pendingAuthDestination) consumePendingAuthentication();
+  }, [consumePendingAuthentication, pendingAuthDestination, session]);
+
   if (!ready) return <LoadingScreen />;
+  if (initializationError) {
+    return <InitializationFailureScreen onRetry={retryInitialization} />;
+  }
 
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
       <NavigationContainer linking={linking} theme={getNavigationTheme(colors)}>
-      <Stack.Navigator
-        key={sessionExpired ? "expired" : pendingEmailVerification ? "email-verification" : session ? "authenticated" : "guest"}
-        screenOptions={{
-          headerShown: false,
-          animation: "slide_from_right",
-          contentStyle: { backgroundColor: colors.background },
-          gestureEnabled: true,
-        }}
-      >
-        {sessionExpired ? (
-          <Stack.Screen name="SessionExpired" component={SessionExpiredScreen} />
-        ) : pendingEmailVerification ? (
+        <Stack.Navigator
+          initialRouteName={initialRouteName}
+          key={
+            sessionExpired
+              ? "expired"
+              : pendingEmailVerification
+                ? "email-verification"
+                : session
+                  ? "authenticated"
+                  : "guest"
+          }
+          screenOptions={{
+            headerShown: false,
+            animation: "slide_from_right",
+            contentStyle: { backgroundColor: colors.background },
+            gestureEnabled: true,
+          }}
+        >
+          {sessionExpired ? (
+            <Stack.Screen
+              name="SessionExpired"
+              component={SessionExpiredScreen}
+            />
+          ) : pendingEmailVerification ? (
+            <Stack.Screen
+              initialParams={{ email: pendingEmailVerification }}
+              name="VerifyEmail"
+              component={VerifyEmailScreen}
+            />
+          ) : session ? (
+            <>
+              <Stack.Screen name="Home" component={AuthenticatedHomeScreen} />
+              {mayAsk(user) && <Stack.Screen name="AskHuman" component={AskHumanScreen} />}
+              {mayReview(user) && <Stack.Screen name="ReviewFaqs" component={FaqDesk}/>}
+              {mayReport(user,true) && <Stack.Screen name="ManageFaqs" component={FaqDesk}/>}
+              {mayReview(user) && <Stack.Screen name="HumanQueue" component={HumanQueueScreen} />}
+              {staffRole(user) && <Stack.Screen name="PrivateFactChecks" component={PrivateFactChecksScreen} />}
+              <Stack.Screen
+                name="VaccineInfo"
+                component={AuthenticatedOfficialVaccineInfoScreen}
+              />
+              <Stack.Screen
+                name="VaccineArticleDetail"
+                component={VaccineArticleDetailScreen}
+              />
+              <Stack.Screen
+                name="Resources"
+                component={AuthenticatedResourcesScreen}
+              />
+              <Stack.Screen
+                name="ApprovedNarratives"
+                component={AuthenticatedApprovedNarrativesScreen}
+              />
+              <Stack.Screen
+                name="Account"
+                component={AuthenticatedAccountScreen}
+              />
+              <Stack.Screen
+                name="EditPersonalDetails"
+                component={EditPersonalDetailsScreen}
+              />
+              <Stack.Screen name="Settings" component={AuthenticatedSettingsScreen} />
+              <Stack.Screen name="HelpSupport" component={HelpSupportScreen} />
+              <Stack.Screen
+                name="Notifications"
+                component={NotificationInboxScreen}
+              />
+              <Stack.Screen
+                name="NotificationSettings"
+                component={NotificationSettingsScreen}
+              />
+              <Stack.Screen
+                name="Admin"
+                component={AuthenticatedAdminDashboardScreen}
+              />
+              <Stack.Screen name="AdminAssignments" component={AdminAssignmentManagementScreen} />
+              <Stack.Screen name="AdminUsers" component={AdminUsersScreen} />
+              <Stack.Screen
+                name="AdminUserDetail"
+                component={AdminUserDetailScreen}
+              />
+              <Stack.Screen name="AdminInvite" component={AdminInviteScreen} />
+              <Stack.Screen
+                name="AdminNarrativeImport"
+                component={AdminNarrativeImportScreen}
+              />
+              <Stack.Screen
+                name="AdminInvitations"
+                component={AdminInvitationsScreen}
+              />
+              <Stack.Screen
+                name="AdminInvitationDetail"
+                component={AdminInvitationDetailScreen}
+              />
+              <Stack.Screen name="AdminAudit" component={AdminAuditScreen} />
+              <Stack.Screen name="AdminRoles" component={AdminRolesScreen} />
+              <Stack.Screen
+                name="AdminRoleDetail"
+                component={AdminRoleDetailScreen}
+              />
+              <Stack.Screen
+                name="AdminPermissions"
+                component={AdminPermissionsScreen}
+              />
+              {mayReport(user,true) && <Stack.Screen name="ArticleReports" component={ArticleReportsScreen} />}
+              <Stack.Screen
+                name="AdminContent"
+                component={AdminVaccineContentScreen}
+              />
+              <Stack.Screen
+                name="AdminAccessDenied"
+                component={AdminAccessDeniedScreen}
+              />
+              <Stack.Screen
+                name="NarrativeList"
+                component={AuthenticatedNarrativeListScreen}
+              />
+              <Stack.Screen
+                name="NarrativeComposer"
+                component={NarrativeComposerScreen}
+              />
+              <Stack.Screen
+                name="NarrativeDetail"
+                component={NarrativeDetailScreen}
+              />
+              <Stack.Screen
+                name="NarrativeHistory"
+                component={NarrativeHistoryScreen}
+              />
+              <Stack.Screen
+                name="ReviewQueue"
+                component={AuthenticatedReviewQueueScreen}
+              />
+              <Stack.Screen
+                name="ReviewDetail"
+                component={ReviewDetailScreen}
+              />
+              <Stack.Screen
+                name="ReviewHistory"
+                component={ReviewHistoryScreen}
+              />
+              <Stack.Screen
+                name="QuestionList"
+                component={QuestionListScreen}
+              />
+              <Stack.Screen
+                name="QuestionComposer"
+                component={QuestionComposerScreen}
+              />
+              <Stack.Screen
+                name="QuestionDetail"
+                component={QuestionDetailScreen}
+              />
+              <Stack.Screen name="QuestionReviewQueue" component={QuestionReviewQueueScreen} />
+              <Stack.Screen name="QuestionReviewDetail" component={QuestionReviewDetailScreen} />
+              <Stack.Screen
+                name="AnalysisInsights"
+                component={AnalysisInsightsScreen}
+              />
+              <Stack.Screen
+                name="AnalysisPrediction"
+                component={AnalysisPredictionScreen}
+              />
+              <Stack.Screen
+                name="AnalysisResults"
+                component={AnalysisResultsScreen}
+              />
+              <Stack.Screen
+                name="AnalysisExplanation"
+                component={AnalysisExplanationScreen}
+              />
+              <Stack.Screen
+                name="AnalysisGlobalExplanation"
+                component={AnalysisGlobalExplanationScreen}
+              />
+              <Stack.Screen
+                name="AnalysisAbout"
+                component={AnalysisAboutScreen}
+              />
+            </>
+          ) : (
+            <>
+              <Stack.Screen
+                name="Welcome"
+                component={WelcomeScreen}
+                options={{ animation: "fade" }}
+              />
+              <Stack.Screen name="AuthChoice" component={AuthChoiceScreen} />
+              <Stack.Screen name="Home" component={PublicHomeScreen} />
+              <Stack.Screen
+                name="VaccineInfo"
+                component={PublicVaccineInfoScreen}
+              />
+              <Stack.Screen
+                name="VaccineArticleDetail"
+                component={VaccineArticleDetailScreen}
+              />
+              <Stack.Screen
+                name="ApprovedNarratives"
+                component={ApprovedNarrativesScreen}
+              />
+              <Stack.Screen
+                name="QuestionComposer"
+                component={PublicQuestionComposerScreen}
+              />
+              <Stack.Screen name="GuestExpertQuestion" component={GuestQuestionScreen} />
+              <Stack.Screen
+                name="QuestionDetail"
+                component={QuestionDetailScreen}
+              />
+              <Stack.Screen
+                name="NarrativeComposer"
+                component={PublicNarrativeComposerScreen}
+              />
+              <Stack.Screen
+                name="TrackNarrative"
+                component={TrackNarrativeScreen}
+              />
+              <Stack.Screen name="More" component={PublicMoreScreen} />
+              <Stack.Screen name="Account" component={PublicAccountScreen} />
+              <Stack.Screen name="HelpSupport" component={HelpSupportScreen} />
+              <Stack.Screen name="Login" component={LoginScreen} />
+              <Stack.Screen name="Register" component={RegisterScreen} />
+              <Stack.Screen
+                name="PasswordReset"
+                component={PasswordResetScreen}
+              />
+            </>
+          )}
           <Stack.Screen
-            initialParams={{ email: pendingEmailVerification }}
-            name="VerifyEmail"
-            component={VerifyEmailScreen}
+            name="PasswordResetConfirm"
+            component={PasswordResetConfirmScreen}
           />
-        ) : session ? (
-        <>
-            <Stack.Screen name="Home" component={AuthenticatedHomeScreen} />
-            <Stack.Screen
-              name="VaccineInfo"
-              component={AuthenticatedOfficialVaccineInfoScreen}
-            />
-            <Stack.Screen name="VaccineArticleDetail" component={VaccineArticleDetailScreen} />
-            <Stack.Screen name="Resources" component={AuthenticatedResourcesScreen} />
-            <Stack.Screen name="Account" component={AuthenticatedAccountScreen} />
-            <Stack.Screen name="Admin" component={AuthenticatedAdminDashboardScreen} />
-            <Stack.Screen name="AdminUsers" component={AdminUsersScreen} />
-            <Stack.Screen name="AdminUserDetail" component={AdminUserDetailScreen} />
-            <Stack.Screen name="AdminInvite" component={AdminInviteScreen} />
-            <Stack.Screen name="AdminInvitations" component={AdminInvitationsScreen} />
-            <Stack.Screen name="AdminInvitationDetail" component={AdminInvitationDetailScreen} />
-            <Stack.Screen name="AdminAudit" component={AdminAuditScreen} />
-            <Stack.Screen name="AdminRoles" component={AdminRolesScreen} />
-            <Stack.Screen name="AdminRoleDetail" component={AdminRoleDetailScreen} />
-            <Stack.Screen name="AdminPermissions" component={AdminPermissionsScreen} />
-            <Stack.Screen name="AdminContent" component={AdminVaccineContentScreen} />
-            <Stack.Screen name="AdminAccessDenied" component={AdminAccessDeniedScreen} />
-            <Stack.Screen name="NarrativeList" component={AuthenticatedNarrativeListScreen} />
-            <Stack.Screen name="NarrativeComposer" component={NarrativeComposerScreen} />
-            <Stack.Screen name="NarrativeDetail" component={NarrativeDetailScreen} />
-            <Stack.Screen name="NarrativeHistory" component={NarrativeHistoryScreen} />
-            <Stack.Screen name="ReviewQueue" component={AuthenticatedReviewQueueScreen} />
-            <Stack.Screen name="ReviewDetail" component={ReviewDetailScreen} />
-            <Stack.Screen name="ReviewHistory" component={ReviewHistoryScreen} />
-            <Stack.Screen name="QuestionList" component={AuthenticatedQuestionListScreen} />
-            <Stack.Screen
-              name="QuestionComposer"
-              component={QuestionComposerScreen}
-            />
-            <Stack.Screen name="QuestionDetail" component={QuestionDetailScreen} />
-            <Stack.Screen
-              name="QuestionReviewQueue"
-              component={AuthenticatedQuestionReviewQueueScreen}
-            />
-            <Stack.Screen
-              name="QuestionReviewDetail"
-              component={QuestionReviewDetailScreen}
-            />
-          </>
-        ) : (
-          <>
-            <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ animation: "fade" }} />
-            <Stack.Screen name="AuthChoice" component={AuthChoiceScreen} />
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="Register" component={RegisterScreen} />
-            <Stack.Screen name="PasswordReset" component={PasswordResetScreen} />
-          </>
-        )}
-        <Stack.Screen name="PasswordResetConfirm" component={PasswordResetConfirmScreen} />
-        {!session && !pendingEmailVerification ? (
-          <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
-        ) : null}
-        <Stack.Screen name="InvitationAccept" component={InvitationAcceptScreen} />
-      </Stack.Navigator>
+          {!session && !pendingEmailVerification ? (
+            <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
+          ) : null}
+          <Stack.Screen
+            name="InvitationAccept"
+            component={InvitationAcceptScreen}
+          />
+        </Stack.Navigator>
       </NavigationContainer>
     </>
   );

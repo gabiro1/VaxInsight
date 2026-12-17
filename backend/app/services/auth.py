@@ -261,6 +261,7 @@ def create_invitation(
     email: str,
     role: str,
     invited_by: User,
+    account_action_base_url: str | None = None,
 ) -> Invitation:
     """Create and deliver a single-use invitation for an approved role."""
 
@@ -307,6 +308,7 @@ def create_invitation(
             raw_token,
             invitation.expires_at,
             role,
+            account_action_base_url,
         )
         add_audit_event(
             db,

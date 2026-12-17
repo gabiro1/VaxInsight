@@ -3,15 +3,20 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import require_permissions
+from app.api.dependencies import allow_guest_or_permission, require_permissions
 from app.api.docs import documented_responses
 from app.core.config import settings
 from app.core.permissions import Permission
 from app.database.dependencies import get_db
 from app.models.user import User
 from app.schemas.questions import (
+    GuestQuestionSubmissionResponse,
     ProfessionalResponseCreate,
     ProfessionalResponseResponse,
+    PublicProfessionalResponseResponse,
+    PublicQuestionAnalysisResponse,
+    PublicQuestionDetailResponse,
+    PublicQuestionResponse,
     QuestionAnalysisResponse,
     QuestionCreate,
     QuestionDetailResponse,
@@ -20,6 +25,7 @@ from app.schemas.questions import (
 from app.services.questions import (
     create_question,
     get_owned_question_detail,
+    get_public_question_detail,
     get_review_question_detail,
     list_owned_questions,
     list_review_questions,
@@ -28,8 +34,11 @@ from app.services.questions import (
 )
 from app.services.rate_limit import enforce_rate_limit
 
+from app.api.routes import human_questions
+
 router = APIRouter()
-question_create_dependency = require_permissions(Permission.QUESTION_CREATE)
+router.include_router(human_questions.router)
+question_create_dependency = allow_guest_or_permission(Permission.QUESTION_CREATE)
 question_read_dependency = require_permissions(Permission.QUESTION_READ_OWN)
 question_detail_dependency = require_permissions(
     Permission.QUESTION_READ_OWN,
@@ -42,8 +51,11 @@ question_analysis_dependency = require_permissions(
 question_review_dependency = require_permissions(Permission.QUESTION_REVIEW)
 
 
-def _question_detail_response(detail) -> QuestionDetailResponse:
+def _question_detail_response(detail, *, owner_view=False) -> QuestionDetailResponse:
     return QuestionDetailResponse(
+        expert_supplied_citations=(detail.question.private_citations or [])
+        if owner_view and detail.question.mode == "private_human" and detail.question.private_answer else [],
+        private_answer=detail.question.private_answer if detail.question.mode == "private_human" else None,
         question=VaccineQuestionResponse.model_validate(detail.question),
         latest_analysis=(
             QuestionAnalysisResponse.model_validate(detail.latest_analysis)
@@ -60,16 +72,40 @@ def _question_detail_response(detail) -> QuestionDetailResponse:
     )
 
 
+def _guest_question_submission_response(detail) -> GuestQuestionSubmissionResponse:
+    return GuestQuestionSubmissionResponse(
+        question=PublicQuestionResponse.model_validate(detail.question),
+        latest_analysis=(
+            PublicQuestionAnalysisResponse.model_validate(detail.latest_analysis)
+            if detail.latest_analysis is not None
+            else None
+        ),
+        latest_professional_response=(
+            PublicProfessionalResponseResponse.model_validate(
+                detail.latest_professional_response
+            )
+            if detail.latest_professional_response is not None
+            else None
+        ),
+    )
+
+
 @router.post(
     "/questions",
-    response_model=QuestionDetailResponse,
+    response_model=QuestionDetailResponse | GuestQuestionSubmissionResponse,
     status_code=status.HTTP_201_CREATED,
-    response_description="The created question and its first analysis run.",
+    response_description=(
+        "The created question detail. Guest submissions receive a public-safe "
+        "projection with the bounded AI answer and without identity or internal "
+        "provider fields."
+    ),
     summary="Ask a vaccine question",
     description=(
-        "Create an owner-scoped question and append one immutable analysis run through "
-        "the configured provider boundary. If no approved provider is configured, the "
-        "run is recorded as unavailable and the question awaits professional review."
+        "Create an authenticated or guest question and append one immutable analysis "
+        "run through the configured provider boundary. Authenticated responses include "
+        "the full analysis run; guest responses include only the public-safe answer, "
+        "explanation, limitations, and status. If no approved provider is configured, "
+        "the run is recorded as unavailable and the question awaits professional review."
     ),
     responses=documented_responses(
         status.HTTP_401_UNAUTHORIZED,
@@ -79,11 +115,12 @@ def _question_detail_response(detail) -> QuestionDetailResponse:
         status.HTTP_503_SERVICE_UNAVAILABLE,
     ),
     tags=["Questions"],
+    openapi_extra={"security": [{}]},
 )
 def ask_question(
     request: Request,
     question_data: QuestionCreate,
-    current_user: User = Depends(question_create_dependency),
+    current_user: User | None = Depends(question_create_dependency),
     db: Session = Depends(get_db),
 ):
     enforce_rate_limit(
@@ -91,7 +128,7 @@ def ask_question(
         request,
         scope="question_write",
         limit=settings.QUESTION_RATE_LIMIT,
-        identity=str(current_user.id),
+        identity=str(current_user.id) if current_user is not None else None,
     )
     detail = create_question(
         db,
@@ -99,8 +136,52 @@ def ask_question(
         content=question_data.content,
         language=question_data.language.value,
         topic=question_data.topic,
+        request=request,
     )
-    return _question_detail_response(detail)
+    return (
+        _guest_question_submission_response(detail)
+        if current_user is None
+        else _question_detail_response(detail)
+    )
+
+
+@router.get(
+    "/questions/{question_id}/public",
+    response_model=PublicQuestionDetailResponse,
+    status_code=status.HTTP_200_OK,
+    response_description="A question with its published professional answer.",
+    summary="Read a published question answer",
+    description=(
+        "Return only the public question text and published professional answer. "
+        "Questions without a published answer remain private to their owner."
+    ),
+    responses=documented_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+    ),
+    tags=["Questions"],
+)
+def get_public_question(
+    question_id: UUID,
+    db: Session = Depends(get_db),
+):
+    detail = get_public_question_detail(db, question_id=question_id)
+    if detail is None or detail.latest_professional_response is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Published question answer not found",
+        )
+    return PublicQuestionDetailResponse(
+        question=PublicQuestionResponse.model_validate(
+            detail.question,
+            from_attributes=True,
+        ),
+        latest_professional_response=PublicProfessionalResponseResponse.model_validate(
+            detail.latest_professional_response,
+            from_attributes=True,
+        ),
+    )
 
 
 @router.get(
@@ -157,7 +238,7 @@ def get_question(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Question not found",
         )
-    return _question_detail_response(detail)
+    return _question_detail_response(detail, owner_view=True)
 
 
 @router.post(

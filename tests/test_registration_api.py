@@ -8,7 +8,7 @@ from app.main import app
 from app.models.user import User
 from app.schemas.auth import TokenResponse
 from app.services.auth import EmailAlreadyRegistered
-from app.services.email import EmailDeliveryError
+from app.services.email import EmailDeliveryError, EmailRecipientRejectedError
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
@@ -76,6 +76,45 @@ def test_register_existing_email_when_community_registration_is_enabled(monkeypa
 
     assert response.status_code == 409
     assert response.json()["detail"] == ("An account with this email already exists")
+
+
+def test_register_rejects_an_email_refused_by_smtp(monkeypatch):
+    now = datetime.now(UTC)
+    mock_user = User(
+        id=uuid4(),
+        email="fake@example.com",
+        full_name="Amina Uwase",
+        hashed_password="$argon2id$example-hash",
+        is_active=False,
+        status="pending",
+        role="community_member",
+        created_at=now,
+        updated_at=now,
+    )
+
+    monkeypatch.setattr(settings, "ALLOW_COMMUNITY_REGISTRATION", True)
+    with (
+        patch("app.api.routes.auth.register_user", return_value=mock_user),
+        patch(
+            "app.api.routes.auth.create_email_verification",
+            side_effect=EmailRecipientRejectedError,
+        ),
+    ):
+        response = client.post(
+            "/api/v1/auth/register",
+            json={
+                "full_name": "Amina Uwase",
+                "email": "fake@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
+        )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "We could not deliver a verification email to this address. "
+        "Use an email address you can access."
+    )
 
 
 def test_register_is_disabled_when_configured(monkeypatch):

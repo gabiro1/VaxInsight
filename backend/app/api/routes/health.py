@@ -17,7 +17,7 @@ router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_description="Application health information.",
     summary="Check application health",
-    description="Return a lightweight liveness response for the VaxInsight API.",
+    description="Return a lightweight liveness response for the VaxInfo API.",
     tags=["Health"],
 )
 async def health_check():

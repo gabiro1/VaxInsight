@@ -16,19 +16,19 @@ export function WelcomeScreen({ navigation }) {
   const styles = createStyles();
   const insets = useSafeAreaInsets();
 
-  const continueToAuth = () => navigation.navigate("AuthChoice");
+  const continueToPublicHome = () => navigation.replace("Home");
 
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
       <CinematicHero
         accentTagline={t.heroTaglineAccent}
-        eyebrow={t.heroEyebrow}
-        onContinue={continueToAuth}
+        description={t.heroDescription}
+        onContinue={continueToPublicHome}
         renderActions={({ onContinue }) => (
           <View style={[styles.bottomContent, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             <View style={styles.sliderGroup}>
-              <SlideToContinue label={t.getStarted} hint={t.slideHint} onComplete={onContinue} />
+                <SlideToContinue label={t.getStarted} hint={t.slideHint} onComplete={onContinue} />
               <View style={styles.tapAlternative}>
                 <Ionicons color="rgba(255,255,255,0.72)" name="hand-left-outline" size={15} />
                 <TextButton inverse label={t.tapToContinue} onPress={onContinue} />
@@ -49,7 +49,7 @@ export function WelcomeScreen({ navigation }) {
 }
 
 const createStyles = () => StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#071020" },
+  root: { flex: 1, backgroundColor: "#111111" },
   topRow: {
     marginHorizontal: layout.gutter,
     flexDirection: "row",

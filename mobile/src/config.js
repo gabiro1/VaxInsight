@@ -1,5 +1,7 @@
 const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+export const SUPPORT_EMAIL =
+  process.env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim() || "";
 
 export const API_BASE_URL = (
-  configuredApiUrl || "http://10.0.2.2:8000/api/v1"
+  configuredApiUrl || "https://VaxInfo-api.onrender.com/api/v1"
 ).replace(/\/+$/, "");

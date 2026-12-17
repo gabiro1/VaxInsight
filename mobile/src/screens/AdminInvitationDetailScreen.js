@@ -8,6 +8,7 @@ import { AppText } from "../components/AppText";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
+import { InvalidRouteState } from "../components/InvalidRouteState";
 import { DangerButton, SecondaryButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
 import { Toast } from "../components/Toast";
@@ -101,6 +102,7 @@ export function AdminInvitationDetailScreen({ navigation, route }) {
   };
 
   if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
+  if (!invitationId) return <InvalidRouteState navigation={navigation} title={t.adminInvitationDetails} />;
   if (loading && !invitation) return <FullScreenLoader label={t.loading} />;
   if (error && !invitation) {
     return (

@@ -4,25 +4,32 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
+import { FactCheckSources } from "../components/FactCheckSources";
+import { answerLabels, citationUrl } from "../utils/privateQuestionAnswer";
+import { humanCopy } from "../utils/humanQuestions";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing, typography } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { SecondaryButton, TextButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
-import { formatDate, getErrorMessage, questionStatusLabel } from "../utils/errors";
+import { formatDate, workflowError, questionStatusLabel } from "../utils/errors";
+import { ScreenHeader } from "../components/ScreenPrimitives";
+
+import { AssistantSections } from "./AssistantSections";
 
 export function QuestionDetailScreen({ navigation, route }) {
   const { language, t } = useLanguage();
-  const { authenticatedRequest } = useAuth();
+  const { authenticatedRequest, user } = useAuth();
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const questionId = route?.params?.questionId;
+  const initialDetail = route?.params?.detail;
+  const guest = Boolean(route?.params?.guest || !user);
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [requestingAnalysis, setRequestingAnalysis] = useState(false);
@@ -32,16 +39,20 @@ export function QuestionDetailScreen({ navigation, route }) {
     setLoading(true);
     setError("");
     try {
-      const result = await authenticatedRequest((token) =>
-        api.getQuestion(token, questionId),
-      );
-      setDetail(result);
+      if (initialDetail) {
+        setDetail(initialDetail);
+      } else {
+        const result = guest
+          ? await api.getPublicQuestion(questionId)
+          : await authenticatedRequest((token) => api.getQuestion(token, questionId));
+        setDetail(result);
+      }
     } catch (requestError) {
-      setError(getErrorMessage(requestError, t));
+      setError(workflowError(requestError, t));
     } finally {
       setLoading(false);
     }
-  }, [authenticatedRequest, questionId, t]);
+  }, [authenticatedRequest, guest, initialDetail, questionId, t]);
 
   useEffect(() => {
     load();
@@ -51,12 +62,14 @@ export function QuestionDetailScreen({ navigation, route }) {
     setRequestingAnalysis(true);
     setError("");
     try {
-      await authenticatedRequest((token) =>
+      const analysis = await authenticatedRequest((token) =>
         api.requestQuestionAnalysis(token, questionId),
       );
-      await load();
+      setDetail((current) =>
+        current ? { ...current, latest_analysis: analysis } : current,
+      );
     } catch (requestError) {
-      setError(getErrorMessage(requestError, t));
+      setError(workflowError(requestError, t));
     } finally {
       setRequestingAnalysis(false);
     }
@@ -81,23 +94,17 @@ export function QuestionDetailScreen({ navigation, route }) {
   }
 
   const { question, latest_analysis: analysis, latest_professional_response: response } = detail;
-  const analysisUnavailable = analysis?.status === "unavailable";
-  const analysisFailed = analysis?.status === "failed";
-  const analysisReady = analysis?.status === "ready";
+  const visibleAnalysis = guest ? null : analysis;
+  const analysisUnavailable = !visibleAnalysis || visibleAnalysis?.status === "unavailable";
+  const analysisFailed = visibleAnalysis?.status === "failed";
+  const analysisReady = visibleAnalysis?.status === "ready";
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.questionDetails} />
 
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">
-            {t.questionDetails}
-          </AppText>
           <StatusPill label={questionStatusLabel(question.status, t)} tone={question.status === "responded" ? "success" : "accent"} />
         </View>
 
@@ -114,62 +121,76 @@ export function QuestionDetailScreen({ navigation, route }) {
           </AppText>
         </View>
 
-        <View style={styles.sectionHeader}>
-          <AppText variant="section">{t.aiAnalysis}</AppText>
-          <AppText style={styles.privateLabel}>{t.aiGenerated}</AppText>
-        </View>
-        <View style={styles.analysisCard}>
-          {analysisReady ? (
-            <>
-              <AppText variant="card">{t.aiAnswer}</AppText>
-              <AppText style={styles.answer}>{analysis.answer}</AppText>
-              {analysis.category ? (
-                <AppText style={styles.meta}>
-                  {t.aiCategory}: {analysis.category}
-                </AppText>
-              ) : null}
-              {analysis.explanation ? (
-                <View style={styles.explanation}>
-                  <AppText style={styles.label}>{t.aiExplanation}</AppText>
-                  <AppText style={styles.body}>{analysis.explanation}</AppText>
-                </View>
-              ) : null}
-              {analysis.limitations ? (
-                <AppText style={styles.limitations}>
-                  {t.aiLimitations}: {analysis.limitations}
-                </AppText>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <AppText variant="card">
-                {analysisUnavailable
-                  ? t.aiUnavailableTitle
-                  : analysisFailed
-                    ? t.aiFailedTitle
-                    : t.loading}
-              </AppText>
-              <AppText style={styles.body}>
-                {analysisUnavailable
-                  ? t.aiUnavailableDescription
-                  : analysisFailed
-                    ? t.aiFailedDescription
-                    : t.aiUnavailableDescription}
-              </AppText>
-              <SecondaryButton
-                label={t.requestAnalysis}
-                loading={requestingAnalysis}
-                onPress={requestAnalysis}
-              />
-            </>
-          )}
-        </View>
+        {!guest && question.mode === "private_human" && <AppText>{humanCopy(language).audience}</AppText>}
+        {!guest && question.mode !== "private_human" && (visibleAnalysis || user) ? (
+          <>
+            <View style={styles.sectionHeader}>
+              <AppText variant="section">{t.aiAnalysis}</AppText>
+              <AppText style={styles.privateLabel}>{t.aiGenerated}</AppText>
+            </View>
+            <View style={styles.analysisCard}>
+              {analysisReady ? (
+                <>
+                  <AppText variant="card">{t.aiAnswer}</AppText>
+                  <AssistantSections style={styles.answer} answer={visibleAnalysis.answer} />
+                  {visibleAnalysis.category ? (
+                    <AppText style={styles.meta}>
+                      {t.aiCategory}: {visibleAnalysis.category}
+                    </AppText>
+                  ) : null}
+                  {visibleAnalysis.explanation ? (
+                    <View style={styles.explanation}>
+                      <AppText style={styles.label}>{t.aiExplanation}</AppText>
+                      <AppText style={styles.body}>{visibleAnalysis.explanation}</AppText>
+                    </View>
+                  ) : null}
+                  {visibleAnalysis.limitations ? (
+                    <AppText style={styles.limitations}>
+                      {t.aiLimitations}: {visibleAnalysis.limitations}
+                    </AppText>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <AppText variant="card">
+                    {analysisUnavailable
+                      ? t.aiUnavailableTitle
+                      : analysisFailed
+                        ? t.aiFailedTitle
+                        : t.loading}
+                  </AppText>
+                  <AppText style={styles.body}>
+                    {analysisUnavailable
+                      ? t.aiUnavailableDescription
+                      : analysisFailed
+                        ? t.aiFailedDescription
+                        : t.aiUnavailableDescription}
+                  </AppText>
+                  {user ? (
+                    <SecondaryButton
+                      label={t.requestAnalysis}
+                      loading={requestingAnalysis}
+                      onPress={requestAnalysis}
+                    />
+                  ) : null}
+                </>
+              )}
+            </View>
+          </>
+        ) : null}
 
         <View style={styles.sectionHeader}>
           <AppText variant="section">{t.professionalAnswer}</AppText>
         </View>
         <View style={styles.professionalCard}>
-          {response ? (
+          {!guest && question.mode === "private_human" ? <>
+            <AppText>{detail.private_answer || humanCopy(language).pending}</AppText>
+            {detail.private_answer && detail.expert_supplied_citations?.length > 0 && <>
+              <AppText variant="card">{answerLabels(language).references}</AppText>
+              <FactCheckSources sources={detail.expert_supplied_citations} validateUrl={citationUrl}
+                onLinkError={() => setError(t.workflowUnavailable)} />
+            </>}
+          </> : response ? (
             <>
               <View style={styles.answerHeading}>
                 <Ionicons color={colors.success} name="person-circle-outline" size={23} />

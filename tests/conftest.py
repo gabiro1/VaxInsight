@@ -55,7 +55,7 @@ def _protected_database_names(test_database_name: str) -> set[str]:
         for value in (
             _ENV_FILE_VALUES.get("DB_NAME"),
             os.environ.get("DB_NAME"),
-            _configured_value("VAXINSIGHT_PRODUCTION_DB_NAME"),
+            _configured_value("VaxInfo_PRODUCTION_DB_NAME"),
             _configured_value("PRODUCTION_DB_NAME"),
             "vaccine_ai",
             "vaccine_ai_prod",
@@ -72,13 +72,13 @@ def _protected_database_names(test_database_name: str) -> set[str]:
 
 
 TEST_DATABASE_NAME = validate_test_database_name(
-    os.environ.get("VAXINSIGHT_TEST_DB_NAME", "vaccine_ai_test"),
+    os.environ.get("VaxInfo_TEST_DB_NAME", "vaccine_ai_test"),
     _protected_database_names(
-        os.environ.get("VAXINSIGHT_TEST_DB_NAME", "vaccine_ai_test")
+        os.environ.get("VaxInfo_TEST_DB_NAME", "vaccine_ai_test")
     ),
 )
 DEVELOPMENT_DATABASE_NAME = _configured_value("DB_NAME", "vaccine_ai")
-PRODUCTION_DATABASE_NAME = _configured_value("VAXINSIGHT_PRODUCTION_DB_NAME") or _configured_value(
+PRODUCTION_DATABASE_NAME = _configured_value("VaxInfo_PRODUCTION_DB_NAME") or _configured_value(
     "PRODUCTION_DB_NAME"
 )
 
@@ -92,14 +92,14 @@ if configured_app_environment == "production":
 # These overrides happen before any test imports the application settings or engine.
 os.environ["APP_ENV"] = "test"
 os.environ["DB_NAME"] = TEST_DATABASE_NAME
-os.environ["VAXINSIGHT_TEST_DB_NAME"] = TEST_DATABASE_NAME
-os.environ["VAXINSIGHT_DEVELOPMENT_DB_NAME"] = DEVELOPMENT_DATABASE_NAME
+os.environ["VaxInfo_TEST_DB_NAME"] = TEST_DATABASE_NAME
+os.environ["VaxInfo_DEVELOPMENT_DB_NAME"] = DEVELOPMENT_DATABASE_NAME
 if PRODUCTION_DATABASE_NAME:
-    os.environ["VAXINSIGHT_PRODUCTION_DB_NAME"] = PRODUCTION_DATABASE_NAME
+    os.environ["VaxInfo_PRODUCTION_DB_NAME"] = PRODUCTION_DATABASE_NAME
 
 
 def _ensure_test_database_exists() -> None:
-    maintenance_database = _configured_value("VAXINSIGHT_POSTGRES_MAINTENANCE_DB", "postgres")
+    maintenance_database = _configured_value("VaxInfo_POSTGRES_MAINTENANCE_DB", "postgres")
     if maintenance_database.strip().lower() in {
         name.strip().lower()
         for name in _protected_database_names(TEST_DATABASE_NAME)

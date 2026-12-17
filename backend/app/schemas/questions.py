@@ -3,8 +3,10 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.fact_check import Source
+from app.services.question_routing import Category
 from app.models.questions import (
     ProfessionalResponseStatus,
     QuestionAnalysisStatus,
@@ -51,8 +53,10 @@ class QuestionCreate(BaseModel):
 
 
 class VaccineQuestionResponse(BaseModel):
+    mode: Literal["legacy", "private_human"] = "legacy"
     id: UUID
-    asked_by_user_id: UUID
+    asked_by_user_id: UUID | None
+    is_guest: bool
     content: str
     language: Literal["rw", "en"]
     topic: str | None
@@ -93,6 +97,29 @@ class ProfessionalResponseCreate(BaseModel):
         return _question_text(value, max_length=10_000)
 
 
+class ExpertCitation(Source):
+    publisher: str = Field(min_length=1, max_length=255)
+
+    @field_validator("url")
+    @classmethod
+    def require_https(cls, url):
+        if url.scheme != "https" or url.username or url.password:
+            raise ValueError("A credential-free HTTPS URL is required")
+        return url
+
+
+class PrivateAnswerCreate(ProfessionalResponseCreate):
+    citations: list[ExpertCitation] = Field(default_factory=list, max_length=5)
+    routing_category: Category | None = None
+
+    @field_validator("citations")
+    @classmethod
+    def reject_duplicate_urls(cls, citations):
+        if len({str(citation.url) for citation in citations}) != len(citations):
+            raise ValueError("Each citation must have a distinct URL")
+        return citations
+
+
 class ProfessionalResponseResponse(BaseModel):
     id: UUID
     question_id: UUID
@@ -105,6 +132,73 @@ class ProfessionalResponseResponse(BaseModel):
 
 
 class QuestionDetailResponse(BaseModel):
+    private_answer: str | None = None
+    expert_supplied_citations: list[ExpertCitation] = Field(default_factory=list)
     question: VaccineQuestionResponse
     latest_analysis: QuestionAnalysisResponse | None
     latest_professional_response: ProfessionalResponseResponse | None
+
+
+class PublicQuestionResponse(BaseModel):
+    """Public-safe question fields for questions with a published answer."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def exclude_private_questions(cls, value):
+        mode = value.get("mode", "legacy") if isinstance(value, dict) else getattr(value, "mode", "legacy")
+        if mode != "legacy":
+            raise ValueError("Private question cannot be serialized publicly")
+        return value
+
+    id: UUID
+    content: str
+    language: Literal["rw", "en"]
+    topic: str | None
+    status: QuestionStatus
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PublicProfessionalResponseResponse(BaseModel):
+    """Public-safe professional answer fields without reviewer identity."""
+
+    id: UUID
+    question_id: UUID
+    response: str
+    status: ProfessionalResponseStatus
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PublicQuestionDetailResponse(BaseModel):
+    """A question and its published professional answer."""
+
+    question: PublicQuestionResponse
+    latest_professional_response: PublicProfessionalResponseResponse
+
+
+class PublicQuestionAnalysisResponse(BaseModel):
+    """Public-safe AI output without provider, model, or internal run metadata."""
+
+    status: QuestionAnalysisStatus
+    category: str | None
+    answer: str | None
+    explanation: str | None
+    dataset_version: str | None
+    explanation_method: str | None
+    confidence: float | None = Field(default=None, ge=0, le=1)
+    limitations: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class GuestQuestionSubmissionResponse(BaseModel):
+    """Safe detail returned to a guest immediately after question submission."""
+
+    question: PublicQuestionResponse
+    latest_analysis: PublicQuestionAnalysisResponse | None = None
+    latest_professional_response: PublicProfessionalResponseResponse | None = None

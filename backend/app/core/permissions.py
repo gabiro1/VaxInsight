@@ -21,6 +21,7 @@ class Permission(str, Enum):
     NARRATIVE_ASSIGN = "narrative.assign"
     NARRATIVE_READ_ASSIGNED = "narrative.read.assigned"
     NARRATIVE_REVIEW = "narrative.review"
+    NARRATIVE_READ_PUBLISHED = "narrative.read.published"
     VACCINE_CONTENT_READ = "vaccine_content.read"
     VACCINE_CONTENT_MANAGE = "vaccine_content.manage"
     QUESTION_CREATE = "question.create"
@@ -113,6 +114,12 @@ PERMISSION_DEFINITIONS: Final[tuple[PermissionDefinition, ...]] = (
         True,
     ),
     PermissionDefinition(
+        Permission.NARRATIVE_READ_PUBLISHED.value,
+        "Read Health Expert-approved narrative communications.",
+        True,
+        True,
+    ),
+    PermissionDefinition(
         Permission.VACCINE_CONTENT_READ.value,
         "Read published official vaccine content.",
         True,
@@ -157,14 +164,14 @@ PERMISSION_DEFINITIONS: Final[tuple[PermissionDefinition, ...]] = (
     PermissionDefinition(
         Permission.ANALYSIS_REQUEST.value,
         "Request analysis when an approved analysis capability exists.",
-        False,
-        False,
+        True,
+        True,
     ),
     PermissionDefinition(
         Permission.ANALYSIS_READ.value,
         "Read authorized analysis results.",
-        False,
-        False,
+        True,
+        True,
     ),
     PermissionDefinition(
         Permission.DATASET_MANAGE.value,
@@ -205,6 +212,7 @@ ROLE_PERMISSIONS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
                 Permission.NARRATIVE_CREATE.value,
                 Permission.NARRATIVE_READ_OWN.value,
                 Permission.NARRATIVE_UPDATE_OWN.value,
+                Permission.NARRATIVE_READ_PUBLISHED.value,
                 Permission.QUESTION_CREATE.value,
                 Permission.QUESTION_READ_OWN.value,
                 Permission.VACCINE_ANALYSIS_REQUEST.value,
@@ -217,24 +225,27 @@ ROLE_PERMISSIONS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
                 Permission.NARRATIVE_CREATE.value,
                 Permission.NARRATIVE_READ_OWN.value,
                 Permission.NARRATIVE_UPDATE_OWN.value,
+                Permission.NARRATIVE_READ_PUBLISHED.value,
                 Permission.QUESTION_CREATE.value,
-                Permission.QUESTION_READ_OWN.value,
-                Permission.VACCINE_ANALYSIS_REQUEST.value,
+                 Permission.QUESTION_READ_OWN.value,
+                 Permission.ANALYSIS_REQUEST.value,
+                 Permission.ANALYSIS_READ.value,
+                 Permission.VACCINE_ANALYSIS_REQUEST.value,
                 Permission.VACCINE_ANALYSIS_READ.value,
             }
         ),
         UserRole.REVIEWER.value: frozenset(
             {
                 Permission.VACCINE_CONTENT_READ.value,
-                Permission.NARRATIVE_CREATE.value,
-                Permission.NARRATIVE_READ_OWN.value,
-                Permission.NARRATIVE_UPDATE_OWN.value,
                 Permission.NARRATIVE_READ_ASSIGNED.value,
                 Permission.NARRATIVE_REVIEW.value,
+                Permission.NARRATIVE_READ_PUBLISHED.value,
                 Permission.QUESTION_CREATE.value,
                 Permission.QUESTION_READ_OWN.value,
-                Permission.QUESTION_REVIEW.value,
-                Permission.VACCINE_ANALYSIS_REQUEST.value,
+                 Permission.QUESTION_REVIEW.value,
+                 Permission.ANALYSIS_REQUEST.value,
+                 Permission.ANALYSIS_READ.value,
+                 Permission.VACCINE_ANALYSIS_REQUEST.value,
                 Permission.VACCINE_ANALYSIS_READ.value,
             }
         ),
@@ -251,6 +262,7 @@ ROLE_PERMISSIONS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
                 Permission.NARRATIVE_UPDATE_OWN.value,
                 Permission.VACCINE_CONTENT_READ.value,
                 Permission.VACCINE_CONTENT_MANAGE.value,
+                Permission.NARRATIVE_READ_PUBLISHED.value,
                 Permission.AUDIT_READ.value,
             }
         ),

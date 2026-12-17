@@ -10,12 +10,12 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { ErrorState, EmptyState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, SecondaryButton, TextButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function NarrativeListScreen({ navigation }) {
   const { t, language } = useLanguage();
@@ -91,16 +91,17 @@ export function NarrativeListScreen({ navigation }) {
         refreshControl={<RefreshControl onRefresh={() => load(1, true)} refreshing={refreshing} tintColor={colors.orange} />}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.myNarratives} />
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">{t.myNarratives}</AppText>
           <AppText style={styles.description}>{t.myNarrativesIntro}</AppText>
         </View>
         <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="add" size={19} />} label={t.newNarrative} onPress={() => navigation.navigate("NarrativeComposer")} />
+        {user?.role === "administrator" ? (
+          <SecondaryButton
+            label={t.importNarratives}
+            onPress={() => navigation.navigate("AdminNarrativeImport")}
+          />
+        ) : null}
         {error && items.length ? <InlineNotice message={error} /> : null}
         {error && !items.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={() => load(1)} title={t.genericError} /> : null}
         {!error && !items.length ? <EmptyState description={t.noNarrativesDescription} icon="document-text-outline" title={t.noNarrativesTitle} /> : null}
@@ -140,7 +141,6 @@ export function NarrativeListScreen({ navigation }) {
 const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.creamLight },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.huge + 88, gap: spacing.lg },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   intro: { marginTop: spacing.xl },
   description: { marginTop: spacing.sm, maxWidth: 360 },
   list: { gap: spacing.md },

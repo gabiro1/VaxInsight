@@ -8,8 +8,8 @@ export function StatusPill({ label, tone = "neutral" }) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const tones = {
-    neutral: { background: colors.cream, text: colors.inkSecondary },
-    accent: { background: colors.orangeLight, text: colors.orange },
+    neutral: { background: colors.surfaceSecondary, text: colors.secondaryText },
+    accent: { background: colors.accentBackground, text: colors.primaryAccent },
     success: { background: colors.successBackground, text: colors.success },
     warning: { background: colors.warningBackground, text: colors.warning },
   };

@@ -4,16 +4,16 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
-import { getErrorMessage } from "../utils/errors";
+import { workflowError } from "../utils/errors";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { layout, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { InlineNotice } from "../components/InlineNotice";
 import { InputField } from "../components/InputField";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, TextButton } from "../components/PrimaryButton";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function PasswordResetScreen({ navigation }) {
   const { t } = useLanguage();
@@ -35,7 +35,7 @@ export function PasswordResetScreen({ navigation }) {
       await api.requestPasswordReset({ email: email.trim() });
       setSent(true);
     } catch (requestError) {
-      setError(getErrorMessage(requestError, t));
+      setError(workflowError(requestError, t));
     } finally {
       setLoading(false);
     }
@@ -45,13 +45,8 @@ export function PasswordResetScreen({ navigation }) {
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.topRow}>
-            <TextButton label={t.back} onPress={() => navigation.goBack()} />
-            <BrandMark compact />
-            <LanguageSelector />
-          </View>
+          <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.resetPasswordTitle} />
           <View style={styles.intro}>
-            <AppText accessibilityRole="header" variant="title">{t.resetPasswordTitle}</AppText>
             <AppText style={styles.description}>{t.resetPasswordIntro}</AppText>
           </View>
           <View style={styles.form}>
@@ -77,9 +72,7 @@ const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.creamLight },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
-  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  spacer: { width: 48 },
-  intro: { marginTop: spacing.xxl },
+  intro: { marginTop: spacing.md },
   description: { marginTop: spacing.sm, maxWidth: 360 },
   form: { gap: spacing.md, marginTop: spacing.xxl },
   footer: { alignItems: "center", marginTop: "auto", paddingTop: spacing.xxl },

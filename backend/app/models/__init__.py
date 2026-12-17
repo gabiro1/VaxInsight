@@ -1,5 +1,5 @@
 """
-VaxInsight database models.
+VaxInfo database models.
 """
 
 from app.models.auth import (
@@ -10,7 +10,14 @@ from app.models.auth import (
     RateLimitBucket,
     RefreshSession,
 )
-from app.models.narrative import Narrative, NarrativeRevision, NarrativeStatus
+from app.models.fact_check import FactCheckRevision
+from app.models.narrative import (
+    Narrative,
+    NarrativeLanguage,
+    NarrativePublicationStatus,
+    NarrativeRevision,
+    NarrativeStatus,
+)
 from app.models.notifications import (
     NotificationDevice,
     NotificationFrequency,
@@ -41,6 +48,7 @@ from app.models.vaccine_content import (
 )
 
 __all__ = [
+    "FactCheckRevision",
     "AccountStatus",
     "AssignmentStatus",
     "AuditEvent",
@@ -49,12 +57,14 @@ __all__ = [
     "Invitation",
     "Narrative",
     "NarrativeAssignment",
+    "NarrativeLanguage",
+    "NarrativePublicationStatus",
     "NarrativeReview",
     "NarrativeRevision",
+    "NarrativeStatus",
     "NotificationDevice",
     "NotificationFrequency",
     "NotificationPreference",
-    "NarrativeStatus",
     "PasswordResetToken",
     "ProfessionalResponse",
     "ProfessionalResponseStatus",

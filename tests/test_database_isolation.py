@@ -15,17 +15,17 @@ def test_backend_tests_use_the_dedicated_database():
         current_database = connection.execute(text("SELECT current_database()")).scalar_one()
 
     assert settings.APP_ENV == "test"
-    assert settings.DB_NAME == os.environ["VAXINSIGHT_TEST_DB_NAME"]
+    assert settings.DB_NAME == os.environ["VaxInfo_TEST_DB_NAME"]
     assert current_database == settings.DB_NAME
-    assert settings.DB_NAME != os.environ["VAXINSIGHT_DEVELOPMENT_DB_NAME"]
+    assert settings.DB_NAME != os.environ["VaxInfo_DEVELOPMENT_DB_NAME"]
     assert settings.DB_NAME not in {
         "vaccine_ai",
         "vaccine_ai_prod",
         "vaccine_ai_production",
         "production",
     }
-    if os.environ.get("VAXINSIGHT_PRODUCTION_DB_NAME"):
-        assert settings.DB_NAME != os.environ["VAXINSIGHT_PRODUCTION_DB_NAME"]
+    if os.environ.get("VaxInfo_PRODUCTION_DB_NAME"):
+        assert settings.DB_NAME != os.environ["VaxInfo_PRODUCTION_DB_NAME"]
 
 
 @pytest.mark.parametrize(

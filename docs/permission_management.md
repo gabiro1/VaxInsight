@@ -1,11 +1,11 @@
-# VaxInsight Permission Management
+# VaxInfo Permission Management
 
 ## Status
 
 This document records the fine-grained authorization implementation for the
 current backend scope. Health Expert assignment and human review are implemented as a
-minimal workflow. Analysis, dataset, model, and health-communication workflows
-remain outside the approved scope.
+minimal workflow. Phase 5 analysis routes are implemented for CHWs and reviewers;
+dataset and model administration remain outside the application permission scope.
 
 ## Initial Assessment
 
@@ -56,47 +56,48 @@ before a permission dependency runs.
 
 ## Permission Catalogue
 
-| Permission | Capability | Status | Assignable now |
-|---|---|---|---|
-| `user.read` | View permitted user information | Implemented | Yes |
-| `user.manage` | Manage user account lifecycle state | Implemented | Yes |
-| `role.read` | View role assignments and mappings | Implemented | Yes |
-| `role.manage` | Assign an existing application role | Implemented | Yes |
-| `invitation.manage` | Create, inspect, and revoke invitations | Implemented | Yes |
-| `narrative.create` | Submit a narrative record | Implemented | Yes |
-| `narrative.read.own` | Read narratives owned by the authenticated user | Implemented | Yes |
-| `narrative.update.own` | Update narratives owned by the authenticated user | Implemented | Yes |
-| `narrative.assign` | Create, reassign, and revoke narrative review assignments | Implemented | Yes |
-| `narrative.read.assigned` | Read narratives explicitly assigned to the authenticated user | Implemented | Yes |
-| `narrative.review` | Perform an authorized narrative review | Implemented | Yes |
-| `vaccine_content.read` | Read published official vaccine content | Implemented | Yes |
-| `vaccine_content.manage` | Create and publish official vaccine content | Implemented | Yes |
-| `question.create` | Ask a vaccine question | Implemented | Yes |
-| `question.read.own` | Read questions asked by the authenticated user | Implemented | Yes |
-| `question.review` | Review questions and publish professional responses | Implemented | Yes |
-| `vaccine_analysis.request` | Request a vaccine-question analysis run through the approved provider boundary | Implemented boundary; provider unavailable | Yes |
-| `vaccine_analysis.read` | Read vaccine-question analysis runs | Implemented boundary; provider unavailable | Yes |
-| `analysis.request` | Request an analysis when available | Reserved for future analysis capability | No |
-| `analysis.read` | Read authorized analysis results | Reserved for future analysis capability | No |
-| `dataset.manage` | Manage approved dataset metadata | Reserved for future dataset governance | No |
-| `model.manage` | Manage approved model metadata | Reserved for future model governance | No |
-| `audit.read` | Read authorized audit records | Implemented | Yes |
+| Permission                 | Capability                                                                     | Status                                     | Assignable now |
+| -------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------ | -------------- |
+| `user.read`                | View permitted user information                                                | Implemented                                | Yes            |
+| `user.manage`              | Manage user account lifecycle state                                            | Implemented                                | Yes            |
+| `role.read`                | View role assignments and mappings                                             | Implemented                                | Yes            |
+| `role.manage`              | Assign an existing application role                                            | Implemented                                | Yes            |
+| `invitation.manage`        | Create, inspect, and revoke invitations                                        | Implemented                                | Yes            |
+| `narrative.create`         | Submit a narrative record                                                      | Implemented                                | Yes            |
+| `narrative.read.own`       | Read narratives owned by the authenticated user                                | Implemented                                | Yes            |
+| `narrative.update.own`     | Update narratives owned by the authenticated user                              | Implemented                                | Yes            |
+| `narrative.assign`         | Create, reassign, and revoke narrative review assignments                      | Implemented                                | Yes            |
+| `narrative.read.assigned`  | Read narratives explicitly assigned to the authenticated user                  | Implemented                                | Yes            |
+| `narrative.review`         | Perform an authorized narrative review                                         | Implemented                                | Yes            |
+| `vaccine_content.read`     | Read published official vaccine content                                        | Implemented                                | Yes            |
+| `vaccine_content.manage`   | Create and publish official vaccine content                                    | Implemented                                | Yes            |
+| `question.create`          | Ask a vaccine question                                                         | Implemented                                | Yes            |
+| `question.read.own`        | Read questions asked by the authenticated user                                 | Implemented                                | Yes            |
+| `question.review`          | Review questions and publish professional responses                            | Implemented                                | Yes            |
+| `vaccine_analysis.request` | Request a vaccine-question analysis run through the approved provider boundary | Implemented boundary; provider unavailable | Yes            |
+| `vaccine_analysis.read`    | Read vaccine-question analysis runs                                            | Implemented boundary; provider unavailable | Yes            |
+| `analysis.request`         | Request an approved model prediction or local explanation                      | Implemented; CHW/reviewer only             | Yes            |
+| `analysis.read`            | Read approved dataset summaries, model metadata, and global explanations       | Implemented; CHW/reviewer only             | Yes            |
+| `dataset.manage`           | Manage approved dataset metadata                                               | Reserved for future dataset governance     | No             |
+| `model.manage`             | Manage approved model metadata                                                 | Reserved for future model governance       | No             |
+| `audit.read`               | Read authorized audit records                                                  | Implemented                                | Yes            |
 
 Future permissions have no role assignment and no route. Defining a permission
 name does not create the corresponding business functionality.
 
 ## Role Matrix
 
-| Role | Implemented permissions | Boundary rationale |
-|---|---|---|
-| `community_member` | `vaccine_content.read`, `narrative.create`, `narrative.read.own`, `narrative.update.own`, `question.create`, `question.read.own`, `vaccine_analysis.request`, `vaccine_analysis.read` | Own narrative/question workflows and published content only; analysis remains an explicit unavailable boundary when no provider is configured. |
-| `chw` | `vaccine_content.read`, `narrative.create`, `narrative.read.own`, `narrative.update.own`, `question.create`, `question.read.own`, `vaccine_analysis.request`, `vaccine_analysis.read` | Own narrative/question workflows and published content only; no assigned-record, Health Expert, administrator, audit, or participant-data access is inferred. |
-| `reviewer` | `vaccine_content.read`, `narrative.create`, `narrative.read.own`, `narrative.update.own`, `narrative.read.assigned`, `narrative.review`, `question.create`, `question.read.own`, `question.review`, `vaccine_analysis.request`, `vaccine_analysis.read` | Assigned-record access is still limited to active assignments; the role alone does not grant access to another user's narrative. |
-| `administrator` | `user.read`, `user.manage`, `role.read`, `role.manage`, `invitation.manage`, `narrative.assign`, `narrative.create`, `narrative.read.own`, `narrative.update.own`, `vaccine_content.read`, `vaccine_content.manage`, `audit.read` | Can manage accounts, content, assignment metadata, and audit records but does not receive unrestricted narrative content through the review API. |
+| Role               | Implemented permissions                                                                                                                                                                                                           | Boundary rationale                                                                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `community_member` | `vaccine_content.read`, `narrative.create`, `narrative.read.own`, `narrative.update.own`, `question.create`, `question.read.own`, `vaccine_analysis.request`, `vaccine_analysis.read`                                             | Own narrative/question workflows and published content only; analysis remains an explicit unavailable boundary when no provider is configured.            |
+| `chw`              | `vaccine_content.read`, `narrative.create`, `narrative.read.own`, `narrative.update.own`, `question.create`, `question.read.own`, `analysis.request`, `analysis.read`, `vaccine_analysis.request`, `vaccine_analysis.read`        | May submit bounded text for approved analysis and read sanitized results; no raw dataset, source-ID, model-artifact, or administrator access is inferred. |
+| `reviewer`         | `vaccine_content.read`, `narrative.read.assigned`, `narrative.review`, `question.create`, `question.read.own`, `question.review`, `analysis.request`, `analysis.read`, `vaccine_analysis.request`, `vaccine_analysis.read`        | May inspect approved analytical results and assigned review work; owner-scoped narrative submission and history are not granted to Health Experts.        |
+| `administrator`    | `user.read`, `user.manage`, `role.read`, `role.manage`, `invitation.manage`, `narrative.assign`, `narrative.create`, `narrative.read.own`, `narrative.update.own`, `vaccine_content.read`, `vaccine_content.manage`, `audit.read` | Can manage accounts, content, assignment metadata, and audit records but does not receive unrestricted narrative content through the review API.          |
 
-The owner permissions for staff and administrators are narrow permissions, not
-administrator access to research content. An administrator cannot read or
-update another user's narrative through the current API.
+The owner permissions for CHWs and administrators are narrow permissions, not
+administrator access to research content. Health Experts use assignment-scoped
+narrative access and cannot read or update owner-scoped narrative records through
+the current API.
 
 ## Authorization Flow
 
@@ -120,26 +121,28 @@ permission injection fields.
 
 Existing endpoints now use these permissions:
 
-| Endpoint group | Permission |
-|---|---|
-| `POST /api/v1/auth/invitations` | `invitation.manage` |
-| `PATCH /api/v1/auth/admin/users/{user_id}/status` | `user.manage` |
-| `PATCH /api/v1/auth/admin/users/{user_id}/role` | `role.manage` |
-| Administrator user directory and details | `user.read` |
-| Administrator invitation list, details, and revoke | `invitation.manage` |
-| Administrator dashboard summary | `user.read` |
-| Administrator audit search | `audit.read` |
-| Narrative create | `narrative.create` |
-| Narrative list, detail, and history | `narrative.read.own` plus owner query scope |
-| Narrative update | `narrative.update.own` plus owner query scope |
-| Narrative assignment management | `narrative.assign` plus submitted-narrative and eligible-reviewer checks |
-| Assigned narrative list/detail | `narrative.read.assigned` plus active Health Expert-assignment scope |
-| Review status and history | `narrative.read.assigned` for Health Experts or `narrative.assign` for assignment managers |
-| Review submission | `narrative.review` plus active reviewer-assignment scope |
-| Personal dashboard summary (`GET /api/v1/dashboard/summary`) | `narrative.read.own` plus authenticated owner scope; returns only owned narrative counts and status-only recent records. |
-| Published vaccine content (`GET /api/v1/vaccine-content`, `GET /api/v1/vaccine-content/{id}`) | `vaccine_content.read`; published records only. |
-| Owned questions and analysis | `question.create`, `question.read.own`, `vaccine_analysis.request`, `vaccine_analysis.read`; owner scope and shared rate-limit boundary. |
-| Question review queue and response | `question.review`; Health Expert-only queue and professional-response routes remain separate from owner access. |
+| Endpoint group                                                                                | Permission                                                                                                                               |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/auth/invitations`                                                               | `invitation.manage`                                                                                                                      |
+| `PATCH /api/v1/auth/admin/users/{user_id}/status`                                             | `user.manage`                                                                                                                            |
+| `PATCH /api/v1/auth/admin/users/{user_id}/role`                                               | `role.manage`                                                                                                                            |
+| Administrator user directory and details                                                      | `user.read`                                                                                                                              |
+| Administrator invitation list, details, and revoke                                            | `invitation.manage`                                                                                                                      |
+| Administrator dashboard summary                                                               | `user.read`                                                                                                                              |
+| Administrator audit search                                                                    | `audit.read`                                                                                                                             |
+| Narrative create                                                                              | `narrative.create`                                                                                                                       |
+| Narrative list, detail, and history                                                           | `narrative.read.own` plus owner query scope                                                                                              |
+| Narrative update                                                                              | `narrative.update.own` plus owner query scope                                                                                            |
+| Approved narrative communication read                                                         | `narrative.read.published`; sanitized published projection only                                                                          |
+| Narrative assignment management                                                               | `narrative.assign` plus submitted-narrative and eligible-reviewer checks                                                                 |
+| Assigned narrative list/detail                                                                | `narrative.read.assigned` plus active Health Expert-assignment scope                                                                     |
+| Review status and history                                                                     | `narrative.read.assigned` for Health Experts or `narrative.assign` for assignment managers                                               |
+| Review submission                                                                             | `narrative.review` plus active reviewer-assignment scope                                                                                 |
+| Personal dashboard summary (`GET /api/v1/dashboard/summary`)                                  | `narrative.read.own` plus authenticated owner scope; returns only owned narrative counts and status-only recent records.                 |
+| Published vaccine content (`GET /api/v1/vaccine-content`, `GET /api/v1/vaccine-content/{id}`) | Public read; published records only. Drafts and publishing remain administrator-controlled.                                              |
+| Published narrative communication (`GET /api/v1/narratives/published`)                        | Public read; only the sanitized Health Expert-approved projection is returned.                                                           |
+| Owned questions and analysis                                                                  | `question.create`, `question.read.own`, `vaccine_analysis.request`, `vaccine_analysis.read`; owner scope and shared rate-limit boundary. |
+| Question review queue and response                                                            | `question.review`; Health Expert-only queue and professional-response routes remain separate from owner access.                          |
 
 New protected read-only administrator inspection endpoints are available:
 
@@ -170,7 +173,7 @@ operations; it does not add artificial permissions to the authentication system.
   assignment per narrative. Reassignment and revocation retain the prior row and
   require a reason.
 - `narrative_reviews` and `review_evidence_references` are append-only through the
-   API. Review records are visible to the active assigned Health Expert and assignment
+  API. Review records are visible to the active assigned Health Expert and assignment
   managers, not narrative owners.
 - Administrator assignment permission does not bypass narrative ownership or
   return narrative content through assignment-management responses.
@@ -254,8 +257,9 @@ Current CHW-extension verification:
   transition. A future approved escalation policy may define the next human action.
 - Administrator access to raw narratives, participant identifiers, datasets,
   model artifacts, and explanations remains unapproved and is not granted.
-- Analysis, dataset, model, notification, public-health content, and ML/XAI
-  capabilities remain unavailable.
+- Dataset/model administration and public-health content governance remain
+  unavailable through the analysis permission set. The Phase 5 model/XAI API
+  remains subject to provenance, privacy, language, and human-review approval.
 - The static mapping cannot represent per-user exceptions or custom roles. That is
   intentional until governance requirements justify a database-backed design.
 - The existing access-token revocation contract is unchanged; immediate access
@@ -264,6 +268,6 @@ Current CHW-extension verification:
 ## Recommended Next Implementation
 
 Obtain and record formal supervisor, privacy, and ethics confirmation for the
-provisional review decisions before production use. Keep analysis, dataset,
-model, notification, and health-communication permissions reserved until their
-separate requirements and authorities are approved.
+provisional review and analytical-use decisions before production use. Keep
+dataset/model administration and health-communication permissions separate until
+their requirements and authorities are approved.

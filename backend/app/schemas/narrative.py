@@ -1,23 +1,43 @@
 import unicodedata
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.models.narrative import (
+    NarrativeLanguage,
+    NarrativePublicationStatus,
+    NarrativeStatus,
+)
 from app.models.review import ReviewStatus
 
 MAX_NARRATIVE_CONTENT_LENGTH = 10_000
-NarrativeStatusValue = Literal["submitted"]
+MAX_NARRATIVE_TOPIC_LENGTH = 255
+MAX_NARRATIVE_SOURCE_CONTEXT_LENGTH = 100
 
 
 class NarrativeCreate(BaseModel):
-    """Validate the neutral narrative content accepted by the record foundation."""
+    """Validate a CHW/community narrative and its research intake metadata."""
 
     content: str = Field(
         min_length=1,
         max_length=MAX_NARRATIVE_CONTENT_LENGTH,
         description="The submitted vaccine-related narrative text.",
+    )
+    language: NarrativeLanguage = Field(
+        default=NarrativeLanguage.RW,
+        description="Language used for the submitted narrative.",
+    )
+    topic: str | None = Field(
+        default=None,
+        max_length=MAX_NARRATIVE_TOPIC_LENGTH,
+        description="Optional vaccine topic or theme supplied by the submitter.",
+    )
+    source_context: str | None = Field(
+        default=None,
+        max_length=MAX_NARRATIVE_SOURCE_CONTEXT_LENGTH,
+        description="Optional non-identifying context where the narrative was heard.",
     )
 
     model_config = ConfigDict(extra="forbid")
@@ -25,14 +45,30 @@ class NarrativeCreate(BaseModel):
     @field_validator("content")
     @classmethod
     def content_must_not_be_blank(cls, value: str) -> str:
-        if not value.strip():
+        normalized = value.strip()
+        if not normalized:
             raise ValueError("content must contain non-whitespace characters")
         if any(
             unicodedata.category(character) == "Cc" and character not in "\t\n\r"
-            for character in value
+            for character in normalized
         ):
             raise ValueError("content contains unsupported control characters")
-        return value
+        return normalized
+
+    @field_validator("topic", "source_context")
+    @classmethod
+    def optional_text_must_not_be_blank(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("optional text must not be blank")
+        if any(
+            unicodedata.category(character) == "Cc" and character not in "\t\n\r"
+            for character in normalized
+        ):
+            raise ValueError("optional text contains unsupported control characters")
+        return normalized
 
 
 class NarrativeUpdate(NarrativeCreate):
@@ -44,7 +80,7 @@ class NarrativeListQuery(BaseModel):
 
     page: int = Field(default=1, ge=1, le=10_000)
     page_size: int = Field(default=20, ge=1, le=100)
-    status: NarrativeStatusValue | None = Field(
+    status: NarrativeStatus | None = Field(
         default=None,
         description="Filter by the currently supported neutral lifecycle state.",
     )
@@ -81,9 +117,31 @@ class NarrativeHistoryQuery(BaseModel):
 
 class NarrativeResponse(BaseModel):
     id: UUID = Field(description="Unique narrative identifier.")
-    submitted_by_id: UUID = Field(description="Account that submitted the narrative.")
+    reference: str = Field(description="Human-readable tracking reference.")
+    tracking_code: str | None = Field(
+        default=None,
+        description=(
+            "One-time guest tracking credential returned only on the original submission."
+        ),
+    )
+    submitted_by_id: UUID | None = Field(
+        default=None,
+        description="Account that submitted the narrative, when authenticated.",
+    )
+    is_guest: bool = Field(
+        description="Whether the narrative was submitted without an account."
+    )
     content: str = Field(description="Submitted narrative text.")
-    status: NarrativeStatusValue = Field(description="Current neutral lifecycle state.")
+    language: NarrativeLanguage
+    topic: str | None
+    source_context: str | None
+    status: NarrativeStatus = Field(description="Current submission lifecycle state.")
+    publication_status: NarrativePublicationStatus
+    published_content: str | None = Field(
+        default=None,
+        description="Approved communication text, when published.",
+    )
+    published_at: datetime | None = None
     review_status: ReviewStatus | None = Field(
         default=None,
         description=(
@@ -98,6 +156,53 @@ class NarrativeResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class NarrativeTrackingRequest(BaseModel):
+    """Credentials required to retrieve a guest narrative tracking view."""
+
+    reference: str = Field(min_length=10, max_length=32)
+    tracking_code: str = Field(min_length=32, max_length=128)
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("reference", "tracking_code")
+    @classmethod
+    def credentials_must_not_be_blank(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("tracking credentials must not be blank")
+        return normalized
+
+
+class NarrativeTrackingEventResponse(BaseModel):
+    status: str
+    occurred_at: datetime
+
+
+class NarrativeTrackingEvidenceResponse(BaseModel):
+    id: UUID
+    source_title: str
+    publisher: str
+    url: str | None
+    publication_date: date | None
+    accessed_at: datetime
+    relevance: str
+
+
+class NarrativeTrackingResponse(BaseModel):
+    reference: str
+    is_guest: bool
+    content: str
+    language: NarrativeLanguage
+    topic: str | None
+    submitted_at: datetime
+    updated_at: datetime
+    current_status: str
+    events: list[NarrativeTrackingEventResponse]
+    reviewer_response: str | None = None
+    response_date: datetime | None = None
+    evidence: list[NarrativeTrackingEvidenceResponse] = Field(default_factory=list)
+
+
 class NarrativePageResponse(BaseModel):
     items: list[NarrativeResponse] = Field(
         description="Narratives in the current page."
@@ -108,10 +213,21 @@ class NarrativePageResponse(BaseModel):
     total_pages: int = Field(description="Total number of available pages.")
 
 
+class NarrativeImportResponse(BaseModel):
+    """Return safe counts for an administrator-owned narrative import."""
+
+    filename: str
+    rows_processed: int = Field(ge=1)
+    narratives_created: int = Field(ge=1)
+
+
 class NarrativeRevisionResponse(BaseModel):
     id: UUID = Field(description="Unique revision identifier.")
     narrative_id: UUID = Field(description="Narrative represented by this revision.")
-    changed_by_user_id: UUID = Field(description="Account that made the change.")
+    changed_by_user_id: UUID | None = Field(
+        default=None,
+        description="Account that made the change, when authenticated.",
+    )
     version: int = Field(ge=1, description="Revision number within the narrative.")
     action: Literal["created", "updated"] = Field(
         description="Type of change recorded for the revision."
@@ -120,6 +236,47 @@ class NarrativeRevisionResponse(BaseModel):
     changed_at: datetime = Field(description="UTC revision timestamp.")
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class PublishedNarrativeQuery(BaseModel):
+    """Validate filters for the approved communication feed."""
+
+    page: int = Field(default=1, ge=1, le=10_000)
+    page_size: int = Field(default=20, ge=1, le=100)
+    language: NarrativeLanguage | None = None
+    topic: str | None = Field(default=None, max_length=MAX_NARRATIVE_TOPIC_LENGTH)
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("topic")
+    @classmethod
+    def topic_must_not_be_blank(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("topic must not be blank")
+        return normalized
+
+
+class PublishedNarrativeResponse(BaseModel):
+    """Public-safe narrative communication after Health Expert approval."""
+
+    id: UUID
+    language: NarrativeLanguage
+    topic: str | None
+    published_content: str
+    published_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PublishedNarrativePageResponse(BaseModel):
+    items: list[PublishedNarrativeResponse]
+    page: int
+    page_size: int
+    total: int
+    total_pages: int
 
 
 class NarrativeRevisionPageResponse(BaseModel):

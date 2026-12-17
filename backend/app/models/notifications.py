@@ -18,7 +18,7 @@ from app.database.database import Base
 
 
 class NotificationFrequency(str, Enum):
-    """Supported cooldowns between published-content push notifications."""
+    """Supported cooldowns between scheduled push notifications."""
 
     HOURLY = "hourly"
     DAILY = "daily"
@@ -32,6 +32,10 @@ class NotificationPreference(Base):
         CheckConstraint(
             "frequency IN ('hourly', 'daily', 'two_days', 'monthly')",
             name="ck_notification_preferences_frequency",
+        ),
+        Index(
+            "ix_notification_preferences_analysis_completed_at",
+            "last_analysis_completed_at",
         ),
     )
 
@@ -47,6 +51,14 @@ class NotificationPreference(Base):
         nullable=False,
     )
     last_notified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    last_analysis_completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    last_analysis_reminder_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )

@@ -9,27 +9,18 @@ import { BrandMark } from "./BrandMark";
 import { ErrorState } from "./StateView";
 import { LanguageSelector } from "./LanguageSelector";
 import { SecondaryButton, TextButton } from "./PrimaryButton";
+import { ScreenHeader, ScreenIntro } from "./ScreenPrimitives";
 
 export function AdminHeader({ navigation, title, description, showBack = true }) {
-  const { t } = useLanguage();
-  const { colors } = useTheme();
-  const styles = createStyles(colors);
-
   return (
     <>
-      <View style={styles.header}>
-        <View style={styles.headerSide}>
-          {showBack ? <TextButton label={t.back} onPress={() => navigation.goBack()} /> : null}
-        </View>
-        <BrandMark compact />
-        <View style={[styles.headerSide, styles.headerRight]}>
-          <LanguageSelector />
-        </View>
-      </View>
-      <View style={styles.intro}>
-        <AppText accessibilityRole="header" variant="title">{title}</AppText>
-        {description ? <AppText style={styles.description}>{description}</AppText> : null}
-      </View>
+      <ScreenHeader
+        navigation={navigation}
+        right={<LanguageSelector />}
+        showBack={showBack}
+        title={title}
+      />
+      {description ? <ScreenIntro description={description} style={{ marginTop: spacing.sm }} /> : null}
     </>
   );
 }

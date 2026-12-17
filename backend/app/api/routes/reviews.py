@@ -38,7 +38,10 @@ from app.services.reviews import (
     update_review_status,
 )
 
+from app.api.routes import assignment_options
+
 router = APIRouter()
+router.include_router(assignment_options.router)
 assignment_manage_dependency = require_permissions(Permission.NARRATIVE_ASSIGN)
 reviewer_read_dependency = require_any_permissions(
     Permission.NARRATIVE_ASSIGN,
@@ -60,7 +63,11 @@ def _assignment_response(
     if narrative is not None:
         narrative_response = AssignedNarrativeResponse(
             id=narrative.id,
+            is_guest=narrative.is_guest,
             content=narrative.content,
+            language=narrative.language,
+            topic=narrative.topic,
+            source_context=narrative.source_context,
             status=NarrativeStatus(narrative.status),
             version=narrative.version,
             submitted_at=narrative.submitted_at,
@@ -90,6 +97,7 @@ def _review_response(review, evidence) -> NarrativeReviewResponse:
         reviewer_id=review.reviewer_id,
         outcome=ReviewOutcome(review.outcome),
         notes=review.notes,
+        public_message=review.public_message,
         reviewed_at=review.reviewed_at,
         evidence=[
             ReviewEvidenceResponse(
@@ -456,6 +464,7 @@ def submit_narrative_review(
             assignment_id=assignment_id,
             outcome=review_data.outcome,
             notes=review_data.notes,
+            public_message=review_data.public_message,
             evidence=review_data.evidence,
         )
     except ReviewStateConflict as error:

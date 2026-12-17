@@ -9,12 +9,12 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { EmptyState, ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, TextButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 import { formatDate, getErrorMessage, questionStatusLabel } from "../utils/errors";
 
 export function QuestionListScreen({ navigation }) {
@@ -64,15 +64,8 @@ export function QuestionListScreen({ navigation }) {
         }
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.myQuestions} />
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">
-            {t.myQuestions}
-          </AppText>
           <AppText style={styles.description}>{t.vaccineQuestionsIntro}</AppText>
         </View>
         <PrimaryButton
@@ -135,11 +128,6 @@ const createStyles = (colors) => StyleSheet.create({
     padding: layout.gutter,
     paddingBottom: spacing.huge + 88,
     gap: spacing.lg,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
   },
   intro: { marginTop: spacing.xl, gap: spacing.sm },
   description: { maxWidth: 370 },

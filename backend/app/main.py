@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
@@ -6,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes import (
     admin,
+    analysis,
     auth,
     dashboard,
     health,
@@ -17,11 +20,13 @@ from app.api.routes import (
 )
 from app.core.config import settings
 from app.schemas.common import RootResponse
+from app.services.analysis import AnalysisUnavailableError, analysis_service
 from app.services.narratives import NarrativePersistenceError
 from app.services.questions import QuestionPersistenceError
 from app.services.rate_limit import RateLimitExceeded, RateLimitUnavailable
 from app.services.reviews import ReviewPersistenceError
 from app.services.vaccine_content import VaccineContentPersistenceError
+from app.services.vaxinfo_qa import warmup_vaxinfo
 
 OPENAPI_TAGS = [
     {
@@ -65,7 +70,8 @@ OPENAPI_TAGS = [
     {
         "name": "Narratives",
         "description": (
-            "Owner-scoped narrative records and immutable history; no model output."
+            "CHW/community narrative intake, Health Expert-approved communications, "
+            "and immutable history."
         ),
     },
     {
@@ -85,14 +91,14 @@ OPENAPI_TAGS = [
     {
         "name": "Questions",
         "description": (
-            "Owner-scoped community vaccine questions and separate analysis runs."
+            "Legacy owner-scoped community questions retained for compatibility; "
+            "the primary product flow is narrative review and publication."
         ),
     },
     {
         "name": "Question Reviews",
         "description": (
-            "Health Expert-only queue and public professional responses for community "
-            "questions."
+            "Legacy Health Expert question responses retained for compatibility."
         ),
     },
     {
@@ -100,6 +106,13 @@ OPENAPI_TAGS = [
         "description": (
             "Authenticated Expo push-device registration and published-content cadence "
             "preferences."
+        ),
+    },
+    {
+        "name": "Analysis",
+        "description": (
+            "Authenticated dataset summaries, model predictions, and model-linked "
+            "SHAP explanations."
         ),
     },
 ]
@@ -111,10 +124,19 @@ def documentation_url(app_env: str) -> str | None:
     return None if app_env == "production" else "/openapi.json"
 
 
+@asynccontextmanager
+async def app_lifespan(_app: FastAPI):
+    """Load analytical artifacts without making API startup depend on them."""
+
+    analysis_service.load()
+    warmup_vaxinfo()
+    yield
+
+
 app = FastAPI(
-    title="VaxInsight API",
+    title="VaxInfo API",
     description=(
-        "Backend API for the VaxInsight mobile application. Protected endpoints "
+        "Backend API for the VaxInfo mobile application. Protected endpoints "
         "use JWT bearer access tokens obtained from the authentication endpoints."
     ),
     version="1.0.0",
@@ -122,13 +144,19 @@ app = FastAPI(
     openapi_url=documentation_url(settings.APP_ENV),
     docs_url=None if settings.APP_ENV == "production" else "/docs",
     redoc_url=None if settings.APP_ENV == "production" else "/redoc",
+    lifespan=app_lifespan,
 )
 
-allowed_origins = [
+configured_origins = [
     origin.strip()
     for origin in settings.CORS_ALLOWED_ORIGINS.split(",")
     if origin.strip()
 ]
+allowed_origins = configured_origins or (
+    ["http://localhost:3000", "http://127.0.0.1:3000"]
+    if settings.APP_ENV != "production"
+    else []
+)
 if allowed_origins:
     app.add_middleware(
         CORSMiddleware,
@@ -149,7 +177,6 @@ async def add_security_headers(request: Request, call_next):
         (
             "/api/v1/auth",
             "/api/v1/admin",
-            "/api/v1/notifications",
             "/api/v1/dashboard",
             "/api/v1/narratives",
             "/api/v1/reviews",
@@ -157,6 +184,8 @@ async def add_security_headers(request: Request, call_next):
             "/api/v1/admin/vaccine-content",
             "/api/v1/questions",
             "/api/v1/review/questions",
+            "/api/v1/notifications",
+            "/api/v1/analysis",
         )
     ):
         response.headers.setdefault("Cache-Control", "no-store")
@@ -252,6 +281,17 @@ async def question_persistence_error_handler(
     )
 
 
+@app.exception_handler(AnalysisUnavailableError)
+async def analysis_unavailable_handler(
+    request: Request,
+    error: AnalysisUnavailableError,
+):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Analysis service is temporarily unavailable"},
+    )
+
+
 app.include_router(
     health.router,
     prefix="/api/v1",
@@ -292,11 +332,16 @@ app.include_router(
     prefix="/api/v1",
 )
 
-
 app.include_router(
     notifications.router,
     prefix="/api/v1",
 )
+
+app.include_router(
+    analysis.router,
+    prefix="/api/v1",
+)
+
 
 @app.get(
     "/",
@@ -311,6 +356,6 @@ app.include_router(
 )
 async def root():
     return {
-        "message": "Welcome to VaxInsight API",
+        "message": "Welcome to VaxInfo API",
         "documentation": "/docs" if settings.APP_ENV != "production" else None,
     }

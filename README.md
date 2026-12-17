@@ -25,20 +25,20 @@ explainability techniques.
 - LIME (optional)
 - FastAPI
 - PostgreSQL or SQLite
-- Mobile application framework (to be confirmed)
+- Expo React Native mobile application
 
 ## Project Architecture
 
 Dataset
-   |
+|
 Data Assessment and Preprocessing
-   |
+|
 Machine Learning Model
-   |
+|
 Explainable AI (SHAP)
-   |
+|
 FastAPI Backend
-   |
+|
 Mobile Application
 
 ## Project Structure
@@ -62,19 +62,39 @@ the dataset is received and examined.
 
 ## Current Development Status
 
+The active question-answering data package is now the cleaned, source-backed
+`data/authoritative/VaxInfo_Dataset/` package. The local VaxInfo provider uses
+its 26 medical-knowledge topics and trained artifacts in `models/vaxinfo/`.
+Participant narratives and claims are used for language and routing research
+only; they are not presented as verified medical facts.
+
+Rebuild the active models with:
+
+```powershell
+.venv\Scripts\python.exe tools\train_vaxinfo_models.py
+```
+
 - [x] Python environment established
 - [x] Core project dependencies installed
 - [x] Initial project structure created
-- [ ] Requirements analysis completed
-- [ ] Authoritative dataset received and assessed
-- [ ] Machine learning task confirmed
-- [ ] Model development
-- [ ] SHAP explainability
+- [x] Phase 1 requirements analysis and candidate dataset assessment
+- [x] Phase 2 candidate data preparation, EDA, and split pipeline
+- [x] Phase 3 candidate model training and held-out evaluation
+- [x] Phase 4 SHAP global and local explanation validation
+- [x] Phase 5 authenticated model and XAI API
+- [x] Phase 6 React Native/Expo analysis screens
+- [x] Phase 7 mobile/API/ML/XAI integration verification
+- [ ] Authoritative dataset and data-use approval confirmed
+- [ ] Production ML task and intended population confirmed
+- [x] Candidate model development and evaluation
+- [x] Candidate SHAP explainability
 - [x] Initial backend authentication and account foundation
-- [x] Provisional backend narrative review workflow
-- [ ] Mobile application development
-- [ ] Integration and testing
-- [ ] Final documentation
+- [x] Backend CHW narrative intake and Health Expert approval workflow
+- [x] Mobile narrative submission, review, and approved-publication screens
+- [x] Integration and automated testing foundation
+- [x] Candidate dataset-driven ML task, model, and SHAP explainability
+- [ ] Production analytical approval and device validation
+- [ ] Final research documentation and evaluation
 
 ## Backend Account Management
 
@@ -98,6 +118,15 @@ Apply migrations before starting the API:
 alembic upgrade head
 ```
 
+Start the local API with a device-reachable bind address:
+
+```text
+.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
+```
+
+The `0.0.0.0` bind is required when an Android or iOS physical device connects
+over Wi-Fi. The mobile client's local URL must use this computer's current LAN IP.
+
 ## Backend Test Database
 
 Pytest never uses the development database. `tests/conftest.py` sets
@@ -112,7 +141,7 @@ database and create databases. To use another isolated database, set the
 test-only variable before running pytest:
 
 ```text
-VAXINSIGHT_TEST_DB_NAME=vaccine_ai_test_local
+VaxInfo_TEST_DB_NAME=vaccine_ai_test_local
 ```
 
 If automatic provisioning is not permitted, create the database once as a
@@ -152,20 +181,66 @@ python -m app.cli cleanup-rate-limits
 
 Use `--batch-size` and `--max-batches` to adjust the per-invocation bound.
 
+### Daily post-analysis notifications
+
+The `POST /api/v1/analysis/predict` endpoint arms a reminder after every successful
+analysis. The existing native mobile notification screen registers the Expo device
+token and defaults the cadence to `daily`. The reminder is sent after the selected
+cadence has elapsed from the latest completed analysis; with the daily default, this
+is once every 24 hours while the user has a registered device.
+
+Run the reminder dispatcher from the `backend/` directory through an external hourly
+scheduler:
+
+```text
+python -m app.cli send-daily-analysis-reminders
+```
+
+For the Render deployment, create a Cron Job using the same environment and database
+as the API, set its schedule to `0 * * * *`, and set `EXPO_PUSH_ENABLED=true`. Apply
+the database migration with `alembic upgrade head` before enabling the job. The
+dispatcher is safe to run more often than once per hour because each user's reminder
+timestamp is persisted and locked during dispatch.
+
 Configure SMTP settings before using invitations, email verification, or
 password reset. Production configuration also requires `DEBUG=false`,
 `DB_SSL_MODE=require`, and a secret key of at least 32 characters.
-Set `ACCOUNT_ACTION_BASE_URL` to the real hosted browser client when one exists;
-otherwise leave it empty and use the native `vaxinsight://` action links for the
-mobile app.
+Set `ACCOUNT_ACTION_BASE_URL` to the hosted API auth path, for example
+`https://VaxInfo-api.onrender.com/api/v1/auth`. The API serves the browser
+invitation page at `/accept-invitation`; leave the native `VaxInfo://` links
+enabled for mobile users as well.
+
+## LLM Question Answering and Failover
+
+Question analysis can use NVIDIA NIM, OpenAI, Gemini, Groq, and OpenRouter in the
+order set by `LLM_PROVIDER_ORDER`. Providers without keys are skipped. If a
+provider times out, rejects a request, or returns invalid structured output, the
+next configured provider is tried automatically. Answers use published vaccine
+content from the approved content registry and remain subject to professional
+review.
+
+Copy the LLM settings from `.env.example` into `.env` and add the provider keys
+available to the deployment. To use NVIDIA first, set these values:
+
+```text
+LLM_PROVIDER_ORDER=nvidia,openai,gemini,groq,openrouter
+NVIDIA_API_KEY=your-nvidia-api-key
+NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
+NVIDIA_MODEL=nvidia/nemotron-3.5-bolt-e4b
+```
+
+The backend sends the key to NVIDIA only; do not put it in the mobile `.env` or
+in any `EXPO_PUBLIC_*` variable. Restart the backend after changing `.env`.
+ChatGPT Plus billing is separate from OpenAI API billing; an OpenAI API key needs
+API credits or billing enabled.
 
 ## Fine-Grained Permissions
 
 The backend uses a centralized static permission catalogue and explicit
 role-to-permission mapping. Current permissions protect account administration,
-invitations, audit search, owner-scoped narrative operations, and a provisional
-human narrative-review workflow. Analysis, dataset, and model permissions remain
-reserved future capabilities.
+invitations, audit search, owner-scoped narrative operations, Health Expert
+review, access to approved public narrative communications, and bounded analysis
+and question-answering requests.
 
 See [`docs/permission_management.md`](docs/permission_management.md) for the
 assessment, matrix, authorization flow, security boundaries, API changes, and

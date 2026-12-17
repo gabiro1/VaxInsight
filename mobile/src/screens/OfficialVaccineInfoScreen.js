@@ -4,23 +4,25 @@ import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
-import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
+import { useAuth } from "../context/AuthContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { EmptyState, ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
-import { SecondaryButton, TextButton } from "../components/PrimaryButton";
-import { formatDate, getErrorMessage } from "../utils/errors";
+import { PrimaryButton, SecondaryButton, TextButton } from "../components/PrimaryButton";
+import { ScreenHeader } from "../components/ScreenPrimitives";
+import { formatDate, getPublicContentErrorMessage } from "../utils/errors";
 
 export function OfficialVaccineInfoScreen({ navigation, route }) {
   const { language, t } = useLanguage();
-  const { authenticatedRequest } = useAuth();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const styles = createStyles(colors);
+  const contentLanguage = language === "rw" ? "rw" : "en";
+  const canManageContent = user?.role === "administrator";
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -35,21 +37,23 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
       else setLoading(true);
       setError("");
       try {
-        const result = await authenticatedRequest((token) =>
-          api.listVaccineContent(token, {
-            language,
-            ...(contentCategory ? { category: contentCategory } : {}),
-          }),
-        );
+        const result = isLearningMaterials
+          ? await api.listVaccineContent({
+              language: contentLanguage,
+              ...(contentCategory ? { category: contentCategory } : {}),
+            })
+          : await api.listVaxInfoKnowledge({
+              ...(contentCategory ? { topic: contentCategory } : {}),
+            });
         setItems(result || []);
       } catch (requestError) {
-        setError(getErrorMessage(requestError, t));
+        setError(getPublicContentErrorMessage(requestError, t));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [authenticatedRequest, contentCategory, language, t],
+    [contentCategory, contentLanguage, t],
   );
 
   useEffect(() => {
@@ -61,8 +65,8 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
     setSourceError("");
     try {
       await Linking.openURL(url);
-    } catch {
-      setSourceError(t.sourceLinkUnavailable);
+    } catch (error) {
+      setSourceError(getErrorMessage(error, t));
     }
   };
 
@@ -81,19 +85,23 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
         }
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader
+          navigation={navigation}
+          right={<LanguageSelector />}
+          title={isLearningMaterials ? t.learningMaterials : t.officialVaccineInfo}
+        />
 
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">
-            {isLearningMaterials ? t.learningMaterials : t.officialVaccineInfo}
-          </AppText>
           <AppText style={styles.description}>
             {isLearningMaterials ? t.learningMaterialsIntro : t.officialVaccineInfoIntro}
           </AppText>
+          {!isLearningMaterials && canManageContent ? (
+            <PrimaryButton
+              icon={<Ionicons color={colors.primaryButtonText} name="add-outline" size={19} />}
+              label={t.adminAddAnotherContent}
+              onPress={() => navigation.navigate("AdminContent")}
+            />
+          ) : null}
         </View>
 
         {error && items.length ? <InlineNotice message={error} /> : null}
@@ -102,7 +110,7 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
             actionLabel={t.retry}
             description={error}
             onRetry={() => load()}
-            title={t.genericError}
+            title={error === t.serviceUnavailable ? t.serviceUnavailable : t.genericError}
           />
         ) : null}
         {!error && !items.length ? (
@@ -119,8 +127,8 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
             <View key={item.id} style={styles.card}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={item.title}
-                onPress={() => navigation.navigate("VaccineArticleDetail", { contentId: item.id })}
+                accessibilityLabel={item.title || item.vaccine}
+                onPress={() => item.title && navigation.navigate("VaccineArticleDetail", { contentId: item.id })}
                 style={({ pressed }) => [styles.articlePressable, pressed && styles.pressed]}
               >
                 <View style={styles.cardHeading}>
@@ -132,27 +140,28 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
                     />
                   </View>
                   <View style={styles.headingCopy}>
-                    <AppText variant="card">{item.title}</AppText>
+                    <AppText variant="card">{item.title || item.vaccine}</AppText>
                     <AppText style={styles.category}>
-                      {t.vaccineCategory}: {item.category}
+                      {t.vaccineCategory}: {item.category || item.topic}
                     </AppText>
                   </View>
                 </View>
-                <AppText style={styles.summary}>{item.summary}</AppText>
+                <AppText style={styles.summary}>{item.summary || item.detail}</AppText>
+                {!item.title && item.practical_note ? <AppText style={styles.body}>{item.practical_note}</AppText> : null}
               </Pressable>
               <View style={styles.meta}>
                 <AppText style={styles.metaText}>
-                  {t.vaccineSource}: {item.source?.name}
+                  {t.vaccineSource}: {item.source?.name || item.evidence_status || t.sourceLinkUnavailable}
                 </AppText>
-                <AppText style={styles.metaText}>
-                  {t.publishedAt}: {formatDate(item.published_at, language)}
-                </AppText>
+                {item.published_at || item.created_at ? <AppText style={styles.metaText}>
+                  {t.publishedAt}: {formatDate(item.published_at || item.created_at, language)}
+                </AppText> : null}
               </View>
-              <AppText style={styles.authority}>
-                {t.vaccineAuthority}: {item.source?.authority}
-              </AppText>
-              {item.source?.url ? (
-                <SecondaryButton label={t.openSourceLink} onPress={() => openSource(item.source.url)} />
+              {item.source?.authority ? <AppText style={styles.authority}>
+                {t.vaccineAuthority}: {item.source.authority}
+              </AppText> : null}
+              {(item.source?.url || item.source_urls) ? (
+                <SecondaryButton label={t.openSourceLink} onPress={() => openSource((item.source?.url || item.source_urls).split("|")[0].trim())} />
               ) : (
                 <AppText style={styles.authority}>{t.sourceLinkUnavailable}</AppText>
               )}

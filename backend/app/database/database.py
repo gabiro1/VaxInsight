@@ -4,6 +4,7 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
 
+
 def build_database_url():
     """Prefer a hosted provider URL and retain DB_* support for local development."""
 

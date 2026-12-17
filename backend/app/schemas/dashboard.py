@@ -89,8 +89,16 @@ class PersonalNarrativeSummary(BaseModel):
     updated_at: datetime = Field(description="UTC timestamp of the latest update.")
 
 
-class PersonalActivitySummary(BaseModel):
-    """Personal CHW activity metrics derived from owned records only."""
+class OwnerQuestionCounts(BaseModel):
+    pending_human_questions: int = Field(ge=0)
+    answered_human_questions: int = Field(ge=0)
+
+
+class PersonalActivitySummary(OwnerQuestionCounts):
+    """Personal activity metrics derived from owned records only."""
+
+    resolved_private_narratives: int = Field(ge=0)
+    approved_private_replies: int = Field(ge=0)
 
     submitted: int = Field(
         ge=0,
@@ -109,10 +117,34 @@ class PersonalActivitySummary(BaseModel):
     )
 
 
+class PersonalActivityDay(BaseModel):
+    """One calendar day of activity owned by the authenticated account."""
+
+    label: str = Field(description="Short weekday label for the chart.")
+    value: int = Field(ge=0, description="Narratives submitted on this day.")
+
+
 class PersonalDashboardSummaryResponse(BaseModel):
     """Authenticated-user dashboard data with no cross-user aggregates."""
 
     activity: PersonalActivitySummary
+    activity_by_day: list[PersonalActivityDay] = Field(
+        default_factory=list,
+        description="Seven calendar days of owned narrative activity for the chart.",
+    )
+    activity_range: str = Field(
+        default="",
+        description="Human-readable date range represented by activity_by_day.",
+    )
+    activity_today_label: str = Field(
+        default="",
+        description="Weekday label for the current calendar day.",
+    )
+    activity_today_value: int = Field(
+        default=0,
+        ge=0,
+        description="Owned narratives submitted on the current calendar day.",
+    )
     recent_narratives: list[PersonalNarrativeSummary] = Field(
         description="The latest owned narratives and status-only review metadata."
     )

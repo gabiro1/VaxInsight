@@ -9,13 +9,16 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
+import { InvalidRouteState } from "../components/InvalidRouteState";
 import { MultilineField } from "../components/InputField";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, TextButton } from "../components/PrimaryButton";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 import { getErrorMessage } from "../utils/errors";
+
+import { AssistantSections } from "./AssistantSections";
 
 export function QuestionReviewDetailScreen({ navigation, route }) {
   const { t } = useLanguage();
@@ -69,6 +72,7 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
     }
   };
 
+  if (!questionId) return <InvalidRouteState navigation={navigation} title={t.questionReviewDetails} />;
   if (loading) return <FullScreenLoader label={t.loading} />;
 
   if (error && !detail) {
@@ -100,15 +104,8 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.header}>
-            <TextButton label={t.back} onPress={() => navigation.goBack()} />
-            <BrandMark compact />
-            <LanguageSelector />
-          </View>
+          <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.questionReviewDetails} />
           <View style={styles.intro}>
-            <AppText accessibilityRole="header" variant="title">
-              {t.questionReviewDetails}
-            </AppText>
             <AppText style={styles.description}>{t.professionalQuestionQueueIntro}</AppText>
           </View>
           {error ? <InlineNotice message={error} /> : null}
@@ -123,7 +120,7 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
             <AppText variant="card">{t.aiAnalysis}</AppText>
             {analysis?.status === "ready" ? (
               <>
-                <AppText style={styles.answer}>{analysis.answer}</AppText>
+                <AssistantSections style={styles.answer} answer={analysis.answer} />
                 {analysis.explanation ? (
                   <AppText style={styles.body}>{analysis.explanation}</AppText>
                 ) : null}

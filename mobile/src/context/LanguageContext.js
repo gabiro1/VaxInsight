@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 import { translations } from "../i18n/translations";
 
-const LANGUAGE_KEY = "vaxinsight.language";
+const LANGUAGE_KEY = "VaxInfo.language";
 const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
@@ -39,11 +39,16 @@ export function LanguageProvider({ children }) {
     [language, ready],
   );
 
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+  return (
+    <LanguageContext.Provider value={value}>
+      {children}
+    </LanguageContext.Provider>
+  );
 }
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (!context) throw new Error("useLanguage must be used inside LanguageProvider");
+  if (!context)
+    throw new Error("useLanguage must be used inside LanguageProvider");
   return context;
 }

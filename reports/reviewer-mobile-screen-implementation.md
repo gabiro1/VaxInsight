@@ -1,4 +1,4 @@
-# VaxInsight Health Expert Mobile Screen Implementation
+# VaxInfo Health Expert Mobile Screen Implementation
 
 Implementation date: 2026-11-11
 
@@ -77,7 +77,7 @@ submission, evidence, and review history.
   output.
 - Health Expert Resources includes a clear unavailable state for support contact
   information because no approved support endpoint or contact content exists.
-- Health Expert Resources includes static About VaxInsight copy using existing product
+- Health Expert Resources includes static About VaxInfo copy using existing product
   positioning.
 - Profile, password, email verification, logout, deletion, and theme settings
   continue to use the shared authenticated Account screen.

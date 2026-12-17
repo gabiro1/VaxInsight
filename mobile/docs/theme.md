@@ -1,6 +1,6 @@
 # Theme system
 
-VaxInsight's theme tokens live in `src/theme/tokens.js`. The exported `themes`
+VaxInfo's theme tokens live in `src/theme/tokens.js`. The exported `themes`
 object contains the light and dark semantic palettes, including `background`,
 `surface`, `surfaceSecondary`, `elevatedSurface`, text colors, borders,
 accent colors, input colors, status colors, navigation colors, and overlays.
@@ -15,7 +15,7 @@ changing the brand vocabulary all at once.
   operating system appearance changes.
 
 The preference is stored locally with AsyncStorage under
-`vaxinsight.themePreference`. A missing or invalid value defaults to `system`.
+`VaxInfo.themePreference`. A missing or invalid value defaults to `system`.
 The provider waits for the stored value before rendering the app, which avoids
 rendering the wrong palette during startup.
 

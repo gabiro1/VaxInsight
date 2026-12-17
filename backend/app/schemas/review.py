@@ -99,13 +99,20 @@ class ReviewEvidenceCreate(BaseModel):
 class ReviewCreate(BaseModel):
     outcome: ReviewOutcome
     notes: str | None = Field(default=None, max_length=10_000)
+    public_message: str | None = Field(
+        default=None,
+        max_length=10_000,
+        description=(
+            "Approved, source-backed communication shown to users after review."
+        ),
+    )
     evidence: list[ReviewEvidenceCreate] = Field(default_factory=list, max_length=20)
 
     model_config = ConfigDict(extra="forbid")
 
-    @field_validator("notes")
+    @field_validator("notes", "public_message")
     @classmethod
-    def normalize_notes(cls, value: str | None) -> str | None:
+    def normalize_text(cls, value: str | None) -> str | None:
         if value is None:
             return None
         normalized = value.strip()
@@ -135,7 +142,11 @@ class ReviewStatusUpdate(BaseModel):
 
 class AssignedNarrativeResponse(BaseModel):
     id: UUID
+    is_guest: bool
     content: str
+    language: str
+    topic: str | None
+    source_context: str | None
     status: NarrativeStatus
     version: int = Field(ge=1)
     submitted_at: datetime
@@ -183,6 +194,7 @@ class NarrativeReviewResponse(BaseModel):
     reviewer_id: UUID
     outcome: ReviewOutcome
     notes: str | None
+    public_message: str | None
     reviewed_at: datetime
     evidence: list[ReviewEvidenceResponse]
 

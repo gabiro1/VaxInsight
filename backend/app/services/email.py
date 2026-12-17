@@ -11,11 +11,20 @@ class EmailDeliveryError(Exception):
     """Raised when an account email cannot be delivered."""
 
 
-def _web_action_url(route: str, token: str) -> str | None:
-    if not settings.ACCOUNT_ACTION_BASE_URL:
+class EmailRecipientRejectedError(EmailDeliveryError):
+    """Raised when the SMTP server rejects the recipient address."""
+
+
+def _web_action_url(
+    route: str,
+    token: str,
+    account_action_base_url: str | None = None,
+) -> str | None:
+    base_url = account_action_base_url or settings.ACCOUNT_ACTION_BASE_URL
+    if not base_url:
         return None
     return (
-        f"{settings.ACCOUNT_ACTION_BASE_URL.rstrip('/')}/{route}"
+        f"{base_url.rstrip('/')}/{route}"
         f"?token={quote(token, safe='')}"
     )
 
@@ -37,10 +46,17 @@ def _action_link_lines(
     mobile_route: str,
     token: str,
     web_label: str,
+    account_action_base_url: str | None = None,
 ) -> str:
     return "\n".join(
         f"{label}: {url}"
-        for label, url in _action_links(web_route, mobile_route, token, web_label)
+        for label, url in _action_links(
+            web_route,
+            mobile_route,
+            token,
+            web_label,
+            account_action_base_url,
+        )
     )
 
 
@@ -49,14 +65,15 @@ def _action_links(
     mobile_route: str,
     token: str,
     web_label: str,
+    account_action_base_url: str | None = None,
 ) -> list[tuple[str, str]]:
     links = []
-    web_url = _web_action_url(web_route, token)
+    web_url = _web_action_url(web_route, token, account_action_base_url)
     if web_url:
         links.append((web_label, web_url))
     mobile_url = _mobile_action_url(mobile_route, token)
     if mobile_url:
-        links.append(("Open in the VaxInsight mobile app", mobile_url))
+        links.append(("Open in the VaxInfo mobile app", mobile_url))
     return links
 
 
@@ -65,10 +82,17 @@ def _action_links_html(
     mobile_route: str,
     token: str,
     web_label: str,
+    account_action_base_url: str | None = None,
 ) -> str:
     return "".join(
         f'<p><a href="{escape(url, quote=True)}">{escape(label)}</a></p>'
-        for label, url in _action_links(web_route, mobile_route, token, web_label)
+        for label, url in _action_links(
+            web_route,
+            mobile_route,
+            token,
+            web_label,
+            account_action_base_url,
+        )
     )
 
 
@@ -78,6 +102,7 @@ def _send_email(
     body: str,
     *,
     html_body: str | None = None,
+    timeout: float | None = None,
 ) -> None:
     if not settings.SMTP_HOST or not settings.SMTP_FROM:
         raise EmailDeliveryError("Email delivery is not configured")
@@ -91,16 +116,26 @@ def _send_email(
         message.add_alternative(html_body, subtype="html")
 
     try:
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as smtp:
+        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, **({"timeout": timeout} if timeout else {})) as smtp:
             smtp.ehlo()
             if settings.SMTP_USE_TLS:
                 smtp.starttls()
                 smtp.ehlo()
             if settings.SMTP_USER and settings.SMTP_PASSWORD:
                 smtp.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-            smtp.send_message(message)
+            refused_recipients = smtp.send_message(message)
+            if refused_recipients:
+                raise EmailRecipientRejectedError("Email recipient rejected")
+    except smtplib.SMTPRecipientsRefused as error:
+        raise EmailRecipientRejectedError("Email recipient rejected") from error
     except (OSError, smtplib.SMTPException) as error:
         raise EmailDeliveryError("Email delivery failed") from error
+
+
+def send_guest_message(address: str, subject: str, text: str):
+    if not settings.SMTP_USE_TLS:
+        raise EmailDeliveryError("Guest mail requires TLS")
+    _send_email(address, subject, text, timeout=10)
 
 
 def send_invitation_email(
@@ -108,28 +143,31 @@ def send_invitation_email(
     token: str,
     expires_at: datetime,
     role: str,
+    account_action_base_url: str | None = None,
 ) -> None:
     action_links = _action_link_lines(
         "accept-invitation",
         "invite",
         token,
         "Complete registration in a browser here",
+        account_action_base_url,
     )
     action_links_html = _action_links_html(
         "accept-invitation",
         "invite",
         token,
         "Complete registration in a browser here",
+        account_action_base_url,
     )
     body = (
-        "You have been invited to create a VaxInsight account.\n\n"
+        "You have been invited to create a VaxInfo account.\n\n"
         f"Role: {role}\n"
         f"{action_links}\n\n"
         f"This invitation expires at {expires_at.isoformat()} and can be used once."
     )
     html_body = (
         "<html><body>"
-        "<p>You have been invited to create a VaxInsight account.</p>"
+        "<p>You have been invited to create a VaxInfo account.</p>"
         f"<p><strong>Role:</strong> {escape(role)}</p>"
         f"{action_links_html}"
         f"<p>This invitation expires at {escape(expires_at.isoformat())} "
@@ -138,7 +176,7 @@ def send_invitation_email(
     )
     _send_email(
         recipient,
-        "Your VaxInsight invitation",
+        "Your VaxInfo invitation",
         body,
         html_body=html_body,
     )
@@ -158,13 +196,13 @@ def send_password_reset_email(recipient: str, token: str, expires_at: datetime) 
         "Reset your password in a browser here",
     )
     body = (
-        "A VaxInsight password reset was requested for this email address.\n\n"
+        "A VaxInfo password reset was requested for this email address.\n\n"
         f"{action_links}\n\n"
         f"This link expires at {expires_at.isoformat()} and can be used once."
     )
     html_body = (
         "<html><body>"
-        "<p>A VaxInsight password reset was requested for this email address.</p>"
+        "<p>A VaxInfo password reset was requested for this email address.</p>"
         f"{action_links_html}"
         f"<p>This link expires at {escape(expires_at.isoformat())} "
         "and can be used once.</p>"
@@ -172,7 +210,7 @@ def send_password_reset_email(recipient: str, token: str, expires_at: datetime) 
     )
     _send_email(
         recipient,
-        "Reset your VaxInsight password",
+        "Reset your VaxInfo password",
         body,
         html_body=html_body,
     )
@@ -184,9 +222,9 @@ def send_email_verification_email(
     expires_at: datetime,
 ) -> None:
     body = (
-        "Your VaxInsight email verification code is:\n\n"
+        "Your VaxInfo email verification code is:\n\n"
         f"{otp}\n\n"
         f"This code expires at {expires_at.isoformat()} and can be used once.\n"
         "Do not share this code with anyone."
     )
-    _send_email(recipient, "Verify your VaxInsight email", body)
+    _send_email(recipient, "Verify your VaxInfo email", body)

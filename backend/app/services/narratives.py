@@ -1,18 +1,29 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
+import hashlib
+import secrets
 from uuid import UUID
 
+from fastapi import Request
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.models.narrative import (
     Narrative,
+    NarrativeLanguage,
+    NarrativePublicationStatus,
     NarrativeRevision,
     NarrativeRevisionAction,
     NarrativeStatus,
 )
-from app.models.review import AssignmentStatus, NarrativeAssignment
+from app.models.review import (
+    AssignmentStatus,
+    NarrativeAssignment,
+    NarrativeReview,
+    ReviewEvidenceReference,
+    ReviewStatus,
+)
 from app.models.user import User
 from app.services.audit import add_audit_event
 
@@ -37,13 +48,57 @@ class NarrativeRevisionPage:
     total: int
 
 
-def create_narrative(db: Session, *, actor: User, content: str) -> Narrative:
-    """Create an owner-scoped narrative and its first immutable revision."""
+@dataclass(frozen=True)
+class NarrativeSubmission:
+    narrative: Narrative
+    tracking_code: str | None
 
+
+@dataclass(frozen=True)
+class NarrativeTracking:
+    narrative: Narrative
+    current_status: str
+    events: list[tuple[str, datetime]]
+    reviewer_response: NarrativeReview | None
+    evidence: list[ReviewEvidenceReference]
+
+
+def _hash_tracking_code(tracking_code: str) -> str:
+    return hashlib.sha256(tracking_code.encode("utf-8")).hexdigest()
+
+
+def _generate_reference(db: Session) -> str:
+    year = datetime.now(UTC).year
+    for _ in range(10):
+        reference = f"VAX-{year:04d}-{secrets.randbelow(1_000_000):06d}"
+        if db.scalar(select(Narrative.id).where(Narrative.reference == reference)) is None:
+            return reference
+    raise NarrativePersistenceError
+
+
+def _create_narrative_submission(
+    db: Session,
+    *,
+    actor: User | None,
+    content: str,
+    language: NarrativeLanguage = NarrativeLanguage.RW,
+    topic: str | None = None,
+    source_context: str | None = None,
+    request: Request | None = None,
+) -> NarrativeSubmission:
+    tracking_code = secrets.token_urlsafe(32) if actor is None else None
     try:
         narrative = Narrative(
-            submitted_by_id=actor.id,
+            reference=_generate_reference(db),
+            tracking_secret_hash=(
+                _hash_tracking_code(tracking_code) if tracking_code else None
+            ),
+            submitted_by_id=actor.id if actor is not None else None,
+            is_guest=actor is None,
             content=content,
+            language=language.value if hasattr(language, "value") else language,
+            topic=topic,
+            source_context=source_context,
             status=NarrativeStatus.SUBMITTED.value,
             version=1,
         )
@@ -53,7 +108,7 @@ def create_narrative(db: Session, *, actor: User, content: str) -> Narrative:
         db.add(
             NarrativeRevision(
                 narrative_id=narrative.id,
-                changed_by_user_id=actor.id,
+                changed_by_user_id=actor.id if actor is not None else None,
                 version=narrative.version,
                 action=NarrativeRevisionAction.CREATED.value,
                 content=content,
@@ -63,15 +118,62 @@ def create_narrative(db: Session, *, actor: User, content: str) -> Narrative:
             db,
             action="narrative_created",
             outcome="success",
-            actor_user_id=actor.id,
-            target_user_id=actor.id,
+            actor_user_id=actor.id if actor is not None else None,
+            target_user_id=actor.id if actor is not None else None,
+            request=request,
+            details={"submission_type": "guest"} if actor is None else None,
         )
         db.commit()
         db.refresh(narrative)
-        return narrative
+        return NarrativeSubmission(narrative=narrative, tracking_code=tracking_code)
     except SQLAlchemyError as error:
         db.rollback()
         raise NarrativePersistenceError from error
+
+
+def create_narrative(
+    db: Session,
+    *,
+    actor: User | None,
+    content: str,
+    language: NarrativeLanguage = NarrativeLanguage.RW,
+    topic: str | None = None,
+    source_context: str | None = None,
+    request: Request | None = None,
+) -> Narrative:
+    """Create an authenticated or guest narrative and its first revision."""
+    return _create_narrative_submission(
+        db,
+        actor=actor,
+        content=content,
+        language=language,
+        topic=topic,
+        source_context=source_context,
+        request=request,
+    ).narrative
+
+
+def create_narrative_submission(
+    db: Session,
+    *,
+    actor: User | None,
+    content: str,
+    language: NarrativeLanguage = NarrativeLanguage.RW,
+    topic: str | None = None,
+    source_context: str | None = None,
+    request: Request | None = None,
+) -> NarrativeSubmission:
+    """Create a narrative and return the raw guest credential exactly once."""
+
+    return _create_narrative_submission(
+        db,
+        actor=actor,
+        content=content,
+        language=language,
+        topic=topic,
+        source_context=source_context,
+        request=request,
+    )
 
 
 def get_owned_narrative(
@@ -135,6 +237,45 @@ def list_owned_narratives(
         raise NarrativePersistenceError from error
 
 
+def list_published_narratives(
+    db: Session,
+    *,
+    page: int,
+    page_size: int,
+    language: NarrativeLanguage | None = None,
+    topic: str | None = None,
+) -> NarrativePage:
+    """Return only Health Expert-approved communication records."""
+
+    filters = [
+        Narrative.publication_status == NarrativePublicationStatus.PUBLISHED.value,
+    ]
+    if language is not None:
+        filters.append(
+            Narrative.language == (
+                language.value if hasattr(language, "value") else language
+            )
+        )
+    if topic is not None:
+        filters.append(Narrative.topic == topic)
+
+    try:
+        total = db.scalar(select(func.count(Narrative.id)).where(*filters)) or 0
+        narratives = list(
+            db.scalars(
+                select(Narrative)
+                .where(*filters)
+                .order_by(Narrative.published_at.desc(), Narrative.id.desc())
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            )
+        )
+        return NarrativePage(narratives=narratives, total=total)
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise NarrativePersistenceError from error
+
+
 def _attach_active_review_status(
     db: Session,
     narratives: list[Narrative],
@@ -160,12 +301,131 @@ def _attach_active_review_status(
         narrative.review_status = statuses.get(narrative.id)
 
 
+def _tracking_status(
+    narrative: Narrative,
+    assignment: NarrativeAssignment | None,
+    review: NarrativeReview | None,
+) -> str:
+    if narrative.publication_status == NarrativePublicationStatus.PUBLISHED.value:
+        return "response_available"
+    if assignment is not None:
+        return assignment.review_status
+    if review is not None:
+        return ReviewStatus.REVIEWED.value
+    return NarrativeStatus.SUBMITTED.value
+
+
+def _tracking_events(
+    narrative: Narrative,
+    assignment: NarrativeAssignment | None,
+    review: NarrativeReview | None,
+    current_status: str,
+) -> list[tuple[str, datetime]]:
+    events: list[tuple[str, datetime]] = [("submitted", narrative.submitted_at)]
+    if assignment is not None:
+        events.append(("pending_review", assignment.assigned_at))
+        if assignment.review_status in {
+            ReviewStatus.IN_REVIEW.value,
+            ReviewStatus.REQUIRES_ESCALATION.value,
+            ReviewStatus.REVIEWED.value,
+        }:
+            events.append((assignment.review_status, assignment.updated_at))
+    if review is not None:
+        events.append(("response_available" if current_status == "response_available" else "reviewed", review.reviewed_at))
+    return sorted(events, key=lambda item: item[1])
+
+
+def _build_tracking(db: Session, narrative: Narrative) -> NarrativeTracking:
+    assignment = db.scalar(
+        select(NarrativeAssignment)
+        .where(
+            NarrativeAssignment.narrative_id == narrative.id,
+            NarrativeAssignment.status == AssignmentStatus.ACTIVE.value,
+        )
+        .order_by(NarrativeAssignment.updated_at.desc())
+    )
+    review = db.scalar(
+        select(NarrativeReview)
+        .where(
+            NarrativeReview.narrative_id == narrative.id,
+            NarrativeReview.public_message.is_not(None),
+        )
+        .order_by(NarrativeReview.reviewed_at.desc(), NarrativeReview.id.desc())
+    )
+    if narrative.publication_status != NarrativePublicationStatus.PUBLISHED.value:
+        review = None
+    evidence = []
+    if review is not None:
+        evidence = list(
+            db.scalars(
+                select(ReviewEvidenceReference)
+                .where(ReviewEvidenceReference.review_id == review.id)
+                .order_by(ReviewEvidenceReference.created_at.asc(), ReviewEvidenceReference.id.asc())
+            )
+        )
+    current_status = _tracking_status(narrative, assignment, review)
+    return NarrativeTracking(
+        narrative=narrative,
+        current_status=current_status,
+        events=_tracking_events(narrative, assignment, review, current_status),
+        reviewer_response=review,
+        evidence=evidence,
+    )
+
+
+def matches_guest_credentials(narrative, tracking_code):
+    return bool(narrative and narrative.is_guest and narrative.tracking_secret_hash
+                and secrets.compare_digest(narrative.tracking_secret_hash, _hash_tracking_code(tracking_code)))
+
+
+def get_guest_narrative_tracking(
+    db: Session,
+    *,
+    reference: str,
+    tracking_code: str,
+) -> NarrativeTracking | None:
+    """Return a tracking view only when both guest credentials match."""
+
+    try:
+        narrative = db.scalar(select(Narrative).where(Narrative.reference == reference))
+        if not matches_guest_credentials(narrative, tracking_code):
+            return None
+        return _build_tracking(db, narrative)
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise NarrativePersistenceError from error
+
+
+def get_owned_narrative_tracking(
+    db: Session,
+    *,
+    narrative_id: UUID,
+    owner_id: UUID,
+) -> NarrativeTracking | None:
+    """Return a full tracking view only for the authenticated owner."""
+
+    try:
+        narrative = db.scalar(
+            select(Narrative).where(
+                Narrative.id == narrative_id,
+                Narrative.submitted_by_id == owner_id,
+            )
+        )
+        return _build_tracking(db, narrative) if narrative is not None else None
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise NarrativePersistenceError from error
+
+
 def update_owned_narrative(
     db: Session,
     *,
     actor: User,
     narrative_id: UUID,
     content: str,
+    language: NarrativeLanguage = NarrativeLanguage.RW,
+    topic: str | None = None,
+    source_context: str | None = None,
 ) -> Narrative | None:
     """Update owner content and append a revision without changing lifecycle state."""
 
@@ -192,12 +452,23 @@ def update_owned_narrative(
         if active_assignment is not None:
             db.rollback()
             raise NarrativeNotEditable
-        if narrative.content == content:
+        normalized_language = (
+            language.value if hasattr(language, "value") else language
+        )
+        if (
+            narrative.content == content
+            and narrative.language == normalized_language
+            and narrative.topic == topic
+            and narrative.source_context == source_context
+        ):
             db.rollback()
             return narrative
 
         narrative.version += 1
         narrative.content = content
+        narrative.language = normalized_language
+        narrative.topic = topic
+        narrative.source_context = source_context
         db.add(
             NarrativeRevision(
                 narrative_id=narrative.id,

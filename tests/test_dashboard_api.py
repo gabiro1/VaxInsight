@@ -124,7 +124,9 @@ def test_chw_can_retrieve_owner_scoped_personal_dashboard_summary():
     mock_db = MagicMock(spec=Session)
     override_dependencies(mock_db, UserRole.CHW.value)
     summary = {
-        "activity": {"submitted": 2, "under_review": 1, "reviewed": 1},
+        "activity": {"submitted": 2, "under_review": 1, "reviewed": 1,
+                     "resolved_private_narratives": 0, "approved_private_replies": 0, "pending_human_questions": 0,
+                     "answered_human_questions": 0},
         "recent_narratives": [],
     }
 
@@ -198,6 +200,9 @@ def test_personal_dashboard_summary_only_counts_owned_records():
         "submitted": 2,
         "under_review": 1,
         "reviewed": 1,
+        "resolved_private_narratives": 0, "approved_private_replies": 0,
+        "pending_human_questions": 0,
+        "answered_human_questions": 0,
     }
     assert [item["content"] for item in summary["recent_narratives"]] == [
         "Second owned narrative",

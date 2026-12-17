@@ -18,8 +18,8 @@ def test_register_user_creates_account():
     user_data = UserRegister(
         full_name="Amina Uwase",
         email="user@example.com",
-        password="SecurePassword123",
-        confirm_password="SecurePassword123",
+        password="SecurePassword123!",
+        confirm_password="SecurePassword123!",
     )
 
     def refresh_user(user):
@@ -36,10 +36,10 @@ def test_register_user_creates_account():
     assert user.status == "pending"
     assert user.is_active is False
     assert verify_password(
-        "SecurePassword123",
+        "SecurePassword123!",
         user.hashed_password,
     )
-    assert user.hashed_password != "SecurePassword123"
+    assert user.hashed_password != "SecurePassword123!"
 
     mock_db.add.assert_called_once_with(user)
     mock_db.commit.assert_called_once()
@@ -56,8 +56,8 @@ def test_register_user_rejects_existing_email():
     user_data = UserRegister(
         full_name="Amina Uwase",
         email="user@example.com",
-        password="SecurePassword123",
-        confirm_password="SecurePassword123",
+        password="SecurePassword123!",
+        confirm_password="SecurePassword123!",
     )
 
     with pytest.raises(EmailAlreadyRegistered):
@@ -80,8 +80,8 @@ def test_register_user_handles_duplicate_email_race():
     user_data = UserRegister(
         full_name="Amina Uwase",
         email="user@example.com",
-        password="SecurePassword123",
-        confirm_password="SecurePassword123",
+        password="SecurePassword123!",
+        confirm_password="SecurePassword123!",
     )
 
     with pytest.raises(EmailAlreadyRegistered):

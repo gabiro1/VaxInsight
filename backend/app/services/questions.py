@@ -2,9 +2,10 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
+from fastapi import Request
 from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models.questions import (
     ProfessionalResponse,
@@ -14,8 +15,15 @@ from app.models.questions import (
     QuestionStatus,
     VaccineQuestion,
 )
+from app.models.faq import FAQ
 from app.models.user import User
+from app.models.vaccine_content import VaccineContent, VaccineContentStatus
 from app.services.audit import add_audit_event
+from app.services.llm import (
+    AllLLMProvidersFailed,
+    LLMAnalysisResult,
+)
+from app.services.vaxinfo_qa import get_vaxinfo_provider
 
 NO_ANALYSIS_PROVIDER_LIMITATIONS = (
     "An approved Phase 1 model/dataset is not configured; no AI or medical output "
@@ -32,31 +40,24 @@ class QuestionPersistenceError(Exception):
 
 
 class QuestionAnalysisProvider(Protocol):
-    """Explicit boundary for a future approved analysis implementation."""
+    """Explicit boundary for the configured approved analysis implementation."""
 
-    def analyze(self, question: VaccineQuestion) -> "AnalysisResult":
+    def analyze(
+        self,
+        question: VaccineQuestion,
+        approved_context: list[dict[str, str]],
+    ) -> LLMAnalysisResult:
         ...
 
 
-@dataclass(frozen=True)
-class AnalysisResult:
-    """Provider output accepted only from an explicitly configured provider."""
-
-    provider: str
-    model: str
-    dataset_version: str
-    category: str | None
-    answer: str
-    explanation: str
-    explanation_method: str
-    confidence: float | None
-    limitations: str | None = None
-
-
 def get_analysis_provider() -> QuestionAnalysisProvider | None:
-    """Return the configured approved provider, or none until one is approved."""
+    """Return the VaxInfo provider with local retrieval as a guaranteed fallback."""
 
-    return None
+    # The provider now always exists because the local VaxInfo retrieval model is
+    # packaged with the application.  A configured multilingual LLM is still used
+    # first, but a network/API failure cannot turn a valid source-backed question
+    # into an empty answer.
+    return get_vaxinfo_provider()
 
 
 @dataclass(frozen=True)
@@ -66,7 +67,57 @@ class QuestionDetail:
     latest_professional_response: ProfessionalResponse | None
 
 
-def _analysis_from_provider(question: VaccineQuestion) -> QuestionAnalysis:
+def _approved_context(
+    db: Session,
+    *,
+    language: str,
+    topic: str | None,
+) -> list[dict[str, str]]:
+    """Load a bounded set of published content as cleaned answer context."""
+
+    filters = [
+        VaccineContent.status == VaccineContentStatus.PUBLISHED.value,
+        VaccineContent.language == language,
+    ]
+    if topic:
+        filters.append(VaccineContent.category == topic)
+
+    def query_content(query_filters):
+        return list(
+            db.scalars(
+                select(VaccineContent)
+                .options(selectinload(VaccineContent.source))
+                .where(*query_filters)
+                .order_by(
+                    VaccineContent.published_at.desc(),
+                    VaccineContent.created_at.desc(),
+                    VaccineContent.id.desc(),
+                )
+                .limit(8)
+            )
+        )
+
+    content = query_content(filters)
+    if not content and topic:
+        content = query_content(
+            [
+                VaccineContent.status == VaccineContentStatus.PUBLISHED.value,
+                VaccineContent.language == language,
+            ]
+        )
+    database_context = [
+        {
+            "title": item.title,
+            "summary": item.summary,
+            "body": item.body,
+            "source": item.source.url if item.source is not None else "",
+        }
+        for item in content
+    ]
+    return database_context
+
+
+def _analysis_from_provider(db: Session, question: VaccineQuestion) -> QuestionAnalysis:
     provider = get_analysis_provider()
     if provider is None:
         return QuestionAnalysis(
@@ -76,8 +127,14 @@ def _analysis_from_provider(question: VaccineQuestion) -> QuestionAnalysis:
         )
 
     try:
-        result = provider.analyze(question)
-    except Exception:  # noqa: BLE001 - provider failures become explicit failed runs
+        result = provider.analyze(
+            question,
+            list(db.scalars(select(FAQ.published).where(
+                FAQ.locale == question.language, FAQ.kind == "health", FAQ.published.is_not(None),
+                FAQ.published["question"].as_string() == question.content.strip(),
+            ).limit(2))),
+        )
+    except AllLLMProvidersFailed:
         return QuestionAnalysis(
             question_id=question.id,
             status=QuestionAnalysisStatus.FAILED.value,
@@ -89,11 +146,11 @@ def _analysis_from_provider(question: VaccineQuestion) -> QuestionAnalysis:
         status=QuestionAnalysisStatus.READY.value,
         provider=result.provider,
         model=result.model,
-        dataset_version=result.dataset_version,
+        dataset_version="vaxinfo-qa-v1",
         category=result.category,
         answer=result.answer,
         explanation=result.explanation,
-        explanation_method=result.explanation_method,
+        explanation_method="exact-reviewed-faq-or-local-fallback",
         confidence=result.confidence,
         limitations=result.limitations,
     )
@@ -134,16 +191,18 @@ def _question_detail(db: Session, question: VaccineQuestion) -> QuestionDetail:
 def create_question(
     db: Session,
     *,
-    actor: User,
+    actor: User | None,
     content: str,
     language: str,
     topic: str | None,
+    request: Request | None = None,
 ) -> QuestionDetail:
-    """Store a question and one provider-bound analysis run atomically."""
+    """Store an authenticated or guest question and one analysis run atomically."""
 
     try:
         question = VaccineQuestion(
-            asked_by_user_id=actor.id,
+            asked_by_user_id=actor.id if actor is not None else None,
+            is_guest=actor is None,
             content=content,
             language=language,
             topic=topic,
@@ -151,15 +210,19 @@ def create_question(
         )
         db.add(question)
         db.flush()
-        db.add(_analysis_from_provider(question))
+        db.add(_analysis_from_provider(db, question))
         question.status = QuestionStatus.AWAITING_REVIEW.value
         add_audit_event(
             db,
             action="question_created",
             outcome="success",
-            actor_user_id=actor.id,
-            target_user_id=actor.id,
-            details={"status": question.status},
+            actor_user_id=actor.id if actor is not None else None,
+            target_user_id=actor.id if actor is not None else None,
+            request=request,
+            details={
+                "status": question.status,
+                **({"submission_type": "guest"} if actor is None else {}),
+            },
         )
         db.commit()
         db.refresh(question)
@@ -206,6 +269,30 @@ def get_owned_question_detail(
         raise QuestionPersistenceError from error
 
 
+def get_public_question_detail(
+    db: Session,
+    *,
+    question_id: UUID,
+) -> QuestionDetail | None:
+    """Return only a question with a published professional answer."""
+
+    try:
+        question = db.scalar(
+            select(VaccineQuestion).where(
+                VaccineQuestion.id == question_id,
+                VaccineQuestion.mode == "legacy",
+                VaccineQuestion.status == QuestionStatus.RESPONDED.value,
+            )
+        )
+        if question is None:
+            return None
+        detail = _question_detail(db, question)
+        return detail if detail.latest_professional_response is not None else None
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise QuestionPersistenceError from error
+
+
 def request_question_analysis(
     db: Session,
     *,
@@ -219,6 +306,7 @@ def request_question_analysis(
             select(VaccineQuestion)
             .where(
                 VaccineQuestion.id == question_id,
+                VaccineQuestion.mode == "legacy",
                 VaccineQuestion.asked_by_user_id == actor.id,
             )
             .with_for_update()
@@ -226,7 +314,7 @@ def request_question_analysis(
         if question is None:
             return None
 
-        analysis = _analysis_from_provider(question)
+        analysis = _analysis_from_provider(db, question)
         db.add(analysis)
         if question.status != QuestionStatus.RESPONDED.value:
             question.status = QuestionStatus.AWAITING_REVIEW.value
@@ -254,6 +342,7 @@ def list_review_questions(db: Session) -> list[QuestionDetail]:
             db.scalars(
                 select(VaccineQuestion)
                 .where(
+                    VaccineQuestion.mode == "legacy",
                     VaccineQuestion.status.in_(
                         (
                             QuestionStatus.PENDING.value,
@@ -281,6 +370,7 @@ def get_review_question_detail(
         question = db.scalar(
             select(VaccineQuestion).where(
                 VaccineQuestion.id == question_id,
+                VaccineQuestion.mode == "legacy",
                 VaccineQuestion.status.in_(
                     (
                         QuestionStatus.PENDING.value,
@@ -307,7 +397,7 @@ def publish_professional_response(
     try:
         question = db.scalar(
             select(VaccineQuestion)
-            .where(VaccineQuestion.id == question_id)
+            .where(VaccineQuestion.id == question_id, VaccineQuestion.mode == "legacy")
             .with_for_update()
         )
         if question is None:

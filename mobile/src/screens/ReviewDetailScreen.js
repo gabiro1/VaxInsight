@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { GuestCaseConversation } from "../components/GuestCaseConversation";
 import { api } from "../api/client";
 import { formatDate, getErrorMessage, outcomeLabel, reviewStatusLabel } from "../utils/errors";
 import { useAuth } from "../context/AuthContext";
@@ -10,7 +11,6 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
@@ -18,6 +18,7 @@ import { InputField, MultilineField } from "../components/InputField";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, SecondaryButton, TextButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 
 const OUTCOMES = [
   "needs_further_review",
@@ -41,7 +42,7 @@ export function ReviewDetailScreen({ navigation, route }) {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const styles = createStyles(colors);
-  const { authenticatedRequest } = useAuth();
+  const { authenticatedRequest, user } = useAuth();
   const assignmentId = route?.params?.assignmentId;
   const [assignment, setAssignment] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -49,6 +50,7 @@ export function ReviewDetailScreen({ navigation, route }) {
   const [error, setError] = useState("");
   const [outcome, setOutcome] = useState("");
   const [notes, setNotes] = useState("");
+  const [publicMessage, setPublicMessage] = useState("");
   const [evidence, setEvidence] = useState([blankEvidence()]);
   const [escalationReason, setEscalationReason] = useState("");
   const [notice, setNotice] = useState("");
@@ -133,6 +135,13 @@ export function ReviewDetailScreen({ navigation, route }) {
       setError(t.reviewOutcomeRequired);
       return;
     }
+    if (
+      ["evidence_supports_claim", "evidence_does_not_support_claim"].includes(outcome)
+      && !publicMessage.trim()
+    ) {
+      setError(t.publicMessageRequired);
+      return;
+    }
     const activeEvidence = evidence.filter((item) =>
       Object.entries(item).some(([key, value]) => key !== "accessed_at" && value.trim()),
     );
@@ -156,6 +165,7 @@ export function ReviewDetailScreen({ navigation, route }) {
         api.submitReview(token, assignmentId, {
           outcome,
           notes: notes.trim() || null,
+          public_message: publicMessage.trim() || null,
           evidence: activeEvidence.map((item) => ({
             source_title: item.source_title.trim(),
             publisher: item.publisher.trim(),
@@ -168,6 +178,7 @@ export function ReviewDetailScreen({ navigation, route }) {
       );
       setOutcome("");
       setNotes("");
+      setPublicMessage("");
       setEvidence([blankEvidence()]);
       setNotice(t.reviewSubmitted);
       await load();
@@ -196,13 +207,8 @@ export function ReviewDetailScreen({ navigation, route }) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.reviewDetails} />
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">{t.reviewDetails}</AppText>
           <View style={styles.statusRow}>
             <StatusPill label={reviewStatusLabel(reviewStatus, t)} tone={reviewStatus === "requires_escalation" ? "warning" : reviewStatus === "reviewed" ? "success" : "accent"} />
             <AppText style={styles.meta}>{t.assignedAt}: {formatDate(assignment.assigned_at, language)}</AppText>
@@ -229,6 +235,7 @@ export function ReviewDetailScreen({ navigation, route }) {
             </View>
             {outcome ? <StatusPill label={outcomeLabel(outcome, t)} tone="success" /> : null}
             <MultilineField label={t.reviewNotes} onChangeText={setNotes} placeholder={t.reviewNotesPlaceholder} value={notes} />
+            <MultilineField label={t.publicMessage} onChangeText={setPublicMessage} placeholder={t.publicMessagePlaceholder} value={publicMessage} />
             <AppText variant="section">{t.evidence}</AppText>
             <AppText style={styles.description}>{t.evidenceIntro}</AppText>
             {evidence.map((item, index) => (
@@ -255,6 +262,8 @@ export function ReviewDetailScreen({ navigation, route }) {
           </View>
         ) : null}
 
+        {user?.role === "reviewer" && assignment.reviewer_id === user.id && assignment.narrative?.is_guest && assignment.status === "active" &&
+          <GuestCaseConversation key={assignment.id} assignmentId={assignment.id} />}
         <SecondaryButton label={t.reviewHistory} onPress={() => navigation.navigate("ReviewHistory", { assignmentId })} />
       </ScrollView>
       <ConfirmDialog

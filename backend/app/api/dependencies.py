@@ -19,6 +19,7 @@ from app.models.user import User
 bearer_scheme = HTTPBearer(
     scheme_name="BearerAuth",
     bearerFormat="JWT",
+    auto_error=False,
     description=(
         "JWT access token. Send the token in the Authorization header as "
         "`Bearer <access_token>`."
@@ -27,10 +28,13 @@ bearer_scheme = HTTPBearer(
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
-) -> User:
-    """Validate the JWT and retrieve the active authenticated user."""
+) -> User | None:
+    """Validate a supplied JWT and return no user when the request is anonymous."""
+
+    if credentials is None:
+        return None
 
     payload = verify_access_token(credentials.credentials)
 
@@ -80,11 +84,25 @@ def get_current_user(
     return user
 
 
+def require_authenticated_user(
+    current_user: User | None = Depends(get_current_user),
+) -> User:
+    """Require an active authenticated user for a protected endpoint."""
+
+    if current_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication is required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return current_user
+
+
 def require_roles(*allowed_roles: str):
     """Build a dependency that enforces server-side role authorization."""
 
     def role_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(require_authenticated_user),
     ) -> User:
         if getattr(current_user, "role", None) not in allowed_roles:
             raise HTTPException(
@@ -108,7 +126,7 @@ def require_permissions(*required_permissions: Permission | str):
     )
 
     def permission_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(require_authenticated_user),
     ) -> User:
         if not is_active_account(current_user):
             raise HTTPException(
@@ -138,7 +156,7 @@ def require_any_permissions(*required_permissions: Permission | str):
     )
 
     def permission_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(require_authenticated_user),
     ) -> User:
         if not is_active_account(current_user):
             raise HTTPException(
@@ -151,6 +169,38 @@ def require_any_permissions(*required_permissions: Permission | str):
             *validated_permissions,
             require_all=False,
         ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Insufficient permissions",
+            )
+        return current_user
+
+    return permission_dependency
+
+
+def allow_guest_or_permission(*required_permissions: Permission | str):
+    """Allow anonymous submission while enforcing permissions for signed-in users."""
+
+    if not required_permissions:
+        raise ValueError("At least one permission is required")
+
+    validated_permissions = tuple(
+        validate_implemented_permission(permission)
+        for permission in required_permissions
+    )
+
+    def permission_dependency(
+        current_user: User | None = Depends(get_current_user),
+    ) -> User | None:
+        if current_user is None:
+            return None
+        if not is_active_account(current_user):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User account not found or inactive",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        if not has_permissions(current_user, *validated_permissions):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Insufficient permissions",

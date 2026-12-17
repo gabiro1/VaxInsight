@@ -1,13 +1,19 @@
-# VaxInsight Phase 2/3 Implementation Report
+# VaxInfo Phase 2/3 Implementation Report
 
 ## Executive Status
 
-The repository now contains a working application foundation for the two
-vaccine workflows requested for the Rwanda-focused research direction:
+The repository now contains a working application foundation for the Rwanda-
+focused research direction. The primary workflow is:
 
-1. Official, source-attributed vaccine information.
-2. Community/CHW vaccine questions with a separate analysis record and
-   professional response workflow.
+1. A CHW submits a vaccine-related community narrative.
+2. A Health Expert reviews the narrative and writes the public communication.
+3. The application publishes that communication only after approval.
+4. Approved messages can be read in the mobile app alongside official,
+   source-attributed vaccine information.
+
+The older question/analysis/professional-response workflow remains in the
+backend for compatibility with existing records, but it is not the primary
+mobile journey.
 
 The application foundation is implemented, but the ML/XAI portion is not
 claimed as complete. No Phase 1 dataset, approved model, explanation contract,
@@ -24,10 +30,25 @@ The implementation supports the working primary question:
 > pandemic-preparedness context?
 
 The product boundary is deliberately narrower than a clinical assistant. The
-system can display approved educational content, collect a question, record an
-analysis attempt, and display a qualified professional's response. It does not
+system can collect community narratives, display approved educational content,
+and publish a qualified Health Expert's reviewed communication. It does not
 diagnose, triage, prescribe, or present an unreviewed model output as medical
 truth.
+
+### CHW Narrative Review And Publication
+
+- `Narrative` stores the original CHW narrative, language, topic, source
+  context, submission status, and publication status.
+- Health Experts review assigned narratives through the narrative review
+  workflow. An approved outcome must include a separate `public_message`; the
+  original narrative is never used as the public communication by default.
+- The backend stores the approved message, publication timestamp, and approving
+  Health Expert, and records a `narrative_published` audit event.
+- `GET /api/v1/narratives/published` returns only published messages and omits
+  the original narrative, author identity, review notes, evidence, and other
+  internal fields.
+- The mobile `ApprovedNarratives` screen is the reader-facing destination. The
+  CHW can see the status of their own submission but not internal review notes.
 
 ## Implemented Application Foundation
 
@@ -44,7 +65,7 @@ truth.
 - Content is not seeded with invented medical material. A real deployment needs
   an approved, versioned source allow-list and content review process.
 
-### Community Question and Professional Review
+### Legacy Community Question And Professional Review
 
 - `VaccineQuestion` stores the question, language, owner, status, and timestamps.
 - `QuestionAnalysis` stores immutable analysis attempts, provider/model metadata,
@@ -86,10 +107,12 @@ The Expo client now includes:
 - Kinyarwanda as the default language for fresh installations, while honoring a
   stored user preference.
 - Official vaccine information list/detail screens.
-- Question composer, owner question list, and question detail screens.
-- Health Expert question queue and professional-response publishing screens.
-- Home actions for official information, asking a question, viewing owned
-  questions, and reviewer question review.
+- CHW narrative composer with language, topic, and source-context metadata.
+- Health Expert assigned narrative review with a required public message for
+  publishable outcomes.
+- Approved narrative feed showing only published public messages.
+- Home and Resources actions centered on narrative intake, review, and approved
+  communication.
 - English and Kinyarwanda feature copy, status labels, loading, empty, and error
   states.
 
@@ -165,12 +188,15 @@ only on successful API or bundle tests.
 
 ## Security and Governance Notes
 
-- Question reads are owner-scoped unless the caller is an authorized reviewer.
-- Health Expert publishing is separate from question submission and analysis request.
+- Published narrative reads are a sanitized projection separate from private
+  CHW submissions and internal review records.
+- Health Expert publishing is a deliberate approval action and cannot be
+  triggered by CHW submission alone.
 - Administrator content management does not grant unrestricted access to private
   questions or research data.
-- Account deletion includes the new question workflow and keeps the existing
-  last-administrator protection.
+- Account deletion includes owned narrative cleanup and keeps the existing
+  last-administrator protection. The legacy question workflow remains covered
+  by its existing deletion behavior.
 - No LLM assistant, diagnosis, confidence score, SHAP/LIME chart, or automated
   medical recommendation is implemented.
 - Ethics approval, consent, retention, withdrawal, source governance, and named
@@ -180,15 +206,15 @@ only on successful API or bundle tests.
 
 The current implementation was verified with:
 
-- Backend workflow suite: `245 passed`.
+- Backend workflow suite: `291 passed`.
 - Ruff checks for `backend` and `tests`.
 - `python -m alembic check`.
 - Expo Android export: successful.
 - `npx expo-doctor`: `20/20 checks passed`.
 
-The database migration for the workflow is:
+The database migration for approved narrative publication is:
 
-`backend/migrations/versions/b8c9d0e1f2a3_add_vaccine_content_question_workflow.py`
+`backend/migrations/versions/d1e2f3a4b5c6_add_approved_narrative_publication.py`
 
 ## Next Approved Sequence
 

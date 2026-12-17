@@ -1,21 +1,27 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 
+import { useFontSize } from "../context/FontSizeContext";
+import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { radii, spacing, typography } from "../theme/tokens";
 import { AppText } from "./AppText";
 
 export function InputField({ label, error, style, ...props }) {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const { language } = useLanguage();
+  const { fontScale } = useFontSize();
+  const styles = createStyles(colors, fontScale);
+  const scriptStyle = language === "ar" || language === "am" ? styles.systemScript : null;
+  const directionStyle = language === "ar" ? styles.rtlInput : null;
   return (
     <View style={[styles.wrapper, style]}>
       <AppText style={styles.label}>{label}</AppText>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.mutedText}
-        style={[styles.input, error && styles.inputError]}
+        style={[styles.input, scriptStyle, directionStyle, error && styles.inputError]}
         {...props}
       />
       {error ? <AppText style={styles.error}>{error}</AppText> : null}
@@ -26,7 +32,11 @@ export function InputField({ label, error, style, ...props }) {
 export function PasswordField({ label, error, ...props }) {
   const [visible, setVisible] = useState(false);
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const { language, t } = useLanguage();
+  const { fontScale } = useFontSize();
+  const styles = createStyles(colors, fontScale);
+  const scriptStyle = language === "ar" || language === "am" ? styles.systemScript : null;
+  const directionStyle = language === "ar" ? styles.rtlInput : null;
 
   return (
     <View style={styles.wrapper}>
@@ -36,12 +46,12 @@ export function PasswordField({ label, error, ...props }) {
           accessibilityLabel={label}
           placeholderTextColor={colors.mutedText}
           secureTextEntry={!visible}
-          style={styles.passwordInput}
+          style={[styles.passwordInput, scriptStyle, directionStyle]}
           {...props}
         />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={visible ? "Hide password" : "Show password"}
+          accessibilityLabel={visible ? t.hidePassword : t.showPassword}
           hitSlop={8}
           onPress={() => setVisible((current) => !current)}
           style={styles.visibilityButton}
@@ -60,7 +70,11 @@ export function PasswordField({ label, error, ...props }) {
 
 export function MultilineField({ label, error, style, ...props }) {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const { language } = useLanguage();
+  const { fontScale } = useFontSize();
+  const styles = createStyles(colors, fontScale);
+  const scriptStyle = language === "ar" || language === "am" ? styles.systemScript : null;
+  const directionStyle = language === "ar" ? styles.rtlInput : null;
   return (
     <View style={[styles.wrapper, style]}>
       <AppText style={styles.label}>{label}</AppText>
@@ -69,7 +83,7 @@ export function MultilineField({ label, error, style, ...props }) {
         multiline
         numberOfLines={8}
         placeholderTextColor={colors.mutedText}
-        style={[styles.multilineInput, error && styles.inputError]}
+        style={[styles.multilineInput, scriptStyle, directionStyle, error && styles.inputError]}
         textAlignVertical="top"
         {...props}
       />
@@ -78,9 +92,11 @@ export function MultilineField({ label, error, style, ...props }) {
   );
 }
 
-const createStyles = (colors) => StyleSheet.create({
+const createStyles = (colors, fontScale) => StyleSheet.create({
   wrapper: { gap: spacing.xs },
-  label: { fontFamily: typography.family.bodySemibold, fontSize: 13, color: colors.primaryText },
+  systemScript: { fontFamily: Platform.select({ android: "sans", ios: "System" }) },
+  rtlInput: { writingDirection: "rtl", textAlign: "right" },
+  label: { fontFamily: typography.family.bodySemibold, fontSize: 13 * fontScale, color: colors.primaryText },
   input: {
     minHeight: 52,
     paddingHorizontal: spacing.md,
@@ -90,7 +106,7 @@ const createStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.inputBackground,
     color: colors.primaryText,
     fontFamily: typography.family.body,
-    fontSize: 16,
+    fontSize: 16 * fontScale,
   },
   multilineInput: {
     minHeight: 190,
@@ -102,8 +118,8 @@ const createStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.inputBackground,
     color: colors.primaryText,
     fontFamily: typography.family.body,
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 16 * fontScale,
+    lineHeight: 24 * fontScale,
   },
   passwordContainer: {
     minHeight: 52,
@@ -120,9 +136,9 @@ const createStyles = (colors) => StyleSheet.create({
     paddingHorizontal: spacing.md,
     color: colors.primaryText,
     fontFamily: typography.family.body,
-    fontSize: 16,
+    fontSize: 16 * fontScale,
   },
   visibilityButton: { minWidth: 48, minHeight: 48, alignItems: "center", justifyContent: "center" },
   inputError: { borderColor: colors.error },
-  error: { color: colors.error, fontSize: 12, lineHeight: 17 },
+  error: { color: colors.error, fontSize: 12 * fontScale, lineHeight: 17 * fontScale },
 });

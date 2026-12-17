@@ -6,17 +6,19 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { formatDate, getErrorMessage, reviewStatusLabel } from "../utils/errors";
+import { humanCopy, mayReview } from "../utils/humanQuestions";
+import { privateCopy, staffRole } from "../utils/privateFactCheck";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { EmptyState, ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { SecondaryButton, TextButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function ReviewQueueScreen({ navigation }) {
   const { t, language } = useLanguage();
@@ -95,13 +97,10 @@ export function ReviewQueueScreen({ navigation }) {
         refreshControl={<RefreshControl onRefresh={() => load(true)} refreshing={refreshing} tintColor={colors.orange} />}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.reviewQueue} />
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">{t.reviewQueue}</AppText>
+          {mayReview(user) && <SecondaryButton label={humanCopy(language).queue} onPress={() => navigation.navigate("HumanQueue")} />}
+          {staffRole(user) && <SecondaryButton label={privateCopy(language).title} onPress={() => navigation.navigate("PrivateFactChecks")} />}
           <AppText style={styles.description}>{t.reviewQueueIntro}</AppText>
           {totalPages > 1 ? <AppText style={styles.pageLabel}>{t.pageOf.replace("{page}", page).replace("{total}", totalPages)}</AppText> : null}
         </View>

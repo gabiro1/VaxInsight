@@ -8,9 +8,13 @@ EXPECTED_OPERATIONS = {
     "/": {"get"},
     "/api/v1/health": {"get"},
     "/api/v1/health/database": {"get"},
+    "/api/v1/admin/narratives/import": {"post"},
     "/api/v1/narratives": {"get", "post"},
+    "/api/v1/narratives/track": {"post"},
+    "/api/v1/narratives/published": {"get"},
     "/api/v1/narratives/{narrative_id}": {"get", "patch"},
     "/api/v1/narratives/{narrative_id}/history": {"get"},
+    "/api/v1/narratives/{narrative_id}/tracking": {"get"},
     "/api/v1/narratives/{narrative_id}/assignment": {"post"},
     "/api/v1/narratives/{narrative_id}/assignment/reassign": {"post"},
     "/api/v1/narratives/{narrative_id}/assignment/revoke": {"post"},
@@ -52,19 +56,32 @@ EXPECTED_OPERATIONS = {
     "/api/v1/admin/vaccine-content": {"post"},
     "/api/v1/questions": {"get", "post"},
     "/api/v1/questions/{question_id}": {"get"},
+    "/api/v1/questions/{question_id}/public": {"get"},
     "/api/v1/questions/{question_id}/analysis": {"post"},
     "/api/v1/review/questions": {"get"},
     "/api/v1/review/questions/{question_id}": {"get"},
     "/api/v1/review/questions/{question_id}/response": {"post"},
+    "/api/v1/notifications/preferences": {"get", "patch"},
+    "/api/v1/notifications/devices": {"post"},
+    "/api/v1/notifications/devices/{device_id}": {"delete"},
+    "/api/v1/analysis/dataset-summary": {"get"},
+    "/api/v1/analysis/model": {"get"},
+    "/api/v1/analysis/explanations/global": {"get"},
+    "/api/v1/analysis/predict": {"post"},
+    "/api/v1/analysis/explanations/local": {"post"},
 }
 
 EXPECTED_TAGS = {
     "/": "Health",
     "/api/v1/health": "Health",
     "/api/v1/health/database": "Health",
+    "/api/v1/admin/narratives/import": "Narratives",
     "/api/v1/narratives": "Narratives",
+    "/api/v1/narratives/track": "Narratives",
+    "/api/v1/narratives/published": "Narratives",
     "/api/v1/narratives/{narrative_id}": "Narratives",
     "/api/v1/narratives/{narrative_id}/history": "Narratives",
+    "/api/v1/narratives/{narrative_id}/tracking": "Narratives",
     "/api/v1/narratives/{narrative_id}/assignment": "Narrative Reviews",
     "/api/v1/narratives/{narrative_id}/assignment/reassign": "Narrative Reviews",
     "/api/v1/narratives/{narrative_id}/assignment/revoke": "Narrative Reviews",
@@ -106,18 +123,36 @@ EXPECTED_TAGS = {
     "/api/v1/admin/vaccine-content": "Vaccine Content",
     "/api/v1/questions": "Questions",
     "/api/v1/questions/{question_id}": "Questions",
+    "/api/v1/questions/{question_id}/public": "Questions",
     "/api/v1/questions/{question_id}/analysis": "Questions",
     "/api/v1/review/questions": "Question Reviews",
     "/api/v1/review/questions/{question_id}": "Question Reviews",
     "/api/v1/review/questions/{question_id}/response": "Question Reviews",
+    "/api/v1/notifications/preferences": "Notifications",
+    "/api/v1/notifications/devices": "Notifications",
+    "/api/v1/notifications/devices/{device_id}": "Notifications",
+    "/api/v1/analysis/dataset-summary": "Analysis",
+    "/api/v1/analysis/model": "Analysis",
+    "/api/v1/analysis/explanations/global": "Analysis",
+    "/api/v1/analysis/predict": "Analysis",
+    "/api/v1/analysis/explanations/local": "Analysis",
 }
 
 EXPECTED_RESPONSES = {
     ("/", "get"): {"200"},
     ("/api/v1/health", "get"): {"200"},
     ("/api/v1/health/database", "get"): {"200", "503"},
+    ("/api/v1/admin/narratives/import", "post"): {
+        "201",
+        "401",
+        "403",
+        "422",
+        "503",
+    },
     ("/api/v1/narratives", "get"): {"200", "401", "422"},
     ("/api/v1/narratives", "post"): {"201", "401", "422"},
+    ("/api/v1/narratives/track", "post"): {"200", "404", "422"},
+    ("/api/v1/narratives/published", "get"): {"200", "422"},
     ("/api/v1/narratives/{narrative_id}", "get"): {
         "200",
         "401",
@@ -132,6 +167,12 @@ EXPECTED_RESPONSES = {
         "422",
     },
     ("/api/v1/narratives/{narrative_id}/history", "get"): {
+        "200",
+        "401",
+        "404",
+        "422",
+    },
+    ("/api/v1/narratives/{narrative_id}/tracking", "get"): {
         "200",
         "401",
         "404",
@@ -305,11 +346,9 @@ EXPECTED_RESPONSES = {
     ("/api/v1/admin/permissions", "get"): {"200", "401", "403"},
     ("/api/v1/admin/roles", "get"): {"200", "401", "403"},
     ("/api/v1/admin/roles/{role}", "get"): {"200", "401", "403", "422"},
-    ("/api/v1/vaccine-content", "get"): {"200", "401", "403", "422", "503"},
+    ("/api/v1/vaccine-content", "get"): {"200", "422", "503"},
     ("/api/v1/vaccine-content/{content_id}", "get"): {
         "200",
-        "401",
-        "403",
         "404",
         "422",
         "503",
@@ -335,6 +374,12 @@ EXPECTED_RESPONSES = {
         "200",
         "401",
         "403",
+        "404",
+        "422",
+        "503",
+    },
+    ("/api/v1/questions/{question_id}/public", "get"): {
+        "200",
         "404",
         "422",
         "503",
@@ -365,15 +410,61 @@ EXPECTED_RESPONSES = {
         "422",
         "503",
     },
+    ("/api/v1/notifications/preferences", "get"): {"200", "401", "503"},
+    ("/api/v1/notifications/preferences", "patch"): {
+        "200",
+        "401",
+        "422",
+        "503",
+    },
+    ("/api/v1/notifications/devices", "post"): {
+        "201",
+        "401",
+        "422",
+        "503",
+    },
+    ("/api/v1/notifications/devices/{device_id}", "delete"): {
+        "200",
+        "401",
+        "404",
+        "422",
+        "503",
+    },
+    ("/api/v1/analysis/dataset-summary", "get"): {"200", "401", "403", "503"},
+    ("/api/v1/analysis/model", "get"): {"200", "401", "403", "503"},
+    ("/api/v1/analysis/explanations/global", "get"): {
+        "200",
+        "401",
+        "403",
+        "422",
+        "503",
+    },
+    ("/api/v1/analysis/predict", "post"): {
+        "200",
+        "401",
+        "403",
+        "422",
+        "429",
+        "503",
+    },
+    ("/api/v1/analysis/explanations/local", "post"): {
+        "200",
+        "401",
+        "403",
+        "422",
+        "429",
+        "503",
+    },
 }
 
 PROTECTED_OPERATIONS = {
     ("/api/v1/auth/invitations", "post"),
+    ("/api/v1/admin/narratives/import", "post"),
     ("/api/v1/narratives", "get"),
-    ("/api/v1/narratives", "post"),
     ("/api/v1/narratives/{narrative_id}", "get"),
     ("/api/v1/narratives/{narrative_id}", "patch"),
     ("/api/v1/narratives/{narrative_id}/history", "get"),
+    ("/api/v1/narratives/{narrative_id}/tracking", "get"),
     ("/api/v1/narratives/{narrative_id}/assignment", "post"),
     ("/api/v1/narratives/{narrative_id}/assignment/reassign", "post"),
     ("/api/v1/narratives/{narrative_id}/assignment/revoke", "post"),
@@ -405,16 +496,27 @@ PROTECTED_OPERATIONS = {
     ("/api/v1/admin/permissions", "get"),
     ("/api/v1/admin/roles", "get"),
     ("/api/v1/admin/roles/{role}", "get"),
-    ("/api/v1/vaccine-content", "get"),
-    ("/api/v1/vaccine-content/{content_id}", "get"),
     ("/api/v1/admin/vaccine-content", "post"),
     ("/api/v1/questions", "get"),
-    ("/api/v1/questions", "post"),
     ("/api/v1/questions/{question_id}", "get"),
     ("/api/v1/questions/{question_id}/analysis", "post"),
     ("/api/v1/review/questions", "get"),
     ("/api/v1/review/questions/{question_id}", "get"),
     ("/api/v1/review/questions/{question_id}/response", "post"),
+    ("/api/v1/notifications/preferences", "get"),
+    ("/api/v1/notifications/preferences", "patch"),
+    ("/api/v1/notifications/devices", "post"),
+    ("/api/v1/notifications/devices/{device_id}", "delete"),
+    ("/api/v1/analysis/dataset-summary", "get"),
+    ("/api/v1/analysis/model", "get"),
+    ("/api/v1/analysis/explanations/global", "get"),
+    ("/api/v1/analysis/predict", "post"),
+    ("/api/v1/analysis/explanations/local", "post"),
+}
+
+OPTIONAL_AUTH_OPERATIONS = {
+    ("/api/v1/narratives", "post"),
+    ("/api/v1/questions", "post"),
 }
 
 
@@ -433,7 +535,7 @@ def test_openapi_document_is_generated_and_served():
 
     assert response.status_code == 200
     assert response.json() == document
-    assert document["info"]["title"] == "VaxInsight API"
+    assert document["info"]["title"] == "VaxInfo API"
     assert document["info"]["version"] == "1.0.0"
 
 
@@ -466,6 +568,8 @@ def test_openapi_operations_have_tags_summaries_descriptions_and_statuses():
         "Vaccine Content",
         "Questions",
         "Question Reviews",
+        "Notifications",
+        "Analysis",
     }
 
     for path, methods in EXPECTED_OPERATIONS.items():
@@ -498,9 +602,16 @@ def test_openapi_documents_jwt_security_for_protected_operations():
         operation = _operation(document, path, methods)
         assert operation["security"] == [{"BearerAuth": []}]
 
+    for path, method in OPTIONAL_AUTH_OPERATIONS:
+        operation = _operation(document, path, method)
+        assert operation["security"] == [{"BearerAuth": []}, {}]
+
     for path, methods in EXPECTED_OPERATIONS.items():
         for method in methods:
-            if (path, method) not in PROTECTED_OPERATIONS:
+            if (
+                (path, method) not in PROTECTED_OPERATIONS
+                and (path, method) not in OPTIONAL_AUTH_OPERATIONS
+            ):
                 assert "security" not in _operation(document, path, method)
 
 

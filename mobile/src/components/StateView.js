@@ -61,10 +61,10 @@ function StateView({ title, description, icon, actionLabel, onRetry }) {
 }
 
 const createStyles = (colors) => StyleSheet.create({
-  fullScreen: { flex: 1, backgroundColor: colors.creamLight, alignItems: "center", justifyContent: "center", padding: layout.gutter },
+  fullScreen: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", padding: layout.gutter },
   supporting: { marginTop: spacing.sm, textAlign: "center" },
   state: { alignItems: "center", justifyContent: "center", padding: layout.gutter, minHeight: 240 },
-  iconCircle: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.orangeLight, alignItems: "center", justifyContent: "center" },
+  iconCircle: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.accentBackground, alignItems: "center", justifyContent: "center" },
   title: { textAlign: "center", marginTop: spacing.md },
   description: { textAlign: "center", maxWidth: 340, marginTop: spacing.xs, marginBottom: spacing.lg },
 });

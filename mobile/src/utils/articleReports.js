@@ -1,0 +1,12 @@
+const labels = {
+  en:{report:"Report article",queue:"Article reports",help:"Report an issue with this article. For emergencies or adverse events, use the appropriate medical service. Omit personal details.",misleading:"Potentially misleading",inappropriate:"Inappropriate",note:"Optional note",send:"Send report",received:"Report received",dismissed:"Dismiss report",resolved:"Mark report resolved",empty:"No open reports.",more:"Next page",changed:"The item changed. Reload to continue.",old:"Reported revision is no longer public.",limited:"Too many reports. Try again later."},
+  rw:{report:"Menyesha ikibazo kiri mu nyandiko",queue:"Ibibazo byamenyeshejwe ku nyandiko",help:"Menyesha ikibazo kiri muri iyi nyandiko. Ku butabazi bwihutirwa cyangwa ingaruka mbi, koresha serivisi yâ€™ubuvuzi ibishinzwe. Irinde amakuru akuranga.",misleading:"Ishobora kuyobya",inappropriate:"Ibidakwiriye",note:"Ibisobanuro (si ngombwa)",send:"Ohereza",received:"Ubutumwa bwakiriwe",dismissed:"Soza dosiye nta kindi gikorwa",resolved:"Garagaza ko ikibazo cyakemutse",empty:"Nta dosiye ifunguye.",more:"Ipaji ikurikira",changed:"Dosiye yahindutse. Ongera upakire.",old:"Inyandiko yamenyeshejwe ntikigaragarira rubanda muri iyo verisiyo.",limited:"Ubutumwa ni bwinshi. Gerageza nyuma."},
+  fr:{report:"Signaler cet article",queue:"Signalements dâ€™articles",help:"Signalez un problÃ¨me dans cet article. Pour une urgence ou un Ã©vÃ©nement indÃ©sirable, utilisez le service mÃ©dical appropriÃ©. Omettez les donnÃ©es personnelles.",misleading:"Potentiellement trompeur",inappropriate:"InappropriÃ©",note:"Note facultative",send:"Envoyer le signalement",received:"Signalement reÃ§u",dismissed:"Classer sans suite",resolved:"Marquer le signalement comme rÃ©solu",empty:"Aucun signalement ouvert.",more:"Page suivante",changed:"Cet Ã©lÃ©ment a changÃ©. Rechargez-le.",old:"La version signalÃ©e nâ€™est plus publique.",limited:"Trop de signalements. RÃ©essayez plus tard."}
+};
+export const reportCopy = language => labels[language] || labels.en;
+export function mayReport(user, moderate=false) {
+  if (!user || user.is_active === false || (user.status && user.status !== "active")) return false;
+  const roles = moderate ? ["administrator"] : ["administrator","community_member","chw","reviewer"];
+  return roles.includes(user.role) && (!Array.isArray(user.permissions) ||
+    user.permissions.includes(moderate ? "vaccine_content.manage" : "vaccine_content.read"));
+}

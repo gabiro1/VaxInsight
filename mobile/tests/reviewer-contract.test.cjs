@@ -9,19 +9,23 @@ function read(relativePath) {
   return fs.readFileSync(path.join(projectRoot, relativePath), "utf8");
 }
 
-test("Health Experts get Assignments and question review in shared navigation", () => {
+test("Health Experts get assigned narrative review in shared navigation", () => {
   const tabs = read("src/components/BottomTabBar.js");
   const navigator = read("src/navigation/RootNavigator.js");
 
   assert.match(tabs, /primaryRoute === "ReviewQueue"/);
-  assert.match(tabs, /questionRoute/);
-  assert.match(tabs, /questionsAwaitingResponse/);
+  assert.doesNotMatch(tabs, /questionRoute/);
+  assert.doesNotMatch(tabs, /questionsAwaitingResponse/);
   assert.match(tabs, /label: t\.assignments/);
   assert.match(tabs, /route: "NarrativeList"/);
-  assert.match(navigator, /user\?\.role === "reviewer" \? "ReviewQueue" : "NarrativeList"/);
-  assert.match(navigator, /user\?\.role === "reviewer" \? "QuestionReviewQueue" : null/);
-  assert.match(navigator, /AuthenticatedQuestionReviewQueueScreen/);
-  assert.match(navigator, /isMainRoute\(routeName, primaryRoute, questionRoute\)/);
+  assert.match(
+    navigator,
+    /user\?\.role === "reviewer"\s+\? "ReviewQueue"\s+: user\?\.role === "administrator"\s+\? "Admin"\s+: "NarrativeList"/,
+  );
+  assert.match(navigator, /ApprovedNarratives/);
+  assert.match(navigator, /QuestionReviewQueue/);
+  assert.match(navigator, /QuestionReviewDetail/);
+  assert.match(navigator, /isMainRoute\(routeName, primaryRoute\)/);
 });
 
 test("Health Expert dashboard and queue use assigned-workload APIs and statuses", () => {
@@ -37,7 +41,10 @@ test("Health Expert dashboard and queue use assigned-workload APIs and statuses"
   assert.match(home, /reviewerSummary\.reviewed/);
   assert.match(home, /reviewerSummary\.escalated/);
   assert.match(queue, /useFocusEffect/);
-  assert.match(queue, /setItems\(\(current\) => \[\.\.\.current, \.\.\.\(result\?\.items \|\| \[\]\)\]\)/);
+  assert.match(
+    queue,
+    /setItems\(\(current\) => \[\.\.\.current, \.\.\.\(result\?\.items \|\| \[\]\)\]\)/,
+  );
   assert.match(queue, /t\.loadMore/);
 });
 
@@ -49,6 +56,7 @@ test("Health Expert decisions require confirmation and evidence links stay exter
   assert.match(detail, /confirmReviewSubmissionTitle/);
   assert.match(detail, /confirmEscalationTitle/);
   assert.match(detail, /setNotice\(t\.reviewSubmitted\)/);
+  assert.match(detail, /public_message/);
   assert.match(history, /Linking\.openURL/);
   assert.match(history, /Linking\.canOpenURL/);
 });
@@ -64,5 +72,5 @@ test("Health Expert display copy does not create a new RBAC role", () => {
   assert.match(audit, /backend role remains `reviewer`/);
   assert.match(resources, /reviewerGuidanceTitle/);
   assert.match(resources, /helpSupportUnavailableDescription/);
-  assert.match(resources, /aboutVaxInsightTitle/);
+  assert.match(resources, /aboutVaxInfoTitle/);
 });

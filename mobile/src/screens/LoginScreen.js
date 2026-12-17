@@ -4,27 +4,37 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { getErrorMessage } from "../utils/errors";
+import { validateLoginForm } from "../utils/authValidation";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { layout, spacing, typography } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { InlineNotice } from "../components/InlineNotice";
 import { InputField, PasswordField } from "../components/InputField";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, TextButton } from "../components/PrimaryButton";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function LoginScreen({ navigation, route }) {
   const { t } = useLanguage();
   const { colors } = useTheme();
   const styles = createStyles(colors);
-  const { signIn } = useAuth();
+  const { clearPendingAuthentication, signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(route?.params?.registered ? t.accountCreatedDescription : "");
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [touched, setTouched] = useState({});
+
+  const validationErrors = validateLoginForm({ email, password }, t);
+  const fieldError = (field) => (submitted || touched[field] ? validationErrors[field] : "");
+
+  const markTouched = (field) => {
+    setTouched((current) => ({ ...current, [field]: true }));
+  };
 
   useEffect(() => {
     if (route?.params?.registered) {
@@ -33,21 +43,17 @@ export function LoginScreen({ navigation, route }) {
   }, [navigation, route?.params?.registered]);
 
   const submit = async () => {
-    if (!email.trim() || !password) {
-      setError(t.requiredField);
-      return;
-    }
+    setSubmitted(true);
+    setTouched({ email: true, password: true });
     setError("");
     setNotice("");
+    if (Object.keys(validationErrors).length > 0) return;
+
     setLoading(true);
     try {
       await signIn({ email: email.trim(), password });
     } catch (requestError) {
-      setError(
-        requestError?.status === 401
-          ? t.invalidCredentials
-          : getErrorMessage(requestError, t),
-      );
+      setError(getErrorMessage(requestError, t));
     } finally {
       setLoading(false);
     }
@@ -57,13 +63,16 @@ export function LoginScreen({ navigation, route }) {
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={styles.topRow}>
-            <TextButton label={t.back} onPress={() => navigation.goBack()} />
-            <BrandMark compact />
-            <LanguageSelector />
-          </View>
+          <ScreenHeader
+            navigation={navigation}
+            onBack={() => {
+              clearPendingAuthentication();
+              navigation.goBack();
+            }}
+            right={<LanguageSelector />}
+            title={t.welcomeBack}
+          />
           <View style={styles.intro}>
-            <AppText accessibilityRole="header" variant="title">{t.welcomeBack}</AppText>
             <AppText style={styles.description}>{t.signInIntro}</AppText>
           </View>
 
@@ -75,16 +84,26 @@ export function LoginScreen({ navigation, route }) {
               autoComplete="email"
               keyboardType="email-address"
               label={t.email}
-              onChangeText={setEmail}
+              error={fieldError("email")}
+              onBlur={() => markTouched("email")}
+              onChangeText={(value) => {
+                setEmail(value);
+                setError("");
+              }}
               placeholder="you@example.com"
               textContentType="emailAddress"
               value={email}
             />
             <PasswordField
               autoComplete="password"
+              error={fieldError("password")}
               label={t.password}
-              onChangeText={setPassword}
-              placeholder="••••••••••••"
+              onBlur={() => markTouched("password")}
+              onChangeText={(value) => {
+                setPassword(value);
+                setError("");
+              }}
+              placeholder="••••••••"
               textContentType="password"
               value={password}
             />
@@ -108,9 +127,7 @@ const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.creamLight },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
-  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  spacer: { width: 48 },
-  intro: { marginTop: spacing.xxl },
+  intro: { marginTop: spacing.md },
   description: { marginTop: spacing.sm, maxWidth: 340 },
   form: { gap: spacing.md, marginTop: spacing.xxl },
   forgotRow: { alignItems: "flex-end", marginTop: -spacing.xs },

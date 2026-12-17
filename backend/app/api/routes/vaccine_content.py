@@ -12,6 +12,7 @@ from app.models.vaccine_content import ContentLanguage, VaccineContentStatus
 from app.schemas.vaccine_content import (
     VaccineContentCreate,
     VaccineContentResponse,
+    VaxInfoKnowledgeResponse,
 )
 from app.services.notifications import dispatch_new_vaccine_content_notification
 from app.services.vaccine_content import (
@@ -20,10 +21,31 @@ from app.services.vaccine_content import (
     get_published_content,
     list_published_content,
 )
+from app.services.vaxinfo_qa import public_knowledge
+
+from app.api.routes import article_reports, faqs
 
 router = APIRouter()
-content_read_dependency = require_permissions(Permission.VACCINE_CONTENT_READ)
+router.include_router(article_reports.router)
+router.include_router(faqs.router)
 content_manage_dependency = require_permissions(Permission.VACCINE_CONTENT_MANAGE)
+
+
+@router.get(
+    "/vaxinfo/knowledge",
+    response_model=list[VaxInfoKnowledgeResponse],
+    status_code=status.HTTP_200_OK,
+    summary="List authoritative VaxInfo knowledge",
+    description=(
+        "Return the source-backed medical knowledge package used by the VaxInfo "
+        "question-answering and public information screens."
+    ),
+    tags=["Vaccine Content"],
+)
+def list_authoritative_vaxinfo_knowledge(
+    topic: str | None = Query(default=None, min_length=1, max_length=100),
+):
+    return public_knowledge(topic=topic)
 
 
 @router.get(
@@ -37,8 +59,6 @@ content_manage_dependency = require_permissions(Permission.VACCINE_CONTENT_MANAG
         "filtered by the supported language and content category."
     ),
     responses=documented_responses(
-        status.HTTP_401_UNAUTHORIZED,
-        status.HTTP_403_FORBIDDEN,
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         status.HTTP_503_SERVICE_UNAVAILABLE,
     ),
@@ -55,7 +75,6 @@ def list_vaccine_content(
         max_length=100,
         description="Filter by the exact content category.",
     ),
-    _current_user: User = Depends(content_read_dependency),
     db: Session = Depends(get_db),
 ):
     return list_published_content(db, language=language, category=category)
@@ -69,8 +88,6 @@ def list_vaccine_content(
     summary="Get published vaccine content",
     description="Return one administrator-approved published registry record.",
     responses=documented_responses(
-        status.HTTP_401_UNAUTHORIZED,
-        status.HTTP_403_FORBIDDEN,
         status.HTTP_404_NOT_FOUND,
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -79,7 +96,6 @@ def list_vaccine_content(
 )
 def get_vaccine_content(
     content_id: UUID,
-    _current_user: User = Depends(content_read_dependency),
     db: Session = Depends(get_db),
 ):
     content = get_published_content(db, content_id=content_id)

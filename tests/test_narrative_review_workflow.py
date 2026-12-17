@@ -233,6 +233,7 @@ def test_review_lifecycle_records_immutable_history_evidence_and_audit(
         json={
             "outcome": "evidence_supports_claim",
             "notes": "Internal reviewer note.",
+            "public_message": "Vaccines protect children from serious disease. Speak with a qualified health professional for guidance.",
             "evidence": [
                 {
                     "source_title": "Approved source",
@@ -247,6 +248,7 @@ def test_review_lifecycle_records_immutable_history_evidence_and_audit(
     )
     assert review.status_code == 201
     assert review.json()["outcome"] == "evidence_supports_claim"
+    assert review.json()["public_message"].startswith("Vaccines protect children")
     assert review.json()["evidence"][0]["publisher"] == "Public Health Authority"
 
     status_response = client.get(f"/api/v1/reviews/assignments/{assignment_id}/status")
@@ -257,6 +259,24 @@ def test_review_lifecycle_records_immutable_history_evidence_and_audit(
     assert history.status_code == 200
     assert history.json()["total"] == 1
     assert history.json()["items"][0]["notes"] == "Internal reviewer note."
+
+    act_as(owner)
+    published = client.get("/api/v1/narratives/published")
+    assert published.status_code == 200
+    assert published.json()["total"] == 1
+    public_item = published.json()["items"][0]
+    assert public_item["published_content"].startswith("Vaccines protect children")
+    assert "content" not in public_item
+    assert "submitted_by_id" not in public_item
+    assert "notes" not in public_item
+
+    app.dependency_overrides.pop(get_current_user)
+    anonymous_published = client.get("/api/v1/narratives/published")
+    assert anonymous_published.status_code == 200
+    assert anonymous_published.json()["items"][0]["published_content"].startswith(
+        "Vaccines protect children"
+    )
+    act_as(reviewer)
 
     assert (
         client.post(

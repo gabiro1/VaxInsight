@@ -4,7 +4,6 @@ import pytest
 from app.api.dependencies import get_current_user
 from app.core.config import settings
 from app.core.permissions import (
-    FUTURE_PERMISSIONS,
     IMPLEMENTED_PERMISSIONS,
     ROLE_PERMISSIONS,
     Permission,
@@ -132,11 +131,12 @@ def supervisor_api_context():
         setup_db.close()
 
 
-def test_supervisor_permissions_are_implemented_without_promoting_reserved_analysis(
+def test_supervisor_permissions_are_implemented_with_controlled_analysis_access(
 ):
     expected = {
         Permission.VACCINE_CONTENT_READ.value,
         Permission.VACCINE_CONTENT_MANAGE.value,
+        Permission.NARRATIVE_READ_PUBLISHED.value,
         Permission.QUESTION_CREATE.value,
         Permission.QUESTION_READ_OWN.value,
         Permission.QUESTION_REVIEW.value,
@@ -144,8 +144,8 @@ def test_supervisor_permissions_are_implemented_without_promoting_reserved_analy
         Permission.VACCINE_ANALYSIS_READ.value,
     }
     assert expected <= IMPLEMENTED_PERMISSIONS
-    assert Permission.ANALYSIS_REQUEST.value in FUTURE_PERMISSIONS
-    assert Permission.ANALYSIS_READ.value in FUTURE_PERMISSIONS
+    assert Permission.ANALYSIS_REQUEST.value in IMPLEMENTED_PERMISSIONS
+    assert Permission.ANALYSIS_READ.value in IMPLEMENTED_PERMISSIONS
     assert Permission.VACCINE_CONTENT_READ.value in ROLE_PERMISSIONS[
         UserRole.COMMUNITY_MEMBER.value
     ]
@@ -172,8 +172,11 @@ def test_supervisor_permissions_are_implemented_without_promoting_reserved_analy
         Permission.NARRATIVE_CREATE.value,
         Permission.NARRATIVE_READ_OWN.value,
         Permission.NARRATIVE_UPDATE_OWN.value,
+        Permission.NARRATIVE_READ_PUBLISHED.value,
         Permission.QUESTION_CREATE.value,
         Permission.QUESTION_READ_OWN.value,
+        Permission.ANALYSIS_REQUEST.value,
+        Permission.ANALYSIS_READ.value,
         Permission.VACCINE_ANALYSIS_REQUEST.value,
         Permission.VACCINE_ANALYSIS_READ.value,
     }
@@ -228,7 +231,20 @@ def test_published_content_is_readable_by_role_and_drafts_are_hidden(
     assert published_body["approved_at"] is not None
     assert published_body["source"]["id"] == draft.json()["source"]["id"]
 
+    app.dependency_overrides.pop(get_current_user)
+    anonymous_filtered = client.get(
+        "/api/v1/vaccine-content",
+        params={"language": "en", "category": "general"},
+    )
+    assert anonymous_filtered.status_code == 200
+    assert [item["title"] for item in anonymous_filtered.json()] == [
+        "Published title"
+    ]
+    assert (
+        client.get(f"/api/v1/vaccine-content/{draft.json()['id']}").status_code == 404
+    )
     act_as(owner)
+
     filtered = client.get(
         "/api/v1/vaccine-content",
         params={"language": "en", "category": "general"},
@@ -265,7 +281,7 @@ def test_published_content_is_readable_by_role_and_drafts_are_hidden(
     )
 
 
-def test_question_owner_isolation_and_unavailable_analysis(supervisor_api_context):
+def test_question_owner_isolation_and_source_grounded_analysis(supervisor_api_context):
     client, act_as, owner, other_owner, _reviewer, _administrator = (
         supervisor_api_context
     )
@@ -282,9 +298,9 @@ def test_question_owner_isolation_and_unavailable_analysis(supervisor_api_contex
     payload = created.json()
     question_id = UUID(payload["question"]["id"])
     assert payload["question"]["status"] == "awaiting_review"
-    assert payload["latest_analysis"]["status"] == "unavailable"
-    assert payload["latest_analysis"]["answer"] is None
-    assert "Phase 1 model/dataset" in payload["latest_analysis"]["limitations"]
+    assert payload["latest_analysis"]["status"] == "ready"
+    assert payload["latest_analysis"]["answer"]
+    assert payload["latest_analysis"]["dataset_version"] == "vaxinfo-qa-v1"
 
     assert len(client.get("/api/v1/questions").json()) == 1
     assert client.get(f"/api/v1/questions/{question_id}").status_code == 200

@@ -4,6 +4,7 @@ import json
 import logging
 import re
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from urllib.error import HTTPError, URLError
@@ -259,6 +260,41 @@ def update_notification_preferences(
         raise NotificationPersistenceError from error
 
 
+def record_analysis_completion(
+    db: Session,
+    *,
+    user_id: UUID,
+    completed_at: datetime | None = None,
+) -> NotificationPreference:
+    """Arm or reset the user's reminder schedule after a successful analysis."""
+
+    completion_time = completed_at or datetime.now(UTC)
+    if completion_time.tzinfo is None:
+        completion_time = completion_time.replace(tzinfo=UTC)
+
+    try:
+        preference = db.scalar(
+            select(NotificationPreference)
+            .where(NotificationPreference.user_id == user_id)
+            .with_for_update()
+        )
+        if preference is None:
+            preference = NotificationPreference(
+                user_id=user_id,
+                frequency=NotificationFrequency.DAILY.value,
+            )
+            db.add(preference)
+
+        preference.last_analysis_completed_at = completion_time
+        preference.last_analysis_reminder_at = None
+        db.commit()
+        db.refresh(preference)
+        return preference
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise NotificationPersistenceError from error
+
+
 def register_notification_device(
     db: Session,
     *,
@@ -351,6 +387,70 @@ class NotificationDispatchResult:
     devices_removed: int = 0
 
 
+def _send_notification_batches(
+    db: Session,
+    *,
+    user_id: UUID,
+    devices: list[NotificationDevice],
+    sender: ExpoPushSender,
+    message_factory: Callable[[NotificationDevice], ExpoPushMessage],
+) -> tuple[bool, int]:
+    accepted = False
+    devices_removed = 0
+
+    for start in range(0, len(devices), _MAX_EXPO_BATCH_SIZE):
+        batch_devices = devices[start : start + _MAX_EXPO_BATCH_SIZE]
+        batch_tokens = {device.token for device in batch_devices}
+        messages = [message_factory(device) for device in batch_devices]
+        try:
+            result = sender.send(messages)
+        except Exception as error:  # noqa: BLE001
+            logger.warning(
+                "Expo push batch failed with %s",
+                type(error).__name__,
+            )
+            continue
+
+        if result.accepted_tokens & batch_tokens:
+            accepted = True
+
+        invalid_tokens = result.invalid_tokens & batch_tokens
+        if invalid_tokens:
+            db.execute(
+                delete(NotificationDevice).where(
+                    NotificationDevice.user_id == user_id,
+                    NotificationDevice.token.in_(invalid_tokens),
+                )
+            )
+            devices_removed += len(invalid_tokens)
+
+    return accepted, devices_removed
+
+
+def _vaccine_content_message(
+    content: VaccineContent,
+    device: NotificationDevice,
+) -> ExpoPushMessage:
+    return ExpoPushMessage(
+        token=device.token,
+        title=f"New vaccine information: {content.title}",
+        body=content.summary,
+        data={
+            "type": "vaccine_content",
+            "content_id": str(content.id),
+        },
+    )
+
+
+def _analysis_reminder_message(device: NotificationDevice) -> ExpoPushMessage:
+    return ExpoPushMessage(
+        token=device.token,
+        title="Your VaxInfo daily reminder",
+        body="Review your vaccine information and keep learning.",
+        data={"type": "analysis_reminder"},
+    )
+
+
 def dispatch_new_vaccine_content_notification(
     db: Session,
     *,
@@ -423,43 +523,14 @@ def dispatch_new_vaccine_content_notification(
             ):
                 continue
 
-            accepted = False
-            for start in range(0, len(recipient.devices), _MAX_EXPO_BATCH_SIZE):
-                batch_devices = recipient.devices[start : start + _MAX_EXPO_BATCH_SIZE]
-                batch_tokens = {device.token for device in batch_devices}
-                messages = [
-                    ExpoPushMessage(
-                        token=device.token,
-                        title=f"New vaccine information: {content.title}",
-                        body=content.summary,
-                        data={
-                            "type": "vaccine_content",
-                            "content_id": str(content.id),
-                        },
-                    )
-                    for device in batch_devices
-                ]
-                try:
-                    result = push_sender.send(messages)
-                except Exception as error:  # noqa: BLE001
-                    logger.warning(
-                        "Expo push batch failed with %s",
-                        type(error).__name__,
-                    )
-                    continue
-
-                if result.accepted_tokens & batch_tokens:
-                    accepted = True
-
-                invalid_tokens = result.invalid_tokens & batch_tokens
-                if invalid_tokens:
-                    db.execute(
-                        delete(NotificationDevice).where(
-                            NotificationDevice.user_id == user_id,
-                            NotificationDevice.token.in_(invalid_tokens),
-                        )
-                    )
-                    devices_removed += len(invalid_tokens)
+            accepted, removed = _send_notification_batches(
+                db,
+                user_id=user_id,
+                devices=recipient.devices,
+                sender=push_sender,
+                message_factory=lambda device: _vaccine_content_message(content, device),
+            )
+            devices_removed += removed
 
             if accepted:
                 preference.last_notified_at = current_time
@@ -476,6 +547,102 @@ def dispatch_new_vaccine_content_notification(
         db.rollback()
         logger.warning(
             "Notification dispatch persistence failed with %s",
+            type(error).__name__,
+        )
+        return NotificationDispatchResult(enabled=True)
+
+
+def dispatch_daily_analysis_reminders(
+    db: Session,
+    *,
+    sender: ExpoPushSender | None = None,
+    now: datetime | None = None,
+) -> NotificationDispatchResult:
+    """Send reminders for users whose latest analysis is due for follow-up."""
+
+    if not settings.EXPO_PUSH_ENABLED or not settings.EXPO_PUSH_URL:
+        return NotificationDispatchResult(enabled=False)
+
+    current_time = now or datetime.now(UTC)
+    if current_time.tzinfo is None:
+        current_time = current_time.replace(tzinfo=UTC)
+    push_sender = sender or ExpoPushSender()
+
+    try:
+        active_account = and_(
+            User.is_active.is_(True),
+            or_(
+                User.status.is_(None),
+                User.status == AccountStatus.ACTIVE.value,
+            ),
+        )
+        rows = db.execute(
+            select(NotificationDevice, NotificationPreference)
+            .join(User, User.id == NotificationDevice.user_id)
+            .join(
+                NotificationPreference,
+                NotificationPreference.user_id == NotificationDevice.user_id,
+            )
+            .where(
+                active_account,
+                NotificationPreference.last_analysis_completed_at.is_not(None),
+            )
+            .order_by(NotificationDevice.user_id, NotificationDevice.created_at)
+        ).all()
+
+        recipients: dict[UUID, _NotificationRecipient] = {}
+        for device, preference in rows:
+            recipient = recipients.setdefault(
+                device.user_id,
+                _NotificationRecipient(preference=preference, devices=[]),
+            )
+            recipient.devices.append(device)
+
+        users_notified = 0
+        devices_removed = 0
+        for user_id, recipient in recipients.items():
+            preference = db.scalar(
+                select(NotificationPreference)
+                .where(NotificationPreference.user_id == user_id)
+                .with_for_update()
+            )
+            if preference is None or preference.last_analysis_completed_at is None:
+                continue
+
+            reminder_anchor = (
+                preference.last_analysis_reminder_at
+                or preference.last_analysis_completed_at
+            )
+            if not is_notification_due(
+                reminder_anchor,
+                preference.frequency,
+                now=current_time,
+            ):
+                continue
+
+            accepted, removed = _send_notification_batches(
+                db,
+                user_id=user_id,
+                devices=recipient.devices,
+                sender=push_sender,
+                message_factory=_analysis_reminder_message,
+            )
+            devices_removed += removed
+            if accepted:
+                preference.last_analysis_reminder_at = current_time
+                users_notified += 1
+
+        db.commit()
+        return NotificationDispatchResult(
+            enabled=True,
+            users_considered=len(recipients),
+            users_notified=users_notified,
+            devices_removed=devices_removed,
+        )
+    except SQLAlchemyError as error:
+        db.rollback()
+        logger.warning(
+            "Analysis reminder dispatch persistence failed with %s",
             type(error).__name__,
         )
         return NotificationDispatchResult(enabled=True)

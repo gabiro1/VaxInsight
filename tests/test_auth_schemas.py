@@ -1,5 +1,12 @@
 import pytest
-from app.schemas.auth import EmailVerificationRequest, UserLogin, UserRegister
+from app.schemas.auth import (
+    EmailVerificationRequest,
+    InvitationAccept,
+    PasswordChange,
+    PasswordResetConfirm,
+    UserLogin,
+    UserRegister,
+)
 from pydantic import ValidationError
 
 
@@ -7,21 +14,21 @@ def test_registration_accepts_valid_data():
     user = UserRegister(
         full_name="Amina Uwase",
         email="user@example.com",
-        password="SecurePassword123",
-        confirm_password="SecurePassword123",
+        password="SecurePassword123!",
+        confirm_password="SecurePassword123!",
     )
 
     assert user.full_name == "Amina Uwase"
     assert user.email == "user@example.com"
-    assert user.password == "SecurePassword123"
+    assert user.password == "SecurePassword123!"
 
 
 def test_registration_normalizes_email():
     user = UserRegister(
         full_name="  Amina   Uwase  ",
         email="  USER@EXAMPLE.COM  ",
-        password="SecurePassword123",
-        confirm_password="SecurePassword123",
+        password="SecurePassword123!",
+        confirm_password="SecurePassword123!",
     )
 
     assert user.full_name == "Amina Uwase"
@@ -33,8 +40,8 @@ def test_registration_rejects_invalid_email():
         UserRegister(
             full_name="Amina Uwase",
             email="invalid-email",
-            password="SecurePassword123",
-            confirm_password="SecurePassword123",
+            password="SecurePassword123!",
+            confirm_password="SecurePassword123!",
         )
 
 
@@ -53,8 +60,8 @@ def test_registration_rejects_mismatched_password_confirmation():
         UserRegister(
             full_name="Amina Uwase",
             email="user@example.com",
-            password="SecurePassword123",
-            confirm_password="DifferentPassword123",
+            password="SecurePassword123!",
+            confirm_password="DifferentPassword123!",
         )
 
 
@@ -63,8 +70,8 @@ def test_registration_rejects_blank_full_name():
         UserRegister(
             full_name="   ",
             email="user@example.com",
-            password="SecurePassword123",
-            confirm_password="SecurePassword123",
+            password="SecurePassword123!",
+            confirm_password="SecurePassword123!",
         )
 
 
@@ -83,6 +90,38 @@ def test_login_rejects_empty_password():
             email="user@example.com",
             password="",
         )
+
+
+@pytest.mark.parametrize(
+    "password",
+    [
+        "short1!",
+        "password1!",
+        "PASSWORD1!",
+        "Password!!",
+        "Password1",
+    ],
+)
+def test_new_passwords_require_length_and_character_classes(password):
+    with pytest.raises(ValidationError):
+        UserRegister(
+            full_name="Amina Uwase",
+            email="user@example.com",
+            password=password,
+            confirm_password=password,
+        )
+
+
+def test_new_password_policy_applies_to_invitation_and_password_changes():
+    with pytest.raises(ValidationError):
+        InvitationAccept(token="i" * 32, password="password1!")
+    with pytest.raises(ValidationError):
+        PasswordChange(
+            current_password="CurrentPassword1!",
+            new_password="Password1",
+        )
+    with pytest.raises(ValidationError):
+        PasswordResetConfirm(token="r" * 32, new_password="Password1")
 
 
 def test_email_verification_accepts_a_six_digit_otp():

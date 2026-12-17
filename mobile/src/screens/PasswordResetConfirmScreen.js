@@ -4,17 +4,18 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
-import { getErrorMessage } from "../utils/errors";
+import { workflowError } from "../utils/errors";
+import { validateNewPassword } from "../utils/authValidation";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { layout, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { InlineNotice } from "../components/InlineNotice";
 import { InputField, PasswordField } from "../components/InputField";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, TextButton } from "../components/PrimaryButton";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function PasswordResetConfirmScreen({ navigation, route }) {
   const { t } = useLanguage();
@@ -33,6 +34,11 @@ export function PasswordResetConfirmScreen({ navigation, route }) {
       setError(t.requiredField);
       return;
     }
+    const passwordError = validateNewPassword(password, t);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
     if (password !== confirmPassword) {
       setError(t.passwordMismatch);
       return;
@@ -44,7 +50,7 @@ export function PasswordResetConfirmScreen({ navigation, route }) {
       if (session) await signOut();
       setSuccess(true);
     } catch (requestError) {
-      setError(getErrorMessage(requestError, t));
+      setError(workflowError(requestError, t));
     } finally {
       setLoading(false);
     }
@@ -54,13 +60,8 @@ export function PasswordResetConfirmScreen({ navigation, route }) {
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.topRow}>
-            <TextButton label={t.back} onPress={() => navigation.goBack()} />
-            <BrandMark compact />
-            <LanguageSelector />
-          </View>
+          <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.resetPasswordConfirmTitle} />
           <View style={styles.intro}>
-            <AppText accessibilityRole="header" variant="title">{t.resetPasswordConfirmTitle}</AppText>
             <AppText style={styles.description}>{t.resetPasswordConfirmIntro}</AppText>
           </View>
           <View style={styles.form}>
@@ -72,9 +73,10 @@ export function PasswordResetConfirmScreen({ navigation, route }) {
               </>
             ) : (
               <>
-                <InputField label={t.resetToken} onChangeText={setToken} placeholder="Paste token" value={token} />
-                <PasswordField label={t.newPassword} onChangeText={setPassword} placeholder="••••••••••••" value={password} />
-                <PasswordField label={t.confirmNewPassword} onChangeText={setConfirmPassword} placeholder="••••••••••••" value={confirmPassword} />
+                 <InputField label={t.resetToken} onChangeText={setToken} placeholder={t.pasteToken} value={token} />
+                 <PasswordField label={t.newPassword} onChangeText={setPassword} placeholder="••••••••" value={password} />
+                 <AppText style={styles.hint}>{t.passwordHint}</AppText>
+                 <PasswordField label={t.confirmNewPassword} onChangeText={setConfirmPassword} placeholder="••••••••" value={confirmPassword} />
             <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="checkmark" size={18} />} label={t.resetPassword} loading={loading} onPress={submit} />
               </>
             )}
@@ -89,8 +91,8 @@ const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.creamLight },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
-  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  intro: { marginTop: spacing.xxl },
+  intro: { marginTop: spacing.md },
   description: { marginTop: spacing.sm, maxWidth: 360 },
   form: { gap: spacing.md, marginTop: spacing.xxl },
+  hint: { marginTop: -spacing.xs, fontSize: 12 },
 });

@@ -33,7 +33,7 @@ def test_root_endpoint_returns_welcome_message():
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json()["message"] == "Welcome to VaxInsight API"
+    assert response.json()["message"] == "Welcome to VaxInfo API"
     assert response.json()["documentation"] == "/docs"
 
 

@@ -7,7 +7,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.account import is_active_account
-from app.models.narrative import Narrative, NarrativeStatus
+from app.models.narrative import (
+    Narrative,
+    NarrativePublicationStatus,
+    NarrativeStatus,
+)
 from app.models.review import (
     AssignmentStatus,
     NarrativeAssignment,
@@ -474,6 +478,7 @@ def submit_review(
     assignment_id: UUID,
     outcome: ReviewOutcome,
     notes: str | None,
+    public_message: str | None,
     evidence: list[ReviewEvidenceCreate],
 ) -> ReviewWithEvidence | None:
     """Append one immutable review record and mark the active assignment reviewed."""
@@ -496,12 +501,17 @@ def submit_review(
                 "A review can only be submitted from the in_review status"
             )
 
+        narrative = db.get(Narrative, assignment.narrative_id)
+        if narrative is None:
+            return None
+
         review = NarrativeReview(
             assignment_id=assignment.id,
             narrative_id=assignment.narrative_id,
             reviewer_id=actor.id,
             outcome=_permission_value(outcome),
             notes=notes,
+            public_message=public_message,
         )
         db.add(review)
         db.flush()
@@ -519,6 +529,34 @@ def submit_review(
         ]
         db.add_all(evidence_rows)
         assignment.review_status = ReviewStatus.REVIEWED.value
+        if (
+            public_message
+            and outcome
+            in {
+                ReviewOutcome.EVIDENCE_SUPPORTS_CLAIM,
+                ReviewOutcome.EVIDENCE_DOES_NOT_SUPPORT_CLAIM,
+            }
+        ):
+            narrative.publication_status = NarrativePublicationStatus.PUBLISHED.value
+            narrative.published_content = public_message
+            narrative.published_at = datetime.now(UTC)
+            narrative.published_by_user_id = actor.id
+            add_audit_event(
+                db,
+                action="narrative_published",
+                outcome="success",
+                actor_user_id=actor.id,
+                details={
+                    "narrative_id": str(narrative.id),
+                    "review_outcome": _permission_value(outcome),
+                },
+            )
+        else:
+            narrative.publication_status = NarrativePublicationStatus.WITHHELD.value
+            narrative.published_content = None
+            narrative.published_at = None
+            narrative.published_by_user_id = None
+        narrative.updated_at = datetime.now(UTC)
         add_audit_event(
             db,
             action="narrative_review_submitted",

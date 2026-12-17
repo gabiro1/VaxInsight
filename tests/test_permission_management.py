@@ -96,7 +96,7 @@ def test_unknown_permissions_fail_closed():
         require_permissions("permission.escalate")
 
     with pytest.raises(ValueError, match="reserved for future use"):
-        require_permissions(Permission.ANALYSIS_REQUEST)
+        require_permissions(Permission.DATASET_MANAGE)
 
 
 def test_permission_checks_support_all_and_any_policies():
@@ -119,9 +119,15 @@ def test_permission_checks_support_all_and_any_policies():
         require_all(reviewer)
     assert error.value.status_code == 403
 
+    assert not has_permission(reviewer, Permission.NARRATIVE_CREATE)
+    assert not has_permission(reviewer, Permission.NARRATIVE_READ_OWN)
+    assert not has_permission(reviewer, Permission.NARRATIVE_UPDATE_OWN)
+    assert has_permission(reviewer, Permission.NARRATIVE_READ_ASSIGNED)
+    assert has_permission(reviewer, Permission.NARRATIVE_REVIEW)
+
     require_any = require_any_permissions(
         Permission.USER_READ,
-        Permission.NARRATIVE_READ_OWN,
+        Permission.NARRATIVE_READ_ASSIGNED,
     )
     assert require_any(reviewer) is reviewer
 

@@ -3,6 +3,7 @@ from datetime import datetime
 from enum import Enum
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -53,6 +54,11 @@ class VaccineQuestion(Base):
             name="ck_vaccine_questions_status",
         ),
         CheckConstraint(
+            "(is_guest AND asked_by_user_id IS NULL) OR "
+            "(NOT is_guest AND asked_by_user_id IS NOT NULL)",
+            name="ck_vaccine_questions_submission_source",
+        ),
+        CheckConstraint(
             "length(content) BETWEEN 1 AND 10000 AND length(trim(content)) > 0",
             name="ck_vaccine_questions_content_valid",
         ),
@@ -73,9 +79,20 @@ class VaccineQuestion(Base):
         primary_key=True,
         default=uuid.uuid4,
     )
-    asked_by_user_id: Mapped[uuid.UUID] = mapped_column(
+    asked_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    mode: Mapped[str] = mapped_column(String(24), default="legacy", server_default="legacy", nullable=False)
+    guest_tracking_hash: Mapped[str | None] = mapped_column(String(64))
+    routing_category: Mapped[str | None] = mapped_column(String(24))
+    routing_rule_version: Mapped[int | None]
+    private_citations: Mapped[list | None] = mapped_column(JSON(none_as_null=True))
+    private_answer: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_guest: Mapped[bool] = mapped_column(
+        default=False,
+        server_default="false",
         nullable=False,
     )
     content: Mapped[str] = mapped_column(Text, nullable=False)

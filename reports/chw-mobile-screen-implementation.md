@@ -1,4 +1,4 @@
-# VaxInsight CHW Mobile Screen Implementation
+# VaxInfo CHW Mobile Screen Implementation
 
 Implementation date: 2026-11-11
 
@@ -11,34 +11,34 @@ unavailable AI output.
 
 ## Screen Classification
 
-| Screen or workflow | Classification | Evidence and boundary |
-|---|---|---|
-| Home dashboard | IMPLEMENTED | `HomeScreen` loads `GET /api/v1/auth/me`, `GET /api/v1/dashboard/summary`, and published vaccine content. It renders CHW welcome copy, actual submitted/under-review/reviewed counts, recent owned narratives, loading, empty, refresh, and error states. |
-| Main CHW navigation | IMPLEMENTED | `BottomTabBar` exposes Home, My Narratives, Resources, and Profile/Account for CHWs. Navigation remains discoverability only; backend authorization is authoritative. |
-| My Narratives list | IMPLEMENTED | Uses owner-scoped `GET /api/v1/narratives`, status-only review metadata, pagination, refresh, empty, loading, and retry states. |
-| Narrative composer | IMPLEMENTED | Uses `POST /api/v1/narratives` and `PATCH /api/v1/narratives/{id}` with client/server validation, rate limiting, recoverable errors, and preserved form content. |
-| Narrative detail | IMPLEMENTED | Shows submitted/review status, version, timestamps, active-review edit lock, and owner-safe revision-history access. |
-| Narrative history | IMPLEMENTED | Shows immutable owner-visible revisions only. Health Expert notes, outcomes, evidence, and internal review history are not exposed. |
-| Questions list/composer/detail | IMPLEMENTED at the provisional boundary | Uses owner-scoped question APIs, localized validation and rate-limit handling, published professional responses, and an explicit unavailable-analysis state. |
-| Official vaccine information | IMPLEMENTED at the API/UI boundary | Lists published source-attributed content with category, source, authority, publication date, summary, detail view, original source link, empty, loading, refresh, and error states. Source governance remains unresolved. |
-| Resources hub | IMPLEMENTED | Provides official vaccine information, CHW question entry points, and a learning-resource section. Learning resources intentionally render an honest empty state until approved content exists. |
-| Profile and account | IMPLEMENTED | Supports profile fields, role/status display, language, light/dark/system appearance, password change, email verification resend, logout, and confirmed account deletion. Email changes transition into an explicit verification route after server session invalidation. |
-| Health Expert/admin screens | NOT CHW-ACCESSIBLE | Existing routes remain role/permission protected and are not presented as CHW capabilities. |
-| Participant collection/provenance/consent | BLOCKED | No approved provenance, consent, withdrawal, retention, or participant-data contract exists. |
-| Owner review feedback/outcomes | BLOCKED | No approved owner-safe review-feedback schema exists; only status metadata is shown. |
-| AI/XAI analysis | BLOCKED | No approved provider, model, dataset, inference, confidence, explanation, or medical-advice contract exists. |
+| Screen or workflow                        | Classification                          | Evidence and boundary                                                                                                                                                                                                                                                                               |
+| ----------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home dashboard                            | IMPLEMENTED                             | `HomeScreen` loads `GET /api/v1/auth/me`, `GET /api/v1/dashboard/summary`, and published vaccine content. It renders CHW welcome copy, actual submitted/under-review/reviewed counts, recent owned narratives, loading, empty, refresh, and error states.                                           |
+| Main CHW navigation                       | IMPLEMENTED                             | `BottomTabBar` exposes Home, My Narratives, Resources, and Profile/Account for CHWs. Navigation remains discoverability only; backend authorization is authoritative.                                                                                                                               |
+| My Narratives list                        | IMPLEMENTED                             | Uses owner-scoped `GET /api/v1/narratives`, status-only review metadata, pagination, refresh, empty, loading, and retry states.                                                                                                                                                                     |
+| Narrative composer                        | IMPLEMENTED                             | Uses `POST /api/v1/narratives` and `PATCH /api/v1/narratives/{id}` with client/server validation, rate limiting, recoverable errors, and preserved form content.                                                                                                                                    |
+| Narrative detail                          | IMPLEMENTED                             | Shows submitted/review status, version, timestamps, active-review edit lock, and owner-safe revision-history access.                                                                                                                                                                                |
+| Narrative history                         | IMPLEMENTED                             | Shows immutable owner-visible revisions only. Health Expert notes, outcomes, evidence, and internal review history are not exposed.                                                                                                                                                                 |
+| Questions list/composer/detail            | IMPLEMENTED at the provisional boundary | Uses owner-scoped question APIs, localized validation and rate-limit handling, published professional responses, and an explicit unavailable-analysis state.                                                                                                                                        |
+| Official vaccine information              | IMPLEMENTED at the API/UI boundary      | Lists published source-attributed content with category, source, authority, publication date, summary, detail view, original source link, empty, loading, refresh, and error states. Source governance remains unresolved.                                                                          |
+| Resources hub                             | IMPLEMENTED                             | Provides official vaccine information, approved community narratives, and a learning-resource section. Learning resources intentionally render an honest empty state until approved content exists. The older question workflow remains backend-compatible but is not a primary mobile entry point. |
+| Profile and account                       | IMPLEMENTED                             | Supports profile fields, role/status display, language, light/dark/system appearance, password change, email verification resend, logout, and confirmed account deletion. Email changes transition into an explicit verification route after server session invalidation.                           |
+| Health Expert/admin screens               | NOT CHW-ACCESSIBLE                      | Existing routes remain role/permission protected and are not presented as CHW capabilities.                                                                                                                                                                                                         |
+| Participant collection/provenance/consent | BLOCKED                                 | No approved provenance, consent, withdrawal, retention, or participant-data contract exists.                                                                                                                                                                                                        |
+| Owner review feedback/outcomes            | BLOCKED                                 | No approved owner-safe review-feedback schema exists; only status metadata is shown.                                                                                                                                                                                                                |
+| AI/XAI analysis                           | BLOCKED                                 | No approved provider, model, dataset, inference, confidence, explanation, or medical-advice contract exists.                                                                                                                                                                                        |
 
 ## Backend Contract Map
 
-| Mobile capability | Endpoint | CHW permission/boundary |
-|---|---|---|
-| Personal dashboard | `GET /api/v1/dashboard/summary` | `narrative.read.own`; owner counts and recent records only |
-| Narratives | `POST/GET/PATCH /api/v1/narratives` | `narrative.create`, `narrative.read.own`, `narrative.update.own`; SQL owner scope |
-| Narrative history | `GET /api/v1/narratives/{id}/history` | Owner-only immutable revisions |
-| Vaccine content | `GET /api/v1/vaccine-content`, `GET /api/v1/vaccine-content/{id}` | `vaccine_content.read`; published records only |
-| Questions | `POST/GET /api/v1/questions`, `GET /api/v1/questions/{id}` | `question.create`, `question.read.own`; owner scope and rate limits |
-| Analysis boundary | `POST /api/v1/questions/{id}/analysis` | Permission exists, provider is unavailable, client shows no fabricated result |
-| Account | `GET/PATCH/DELETE /api/v1/auth/me` | Authenticated account only |
+| Mobile capability  | Endpoint                                                          | CHW permission/boundary                                                           |
+| ------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Personal dashboard | `GET /api/v1/dashboard/summary`                                   | `narrative.read.own`; owner counts and recent records only                        |
+| Narratives         | `POST/GET/PATCH /api/v1/narratives`                               | `narrative.create`, `narrative.read.own`, `narrative.update.own`; SQL owner scope |
+| Narrative history  | `GET /api/v1/narratives/{id}/history`                             | Owner-only immutable revisions                                                    |
+| Vaccine content    | `GET /api/v1/vaccine-content`, `GET /api/v1/vaccine-content/{id}` | `vaccine_content.read`; published records only                                    |
+| Questions          | `POST/GET /api/v1/questions`, `GET /api/v1/questions/{id}`        | `question.create`, `question.read.own`; owner scope and rate limits               |
+| Analysis boundary  | `POST /api/v1/questions/{id}/analysis`                            | Permission exists, provider is unavailable, client shows no fabricated result     |
+| Account            | `GET/PATCH/DELETE /api/v1/auth/me`                                | Authenticated account only                                                        |
 
 The owner-safe narrative response includes `review_status` only when an active
 assignment exists. It excludes reviewer notes, outcomes, evidence, and review

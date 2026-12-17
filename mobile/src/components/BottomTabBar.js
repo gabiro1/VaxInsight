@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { RADIAL_MORE_ACTIONS, RadialMoreMenu } from "./RadialMoreMenu";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, radii, spacing } from "../theme/tokens";
@@ -10,69 +12,163 @@ const MAIN_ROUTES = new Set([
   "Home",
   "Resources",
   "NarrativeList",
-  "Account",
+  "Settings",
+]);
+const PUBLIC_PROFILE_ROUTE = "More";
+const PUBLIC_MAIN_ROUTES = new Set([
+  "Home",
+  "VaccineInfo",
+  "QuestionComposer",
+  "NarrativeComposer",
+  PUBLIC_PROFILE_ROUTE,
 ]);
 
-export function isMainRoute(routeName, primaryRoute = "NarrativeList", questionRoute = null) {
-  return MAIN_ROUTES.has(routeName) || routeName === primaryRoute || routeName === questionRoute;
+export function isMainRoute(routeName, primaryRoute = "NarrativeList") {
+  return MAIN_ROUTES.has(routeName) || routeName === primaryRoute;
 }
 
-export function BottomTabBar({ navigation, primaryRoute = "NarrativeList", questionRoute = null, routeName }) {
+export function isPublicMainRoute(routeName) {
+  return PUBLIC_MAIN_ROUTES.has(routeName);
+}
+
+export function BottomTabBar({ navigation, guest = false, primaryRoute = "NarrativeList", routeName }) {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const { t } = useLanguage();
   const { colors } = useTheme();
   const styles = createStyles(colors);
+  const [radialOpen, setRadialOpen] = useState(false);
+  const moreRotation = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(moreRotation, {
+      toValue: radialOpen ? 1 : 0,
+      duration: 180,
+      useNativeDriver: true,
+    }).start();
+  }, [moreRotation, radialOpen]);
 
   const primaryItem = primaryRoute === "ReviewQueue"
     ? { route: primaryRoute, label: t.assignments, icon: "clipboard-outline", activeIcon: "clipboard" }
-    : { route: "NarrativeList", label: t.myNarratives, icon: "document-text-outline", activeIcon: "document-text" };
-  const questionItem = questionRoute
-    ? { route: questionRoute, label: t.questionsAwaitingResponse, icon: "chatbubble-ellipses-outline", activeIcon: "chatbubble-ellipses" }
+    : primaryRoute === "Admin"
+      ? { route: primaryRoute, label: t.adminDashboard, icon: "grid-outline", activeIcon: "grid" }
+      : { route: "NarrativeList", label: t.myNarratives, icon: "document-text-outline", activeIcon: "document-text" };
+  const items = guest
+    ? [
+      { route: "Home", label: t.home, icon: "home-outline", activeIcon: "home" },
+      { route: "VaccineInfo", label: t.vaccines, icon: "shield-checkmark-outline", activeIcon: "shield-checkmark" },
+      { route: "QuestionComposer", label: t.askNavLabel, icon: "help-circle-outline", activeIcon: "help-circle" },
+      { route: "NarrativeComposer", label: t.narrativesNavLabel, icon: "document-text-outline", activeIcon: "document-text" },
+      { route: PUBLIC_PROFILE_ROUTE, label: t.moreNavLabel, icon: "ellipsis-horizontal-circle-outline", activeIcon: "ellipsis-horizontal-circle", isMore: true },
+    ]
+    : [
+      { route: "Home", label: t.home, icon: "home-outline", activeIcon: "home" },
+      primaryItem,
+      { route: "Resources", label: t.resources, icon: "library-outline", activeIcon: "library" },
+      { route: "Settings", label: t.accountSettings, icon: "settings-outline", activeIcon: "settings" },
+    ];
+
+  const bottomPadding = Math.max(insets.bottom, spacing.sm);
+  const moreAnchor = guest
+    ? {
+      x: width / 2 + ((items.length - 1) / 2) * (48 + spacing.xs),
+      y: height - bottomPadding - 28,
+    }
     : null;
-  const items = [
-    { route: "Home", label: t.home, icon: "home-outline", activeIcon: "home" },
-    primaryItem,
-    ...(questionItem ? [questionItem] : []),
-    { route: "Resources", label: t.resources, icon: "library-outline", activeIcon: "library" },
-    { route: "Account", label: t.profile, icon: "person-outline", activeIcon: "person" },
+  const radialActions = [
+    { ...RADIAL_MORE_ACTIONS[0], label: t.login },
+    { ...RADIAL_MORE_ACTIONS[1], label: t.createAccount },
+    { ...RADIAL_MORE_ACTIONS[2], label: t.trackNarrative },
+    { ...RADIAL_MORE_ACTIONS[3], label: t.helpSupportTitle },
   ];
 
+  const closeRadialMenu = () => setRadialOpen(false);
+
   return (
-    <View
-      pointerEvents="box-none"
-      style={[
-        styles.positioner,
-        { paddingBottom: Math.max(insets.bottom, spacing.sm) },
-      ]}
-    >
+    <View pointerEvents="box-none" style={styles.layer}>
+      {guest ? (
+        <RadialMoreMenu
+          actions={radialActions}
+          anchor={moreAnchor}
+          colors={colors}
+          onAction={(action) => navigation.navigate(action.route)}
+          onRequestClose={closeRadialMenu}
+          t={t}
+          visible={radialOpen}
+        />
+      ) : null}
+      <View
+        pointerEvents="box-none"
+        style={[
+          styles.positioner,
+          { paddingBottom: bottomPadding },
+        ]}
+      >
       <View accessibilityRole="tablist" style={styles.bar}>
         {items.map((item) => {
           const active = routeName === item.route;
+          const selected = active || (item.isMore && radialOpen);
           return (
             <Pressable
-              accessibilityRole="tab"
+              accessibilityRole={item.isMore ? "button" : "tab"}
               accessibilityLabel={item.label}
-              accessibilityState={{ selected: active }}
+              accessibilityState={{
+                expanded: item.isMore ? radialOpen : undefined,
+                selected: selected,
+              }}
               key={item.route}
               onPress={() => {
+                if (item.isMore) {
+                  setRadialOpen((open) => !open);
+                  return;
+                }
+                closeRadialMenu();
                 if (!active) navigation.navigate(item.route);
               }}
               style={({ pressed }) => [
                 styles.item,
-                active && styles.activeItem,
                 pressed && styles.pressed,
               ]}
             >
-              <Ionicons color={active ? colors.orange : colors.muted} name={active ? item.activeIcon : item.icon} size={22} />
+              <View style={[styles.iconCircle, selected && styles.activeIconCircle]}>
+                {item.isMore ? (
+                  <Animated.View
+                    style={{
+                      transform: [
+                        {
+                          rotate: moreRotation.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: ["0deg", "135deg"],
+                          }),
+                        },
+                      ],
+                    }}
+                  >
+                    <Ionicons
+                      color={selected ? colors.orange : colors.muted}
+                      name={active ? item.activeIcon : item.icon}
+                      size={21}
+                    />
+                  </Animated.View>
+                ) : (
+                  <Ionicons color={selected ? colors.orange : colors.muted} name={selected ? item.activeIcon : item.icon} size={21} />
+                )}
+              </View>
             </Pressable>
           );
         })}
+      </View>
       </View>
     </View>
   );
 }
 
 const createStyles = (colors) => StyleSheet.create({
+  layer: {
+    ...StyleSheet.absoluteFillObject,
+    overflow: "visible",
+    zIndex: 30,
+  },
   positioner: {
     position: "absolute",
     bottom: 0,
@@ -80,10 +176,11 @@ const createStyles = (colors) => StyleSheet.create({
     right: 0,
     alignItems: "center",
     paddingHorizontal: spacing.md,
+    zIndex: 40,
   },
   bar: {
-    minHeight: 64,
-    maxWidth: "100%",
+    alignSelf: "center",
+    minHeight: 56,
     padding: spacing.xs,
     borderRadius: radii.pill,
     backgroundColor: colors.white,
@@ -97,20 +194,26 @@ const createStyles = (colors) => StyleSheet.create({
   item: {
     width: 48,
     height: 48,
-    paddingHorizontal: 0,
-    borderRadius: radii.pill,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "transparent",
+  },
+  iconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.creamLight,
     borderWidth: 1,
     borderColor: "transparent",
   },
-  activeItem: {
+  activeIconCircle: {
     backgroundColor: colors.orangeLight,
     borderWidth: 1,
     borderColor: colors.orange,
-    transform: [{ translateY: -2 }],
     ...getShadows(colors).card,
   },
-  pressed: { opacity: 0.72, transform: [{ scale: 0.94 }] },
+  pressed: { opacity: 0.72, transform: [{ scale: 0.97 }] },
 });

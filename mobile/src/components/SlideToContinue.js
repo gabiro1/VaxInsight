@@ -99,22 +99,31 @@ export function SlideToContinue({ label, hint, onComplete }) {
     outputRange: [0, Math.max(1, max + KNOB_SIZE)],
     extrapolate: "clamp",
   });
+  const arrowX = progress.interpolate({
+    inputRange: [0, Math.max(1, max)],
+    outputRange: [0, 5],
+    extrapolate: "clamp",
+  });
 
   return (
     <View>
       <View
-        accessibilityLabel={hint}
+        accessibilityHint={hint}
+        accessibilityLabel={label}
+        accessibilityRole="adjustable"
         onLayout={onTrackLayout}
         style={styles.track}
         {...panResponder.panHandlers}
       >
         <Animated.View style={[styles.fill, { width: fillWidth }]} />
-        <AppText style={styles.trackLabel}>{label}</AppText>
+        <AppText pointerEvents="none" style={styles.trackLabel}>{label}</AppText>
         <Animated.View
           style={[styles.knob, { transform: [{ translateX: progress }] }]}
           {...panResponder.panHandlers}
         >
-          <Ionicons color={colors.white} name="arrow-forward" size={22} />
+          <Animated.View style={{ transform: [{ translateX: arrowX }] }}>
+            <Ionicons color={colors.white} name="arrow-forward" size={22} />
+          </Animated.View>
         </Animated.View>
       </View>
     </View>
@@ -123,9 +132,11 @@ export function SlideToContinue({ label, hint, onComplete }) {
 
 const createStyles = (colors) => StyleSheet.create({
   track: {
-    minHeight: 72,
+    minHeight: 70,
     borderRadius: radii.pill,
-    backgroundColor: colors.overlay,
+    backgroundColor: "rgba(2, 7, 18, 0.82)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.3)",
     justifyContent: "center",
     overflow: "hidden",
     paddingHorizontal: spacing.xs,
@@ -135,24 +146,31 @@ const createStyles = (colors) => StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    backgroundColor: colors.accentBackground,
+    backgroundColor: "rgba(217, 84, 30, 0.42)",
   },
   trackLabel: {
-    color: colors.white,
+    color: "#FFFFFF",
     fontFamily: typography.family.bodySemibold,
     fontSize: 14,
+    letterSpacing: 0.2,
     textAlign: "center",
-    letterSpacing: 0.1,
   },
   knob: {
     position: "absolute",
     left: spacing.xs,
-    top: 7,
+    top: 5,
     width: KNOB_SIZE,
     height: KNOB_SIZE,
     borderRadius: KNOB_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.orange,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.72)",
+    shadowColor: "#000000",
+    shadowOpacity: 0.34,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5,
   },
 });

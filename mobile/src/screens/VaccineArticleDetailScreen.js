@@ -4,23 +4,22 @@ import { Linking, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
-import { useAuth } from "../context/AuthContext";
+import { ReportArticle } from "./ArticleReportScreens";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
-import { formatDate, getErrorMessage } from "../utils/errors";
+import { formatDate, getErrorMessage, getPublicContentErrorMessage } from "../utils/errors";
 import { getShadows, layout, radii, spacing, typography } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { SecondaryButton, TextButton } from "../components/PrimaryButton";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function VaccineArticleDetailScreen({ navigation, route }) {
   const { language, t } = useLanguage();
   const { colors } = useTheme();
   const styles = createStyles(colors);
-  const { authenticatedRequest } = useAuth();
   const contentId = route?.params?.contentId;
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -36,14 +35,14 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
     setLoading(true);
     setError("");
     try {
-      const result = await authenticatedRequest((token) => api.getVaccineContent(token, contentId));
+      const result = await api.getVaccineContent(contentId);
       setItem(result);
     } catch (requestError) {
-      setError(getErrorMessage(requestError, t));
+      setError(getPublicContentErrorMessage(requestError, t));
     } finally {
       setLoading(false);
     }
-  }, [authenticatedRequest, contentId, t]);
+  }, [contentId, t]);
 
   useEffect(() => {
     load();
@@ -54,8 +53,8 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
     setLinkError("");
     try {
       await Linking.openURL(item.source.url);
-    } catch {
-      setLinkError(t.sourceLinkUnavailable);
+    } catch (error) {
+      setLinkError(getErrorMessage(error, t));
     }
   };
 
@@ -64,7 +63,7 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
   if (error || !item) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <ErrorState actionLabel={t.retry} description={error || t.notFound} onRetry={load} title={t.genericError} />
+        <ErrorState actionLabel={t.retry} description={error || t.notFound} onRetry={load} title={error === t.serviceUnavailable ? t.serviceUnavailable : t.genericError} />
         <View style={styles.backRow}><TextButton label={t.back} onPress={() => navigation.goBack()} /></View>
       </SafeAreaView>
     );
@@ -73,14 +72,9 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.articleDetails} />
 
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">{t.articleDetails}</AppText>
           <AppText style={styles.category}>{item.category}</AppText>
         </View>
 
@@ -101,6 +95,7 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
           <AppText style={styles.body}>{item.body}</AppText>
         </View>
 
+        <ReportArticle key={item.id + ':' + item.version} article={item} reload={load} />
         <View style={styles.sourceCard}>
           <View style={styles.sourceHeading}>
             <Ionicons color={colors.primaryAccent} name="shield-checkmark-outline" size={22} />

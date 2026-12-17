@@ -55,6 +55,7 @@ def test_non_admin_cannot_create_invitation(monkeypatch):
 
 def test_admin_invitation_response_does_not_expose_raw_token(monkeypatch):
     monkeypatch.setattr("app.main.settings.RATE_LIMIT_ENABLED", False)
+    monkeypatch.setattr("app.main.settings.ACCOUNT_ACTION_BASE_URL", None)
     mock_db = MagicMock(spec=Session)
     override_database(mock_db)
     app.dependency_overrides[get_current_user] = lambda: make_user(
@@ -73,7 +74,7 @@ def test_admin_invitation_response_does_not_expose_raw_token(monkeypatch):
         with patch(
             "app.api.routes.auth.create_invitation",
             return_value=invitation,
-        ):
+        ) as create_invitation_mock:
             response = client.post(
                 "/api/v1/auth/invitations",
                 json={"email": "new@example.com", "role": "chw"},
@@ -84,6 +85,9 @@ def test_admin_invitation_response_does_not_expose_raw_token(monkeypatch):
     assert response.status_code == 201
     assert "token" not in response.json()
     assert response.json()["message"] == "Invitation sent"
+    assert create_invitation_mock.call_args.kwargs["account_action_base_url"] == (
+        "http://testserver/api/v1/auth"
+    )
 
 
 def test_invitation_acceptance_ignores_untrusted_email_and_role(monkeypatch):
@@ -137,3 +141,31 @@ def test_invitation_acceptance_ignores_untrusted_email_and_role(monkeypatch):
 
     assert invited_user.email == "invited-chw@example.com"
     assert invited_user.role == UserRole.CHW.value
+
+
+def test_browser_invitation_acceptance_renders_a_success_page(monkeypatch):
+    monkeypatch.setattr("app.main.settings.RATE_LIMIT_ENABLED", False)
+    mock_db = MagicMock(spec=Session)
+    override_database(mock_db)
+    invitation_token = "valid-invitation-token-123456789012345678901234"
+    password = "StrongPassword123!"
+
+    try:
+        with patch(
+            "app.api.routes.auth.accept_invitation",
+        ) as accept_mock:
+            response = client.post(
+                "/api/v1/auth/accept-invitation",
+                data={
+                    "token": invitation_token,
+                    "password": password,
+                    "confirm_password": password,
+                },
+            )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert "Account activated" in response.text
+    assert "access_token" not in response.text
+    accept_mock.assert_called_once_with(mock_db, invitation_token, password)

@@ -9,11 +9,12 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { EmptyState, ErrorState, FullScreenLoader } from "../components/StateView";
 import { LanguageSelector } from "../components/LanguageSelector";
-import { TextButton } from "../components/PrimaryButton";
+import { SecondaryButton, TextButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
+import { ScreenHeader } from "../components/ScreenPrimitives";
+import { InvalidRouteState } from "../components/InvalidRouteState";
 
 export function ReviewHistoryScreen({ navigation, route }) {
   const { t, language } = useLanguage();
@@ -24,32 +25,39 @@ export function ReviewHistoryScreen({ navigation, route }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const openEvidenceUrl = async (url) => {
     if (!/^https?:\/\//i.test(url || "")) return;
     try {
       if (await Linking.canOpenURL(url)) await Linking.openURL(url);
-    } catch {
-      // Keep the source visible when the device cannot open the returned URL.
+    } catch (error) {
+      setError(getErrorMessage(error, t));
     }
   };
 
   const load = useCallback(
-    async (isRefresh = false) => {
-      if (isRefresh) setRefreshing(true);
+    async ({ requestedPage = 1, isRefresh = false, append = false } = {}) => {
+      if (append) setLoadingMore(true);
+      else if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError("");
       try {
-        const page = await authenticatedRequest((token) =>
-          api.getReviewHistory(token, assignmentId, { page: 1, page_size: 100 }),
+        const result = await authenticatedRequest((token) =>
+          api.getReviewHistory(token, assignmentId, { page: requestedPage, page_size: 100 }),
         );
-        setItems(page?.items || []);
+        setItems((current) => (append ? [...current, ...(result?.items || [])] : result?.items || []));
+        setPage(result?.page || requestedPage);
+        setTotalPages(result?.total_pages || 1);
       } catch (requestError) {
         setError(getErrorMessage(requestError, t));
       } finally {
         setLoading(false);
         setRefreshing(false);
+        setLoadingMore(false);
       }
     },
     [authenticatedRequest, assignmentId, t],
@@ -59,22 +67,18 @@ export function ReviewHistoryScreen({ navigation, route }) {
     load();
   }, [load]);
 
+  if (!assignmentId) return <InvalidRouteState navigation={navigation} title={t.reviewHistory} />;
   if (loading && !items.length) return <FullScreenLoader label={t.loading} />;
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scroll}
-        refreshControl={<RefreshControl onRefresh={() => load(true)} refreshing={refreshing} tintColor={colors.orange} />}
+        refreshControl={<RefreshControl onRefresh={() => load({ isRefresh: true })} refreshing={refreshing} tintColor={colors.orange} />}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.reviewHistory} />
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">{t.reviewHistory}</AppText>
           <AppText style={styles.description}>{t.noReviewHistoryDescription}</AppText>
         </View>
         {error && !items.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={() => load()} title={t.genericError} /> : null}
@@ -104,6 +108,13 @@ export function ReviewHistoryScreen({ navigation, route }) {
             </View>
           ))}
         </View>
+        {page < totalPages ? (
+          <SecondaryButton
+            label={t.loadMore}
+            loading={loadingMore}
+            onPress={() => load({ append: true, requestedPage: page + 1 })}
+          />
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

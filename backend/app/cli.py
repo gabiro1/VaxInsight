@@ -5,9 +5,10 @@ from getpass import getpass
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.core.security import hash_password
+from app.core.security import hash_password, password_strength_error
 from app.database.database import SessionLocal
 from app.models.user import AccountStatus, User, UserRole
+from app.services.notifications import dispatch_daily_analysis_reminders
 from app.services.rate_limit_cleanup import (
     RateLimitCleanupError,
     cleanup_expired_rate_limit_buckets,
@@ -99,8 +100,41 @@ def cleanup_rate_limits(
         db.close()
 
 
+def send_daily_analysis_reminders() -> None:
+    """Dispatch due post-analysis reminders for the configured Expo devices."""
+
+    db = SessionLocal()
+    try:
+        result = dispatch_daily_analysis_reminders(db)
+    finally:
+        db.close()
+
+    if not result.enabled:
+        raise RuntimeError(
+            "Expo push delivery is disabled; set EXPO_PUSH_ENABLED=true for the job"
+        )
+    print(
+        "Analysis reminders dispatched: "
+        f"{result.users_notified} users notified, "
+        f"{result.devices_removed} invalid devices removed"
+    )
+
+
+def serve_api(*, host: str, port: int, reload_enabled: bool) -> None:
+    """Start the API with a device-reachable default bind address."""
+
+    import uvicorn
+
+    uvicorn.run(
+        "app.main:app",
+        host=host,
+        port=port,
+        reload=reload_enabled,
+    )
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="VaxInsight account administration")
+    parser = argparse.ArgumentParser(description="VaxInfo account administration")
     subparsers = parser.add_subparsers(dest="command", required=True)
     admin_parser = subparsers.add_parser("create-admin")
     admin_parser.add_argument("--email", required=True)
@@ -117,7 +151,37 @@ def main() -> None:
     )
     cleanup_parser.add_argument("--batch-size", type=int, default=None)
     cleanup_parser.add_argument("--max-batches", type=int, default=None)
+    subparsers.add_parser(
+        "send-daily-analysis-reminders",
+        help="Send due daily reminders after completed analyses",
+    )
+    serve_parser = subparsers.add_parser(
+        "serve",
+        help="Start the FastAPI server for local development and device testing",
+    )
+    serve_parser.add_argument(
+        "--host",
+        default="0.0.0.0",
+        help="Interface to bind; 0.0.0.0 is required for physical devices",
+    )
+    serve_parser.add_argument("--port", type=int, default=8000)
+    serve_parser.add_argument("--reload", action="store_true")
     args = parser.parse_args()
+
+    if args.command == "serve":
+        serve_api(
+            host=args.host,
+            port=args.port,
+            reload_enabled=args.reload,
+        )
+        return
+
+    if args.command == "send-daily-analysis-reminders":
+        try:
+            send_daily_analysis_reminders()
+        except RuntimeError as error:
+            parser.exit(1, f"Analysis reminder dispatch failed: {error}\n")
+        return
 
     if args.command == "cleanup-rate-limits":
         try:
@@ -134,8 +198,9 @@ def main() -> None:
     if args.command == "create-staff":
         password = getpass("Staff password: ")
         confirmation = getpass("Confirm staff password: ")
-        if len(password) < 12:
-            parser.exit(1, "Staff password must contain at least 12 characters.\n")
+        password_error = password_strength_error(password)
+        if password_error:
+            parser.exit(1, f"{password_error}\n")
         if password != confirmation:
             parser.exit(1, "Staff passwords do not match.\n")
 
@@ -155,6 +220,9 @@ def main() -> None:
         return
 
     password = getpass("Administrator password: ")
+    password_error = password_strength_error(password)
+    if password_error:
+        parser.exit(1, f"{password_error}\n")
     create_admin(args.email.strip().lower(), password)
     print("Administrator account provisioned.")
 

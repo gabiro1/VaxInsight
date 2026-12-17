@@ -1,4 +1,4 @@
-# Runtime dependencies for the VaxInsight FastAPI service on Render.
+# Runtime dependencies for the VaxInfo FastAPI service on Render.
 # The repository-root requirements.txt also contains notebooks and ML tooling;
 # keep the web service image focused on packages imported by the API.
 fastapi
@@ -12,3 +12,12 @@ psycopg[binary]
 alembic
 PyJWT[crypto]
 pwdlib[argon2]
+# Phase 5 analytical runtime for the approved local model and SHAP artifacts.
+numpy
+scipy
+pandas
+openpyxl
+scikit-learn
+shap
+joblib
+httpx

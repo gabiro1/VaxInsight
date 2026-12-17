@@ -7,6 +7,7 @@ import { AdminAccessDenied, AdminCard, AdminHeader } from "../components/AdminCo
 import { AppText } from "../components/AppText";
 import { EmptyState, ErrorState } from "../components/StateView";
 import { StatusPill } from "../components/StatusPill";
+import { InvalidRouteState } from "../components/InvalidRouteState";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
@@ -43,6 +44,7 @@ export function AdminRoleDetailScreen({ navigation, route }) {
   }, [load]);
 
   if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
+  if (!role) return <InvalidRouteState navigation={navigation} title={t.roleDetails} />;
   if (loading && !data) return <ActivityIndicator color={colors.orange} style={styles.loader} />;
 
   return (

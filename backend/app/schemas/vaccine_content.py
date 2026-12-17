@@ -146,3 +146,15 @@ class VaccineContentResponse(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class VaxInfoKnowledgeResponse(BaseModel):
+    """Public read-only projection of the authoritative VaxInfo knowledge CSVs."""
+
+    id: str
+    topic: str
+    vaccine: str
+    detail: str
+    practical_note: str
+    source_urls: str
+    evidence_status: str

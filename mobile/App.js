@@ -1,5 +1,6 @@
 import { useFonts } from "expo-font";
-import { View } from "react-native";
+import * as Notifications from "expo-notifications";
+import { useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import {
@@ -14,13 +15,24 @@ import {
 } from "@expo-google-fonts/space-grotesk";
 
 import { AuthProvider } from "./src/context/AuthContext";
-import { LanguageProvider } from "./src/context/LanguageContext";
+import { FontSizeProvider } from "./src/context/FontSizeContext";
+import { LanguageProvider, useLanguage } from "./src/context/LanguageContext";
 import { ThemeProvider } from "./src/context/ThemeContext";
+import { FullScreenLoader } from "./src/components/StateView";
+import { InitializationFailureScreen } from "./src/screens/InitializationFailureScreen";
 import { RootNavigator } from "./src/navigation/RootNavigator";
-import { colors } from "./src/theme/tokens";
 
-export default function App() {
-  const [fontsLoaded] = useFonts({
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+function FontBootstrap({ onRetry }) {
+  const { t } = useLanguage();
+  const [fontsLoaded, fontError] = useFonts({
     DMSans_400Regular,
     DMSans_500Medium,
     DMSans_600SemiBold,
@@ -29,18 +41,30 @@ export default function App() {
     SpaceGrotesk_700Bold,
   });
 
-  if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: colors.creamLight }} />;
-  }
+  if (fontError) return <InitializationFailureScreen onRetry={onRetry} />;
+  if (!fontsLoaded) return <FullScreenLoader label={t.loading} />;
+
+  return (
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
+  );
+}
+
+export default function App() {
+  const [fontAttempt, setFontAttempt] = useState(0);
 
   return (
     <SafeAreaProvider>
       <LanguageProvider>
-      <ThemeProvider>
-        <AuthProvider>
-          <RootNavigator />
-        </AuthProvider>
-      </ThemeProvider>
+        <ThemeProvider>
+          <FontSizeProvider>
+            <FontBootstrap
+              key={fontAttempt}
+              onRetry={() => setFontAttempt((current) => current + 1)}
+            />
+          </FontSizeProvider>
+        </ThemeProvider>
       </LanguageProvider>
     </SafeAreaProvider>
   );

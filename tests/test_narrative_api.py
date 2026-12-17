@@ -49,7 +49,7 @@ def narrative_api_context():
         return user
 
     owner = create_user(UserRole.CHW.value)
-    other_user = create_user(UserRole.REVIEWER.value)
+    other_user = create_user(UserRole.CHW.value)
 
     def override_get_db():
         request_db = SessionLocal()
@@ -104,7 +104,12 @@ def test_owner_can_create_update_and_view_narrative_history(narrative_api_contex
 
     create_response = client.post(
         "/api/v1/narratives",
-        json={"content": "A community member asked about vaccine safety."},
+        json={
+            "content": "A community member asked about vaccine safety.",
+            "language": "rw",
+            "topic": "Vaccine safety",
+            "source_context": "Community dialogue",
+        },
     )
 
     assert create_response.status_code == 201
@@ -112,6 +117,9 @@ def test_owner_can_create_update_and_view_narrative_history(narrative_api_contex
     narrative_id = created["id"]
     assert created["submitted_by_id"] == str(owner.id)
     assert created["status"] == "submitted"
+    assert created["language"] == "rw"
+    assert created["topic"] == "Vaccine safety"
+    assert created["source_context"] == "Community dialogue"
     assert created["version"] == 1
 
     detail_response = client.get(f"/api/v1/narratives/{narrative_id}")

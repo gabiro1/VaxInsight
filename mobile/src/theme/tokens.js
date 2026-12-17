@@ -172,4 +172,5 @@ export const layout = {
   gutter: 24,
   maxContentWidth: 520,
   touchTarget: 48,
+  bottomInset: spacing.huge + 84,
 };

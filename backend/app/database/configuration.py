@@ -19,7 +19,7 @@ def validate_test_database_name(
 
     if not normalized_name:
         raise UnsafeTestDatabaseConfiguration(
-            "VAXINSIGHT_TEST_DB_NAME must not be empty"
+            "VaxInfo_TEST_DB_NAME must not be empty"
         )
     if not re.search(r"(?:^|[_-])test(?:[_-]|$)", normalized_name):
         raise UnsafeTestDatabaseConfiguration(

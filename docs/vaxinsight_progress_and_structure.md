@@ -1,11 +1,11 @@
-# VaxInsight Progress Report and Project Structure
+# VaxInfo Progress Report and Project Structure
 
-**Report date:** November 9, 2026  
+**Report date:** November 9, 2026
 **Project title:** A Mobile Application Based on Explainable Artificial Intelligence for Intelligent Health Communication on Vaccine-Related Narratives.
 
 ## Purpose
 
-This report is a presentation-ready summary of the work completed in the VaxInsight repository. It explains what is implemented, where each feature is located, what was tested, and what remains unfinished or blocked.
+This report is a presentation-ready summary of the work completed in the VaxInfo repository. It explains what is implemented, where each feature is located, what was tested, and what remains unfinished or blocked.
 
 The report is evidence-based. It does not claim that the mobile application,
 dataset, machine-learning model, or SHAP explanations exist. The backend has a
@@ -14,7 +14,7 @@ production use.
 
 ## 1. Executive Summary
 
-VaxInsight currently has a tested FastAPI and PostgreSQL backend foundation. The completed foundation includes secure authentication, invitation-based account management, role authorization, administrator operations, audit logs, health checks, rate limiting, OpenAPI documentation, and a neutral owner-scoped narrative record module.
+VaxInfo currently has a tested FastAPI and PostgreSQL backend foundation. The completed foundation includes secure authentication, invitation-based account management, role authorization, administrator operations, audit logs, health checks, rate limiting, OpenAPI documentation, and a neutral owner-scoped narrative record module.
 
 The narrative module now supports validated submission, owner-only listing and retrieval, updates, immutable revision history, audit events, pagination, PostgreSQL row-lock concurrency protection, database integrity constraints, controlled persistence failures, and write rate limiting.
 
@@ -22,23 +22,23 @@ The mobile directory is empty and the authoritative dataset has not been receive
 
 ## 2. Progress At A Glance
 
-| Area | Status | Evidence |
-|---|---|---|
-| Project structure and Python environment | Completed | `README.md`, `requirements.txt`, backend package structure |
-| Authentication and account lifecycle | Completed | `backend/app/api/routes/auth.py`, `backend/app/services/auth.py`, authentication tests |
-| Community self-registration | Completed | Full name, email, password confirmation, server-assigned `community_member`, email verification, and rate limiting |
-| Fine-grained role and permission enforcement | Completed for current routes | `backend/app/core/permissions.py`, `backend/app/api/dependencies.py`, permission and administrator route tests |
-| Administrator management | Completed | User directory, invitations, dashboard, audit search, account status and role management |
-| Security hardening | Completed for current backend scope | JWT validation, Argon2, refresh rotation, rate limiting, headers, sanitized validation errors |
-| Neutral narrative foundation | Partially complete by design | Narrative records and owner-only history exist; final workflow decisions remain open |
-| Narrative concurrency and integrity hardening | Completed | PostgreSQL row-lock test, rollback test, unique revision constraint, integrity migration |
-| Health Expert workflow | Provisional backend implementation | Assignment, active Health Expert access, structured review history, evidence, reassignment, revocation, and explicit escalation exist; formal qualification and production policy remain unresolved |
-| In-app notifications | Not implemented | Notification channels and policy remain unresolved |
-| Dataset assessment | Blocked | Dataset has not been received |
-| Machine learning | Blocked | Task, labels, features, and target are unknown |
-| SHAP/LIME explainability | Blocked | No model or approved task exists |
-| Mobile application | Blocked by framework decision | `mobile/` is empty and framework is unconfirmed |
-| Requirements documentation | Completed as a working baseline | `docs/requirements/` |
+| Area                                          | Status                              | Evidence                                                                                                                                                                                            |
+| --------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project structure and Python environment      | Completed                           | `README.md`, `requirements.txt`, backend package structure                                                                                                                                          |
+| Authentication and account lifecycle          | Completed                           | `backend/app/api/routes/auth.py`, `backend/app/services/auth.py`, authentication tests                                                                                                              |
+| Community self-registration                   | Completed                           | Full name, email, password confirmation, server-assigned `community_member`, email verification, and rate limiting                                                                                  |
+| Fine-grained role and permission enforcement  | Completed for current routes        | `backend/app/core/permissions.py`, `backend/app/api/dependencies.py`, permission and administrator route tests                                                                                      |
+| Administrator management                      | Completed                           | User directory, invitations, dashboard, audit search, account status and role management                                                                                                            |
+| Security hardening                            | Completed for current backend scope | JWT validation, Argon2, refresh rotation, rate limiting, headers, sanitized validation errors                                                                                                       |
+| Neutral narrative foundation                  | Partially complete by design        | Narrative records and owner-only history exist; final workflow decisions remain open                                                                                                                |
+| Narrative concurrency and integrity hardening | Completed                           | PostgreSQL row-lock test, rollback test, unique revision constraint, integrity migration                                                                                                            |
+| Health Expert workflow                        | Provisional backend implementation  | Assignment, active Health Expert access, structured review history, evidence, reassignment, revocation, and explicit escalation exist; formal qualification and production policy remain unresolved |
+| In-app notifications                          | Not implemented                     | Notification channels and policy remain unresolved                                                                                                                                                  |
+| Dataset assessment                            | Blocked                             | Dataset has not been received                                                                                                                                                                       |
+| Machine learning                              | Blocked                             | Task, labels, features, and target are unknown                                                                                                                                                      |
+| SHAP/LIME explainability                      | Blocked                             | No model or approved task exists                                                                                                                                                                    |
+| Mobile application                            | Blocked by framework decision       | `mobile/` is empty and framework is unconfirmed                                                                                                                                                     |
+| Requirements documentation                    | Completed as a working baseline     | `docs/requirements/`                                                                                                                                                                                |
 
 ## 3. Completed Features
 
@@ -230,13 +230,13 @@ This is intentionally a neutral record-management layer. It does not classify na
 
 **Available endpoints:**
 
-| Method | Endpoint | Access |
-|---|---|---|
-| `POST` | `/api/v1/narratives` | Authenticated active account |
-| `GET` | `/api/v1/narratives` | Authenticated active account; own records only |
-| `GET` | `/api/v1/narratives/{narrative_id}` | Narrative owner only |
-| `PATCH` | `/api/v1/narratives/{narrative_id}` | Narrative owner only |
-| `GET` | `/api/v1/narratives/{narrative_id}/history` | Narrative owner only |
+| Method  | Endpoint                                    | Access                                         |
+| ------- | ------------------------------------------- | ---------------------------------------------- |
+| `POST`  | `/api/v1/narratives`                        | Authenticated active account                   |
+| `GET`   | `/api/v1/narratives`                        | Authenticated active account; own records only |
+| `GET`   | `/api/v1/narratives/{narrative_id}`         | Narrative owner only                           |
+| `PATCH` | `/api/v1/narratives/{narrative_id}`         | Narrative owner only                           |
+| `GET`   | `/api/v1/narratives/{narrative_id}/history` | Narrative owner only                           |
 
 Narrative routes now require `narrative.create`, `narrative.read.own`, or
 `narrative.update.own` before applying the existing owner query boundary.
@@ -302,38 +302,38 @@ The requirements baseline contains 38 functional requirements and 22 non-functio
 
 Current overall classification:
 
-| Classification | Count |
-|---|---:|
-| Implemented | 21 |
-| Partially implemented | 9 |
-| Proposed | 5 |
-| Blocked | 25 |
-| Total | 60 |
+| Classification        | Count |
+| --------------------- | ----: |
+| Implemented           |    21 |
+| Partially implemented |     9 |
+| Proposed              |     5 |
+| Blocked               |    25 |
+| Total                 |    60 |
 
 ### Requirement Area 1: Authentication and Account Management
 
-**Requirement IDs:** FR-001 to FR-008  
+**Requirement IDs:** FR-001 to FR-008
 **Status:** FR-001 to FR-008 implemented for the current account-management scope.
 
 The backend supports community self-registration, staff invitations, login, token rotation, logout, password flows, email verification, and current-profile operations. Community registration requires a full name and matching password confirmation, while staff roles remain invitation-only.
 
 ### Requirement Area 2: Role, Permission, and Account Audit
 
-**Requirement IDs:** FR-009 to FR-012  
+**Requirement IDs:** FR-009 to FR-012
 **Status:** Implemented for the current account-management scope.
 
 Administrator status/role changes, server-side authorization, last-active-administrator protection, and account audit search are implemented and tested.
 
 ### Requirement Area 3: Narrative Submission and Ownership
 
-**Requirement IDs:** FR-013 to FR-015  
+**Requirement IDs:** FR-013 to FR-015
 **Status:** Partially implemented.
 
 The neutral owner-scoped foundation is implemented. Final approved submitter roles, consent/provenance metadata, lifecycle states, organizational scope, Health Expert access, and administrator research-data access are not approved or implemented.
 
 ### Requirement Area 4: Health Expert Workflow and Investigation
 
-**Requirement IDs:** FR-016 to FR-019  
+**Requirement IDs:** FR-016 to FR-019
 **Status:** Provisional backend implementation; formal supervisor and Health Expert-qualification decisions remain unresolved.
 
 The backend provides active assignment listing, assignment-level content access,
@@ -344,77 +344,77 @@ resolution, and the workflow is not production-approved.
 
 ### Requirement Area 5: Dataset and Analytical Data Management
 
-**Requirement IDs:** FR-020 to FR-022  
+**Requirement IDs:** FR-020 to FR-022
 **Status:** Blocked by dataset availability.
 
 The dataset has not been received. No dataset schema, data dictionary, provenance record, assessment notebook, preprocessing pipeline, or lineage service exists.
 
 ### Requirement Area 6: Machine Learning Inference
 
-**Requirement IDs:** FR-023 to FR-024  
+**Requirement IDs:** FR-023 to FR-024
 **Status:** Blocked by dataset availability.
 
 The ML task, target, features, labels, model, uncertainty semantics, and inference contract are unknown. No prediction endpoint exists.
 
 ### Requirement Area 7: Explainable AI
 
-**Requirement IDs:** FR-025 to FR-027  
+**Requirement IDs:** FR-025 to FR-027
 **Status:** FR-025 and FR-026 blocked by dataset/task; FR-027 awaits safety and supervisor confirmation.
 
 SHAP and LIME appear in the dependency plan, but no model or explanation implementation exists. No feature contribution will be presented as causation, medical truth, or independent misinformation verification.
 
 ### Requirement Area 8: Visualization and Interpretation
 
-**Requirement ID:** FR-028  
+**Requirement ID:** FR-028
 **Status:** Proposed and blocked by model/mobile decisions.
 
 No prediction, explanation, or mobile visualization exists.
 
 ### Requirement Area 9: Health Communication and Educational Information
 
-**Requirement IDs:** FR-029 to FR-030  
+**Requirement IDs:** FR-029 to FR-030
 **Status:** Awaiting supervisor and public-health source approval.
 
 No approved source registry, content store, or communication workflow exists. The application is not a medical diagnosis or treatment recommendation system.
 
 ### Requirement Area 10: Health Expert Feedback and Human Oversight
 
-**Requirement IDs:** FR-031 to FR-032  
+**Requirement IDs:** FR-031 to FR-032
 **Status:** Awaiting Health Expert, ethics, and public-health decisions.
 
 No Health Expert feedback, human override, approval, or escalation endpoint exists.
 
 ### Requirement Area 11: Notifications
 
-**Requirement ID:** FR-033  
+**Requirement ID:** FR-033
 **Status:** Awaiting confirmation.
 
 No in-app notification table, route, delivery preference, or notification service exists. The existing email service is used for account actions only.
 
 ### Requirement Area 12: Administrator Dashboard and Audit Logs
 
-**Requirement IDs:** FR-034 to FR-038  
+**Requirement IDs:** FR-034 to FR-038
 **Status:** FR-034 to FR-037 implemented; FR-038 awaits explicit research-data permission approval.
 
 The administrator can manage accounts, invitations, dashboard statistics, and audit records. Administrator research-narrative access is deliberately not granted.
 
 ### Requirement Area 13: Security and Privacy Non-Functional Requirements
 
-**Requirement IDs:** NFR-001 to NFR-008  
+**Requirement IDs:** NFR-001 to NFR-008
 **Status:** NFR-001 to NFR-005 implemented; NFR-006 partially implemented; NFR-007 proposed; NFR-008 blocked by ethics/policy approval.
 
 The account/security foundation is strong. Narrative-specific privacy policy, consent, retention, and storage classification still require approval.
 
 ### Requirement Area 14: Performance, Availability, Usability, and Maintainability
 
-**Requirement IDs:** NFR-009 to NFR-018  
+**Requirement IDs:** NFR-009 to NFR-018
 **Status:** Mixed.
 
 Health checks, API documentation, maintainable backend modules, data integrity for current entities, and account auditability exist. Approved performance targets, availability/recovery objectives, scalability assumptions, mobile usability, accessibility, and domain API contracts are not complete.
 
 ### Requirement Area 15: Explainability, Human Oversight, Language, and Retention
 
-**Requirement IDs:** NFR-019 to NFR-022  
+**Requirement IDs:** NFR-019 to NFR-022
 **Status:** Blocked.
 
 These requirements depend on the dataset, ML task, ethics approval, language decisions, Health Expert policy, data ownership, retention, deletion, and withdrawal procedures.
@@ -536,7 +536,7 @@ vaccine-ai/
 |   |-- external/
 |-- docs/
 |   |-- requirements/
-|   |-- vaxinsight_progress_and_structure.md
+|   |-- VaxInfo_progress_and_structure.md
 |-- models/
 |-- mobile/
 |-- notebooks/
@@ -552,70 +552,70 @@ vaccine-ai/
 
 ### 6.2 Feature Location Map
 
-| Feature | Main file or directory | What to look for |
-|---|---|---|
-| FastAPI application setup | `backend/app/main.py` | App creation, router registration, middleware, exception handlers, OpenAPI tags |
-| Authentication routes | `backend/app/api/routes/auth.py` | Registration, login, invitations, password, email, tokens, profile, account changes |
-| Administrator routes | `backend/app/api/routes/admin.py` | Users, invitations, dashboard, audit events |
-| Health routes | `backend/app/api/routes/health.py` | Application and PostgreSQL health endpoints |
-| Narrative routes | `backend/app/api/routes/narratives.py` | Submit, list, retrieve, update, and history endpoints |
-| Review routes | `backend/app/api/routes/reviews.py` | Assignment, Health Expert access, status, review, evidence, history, reassignment, and revocation endpoints |
-| Authentication dependencies | `backend/app/api/dependencies.py` | JWT validation, active-account checks, role checks |
-| Security settings | `backend/app/core/config.py` | Database, JWT, SMTP, rate-limit, and production settings |
-- Permission catalogue | `backend/app/core/permissions.py` | Permission definitions, implemented/future split, and role mapping |
-| Password security | `backend/app/core/security.py` | Argon2 hashing and verification |
-| JWT implementation | `backend/app/core/tokens.py` | Access-token creation and verification |
-| Account model | `backend/app/models/user.py` | User roles and account statuses |
-| Auth and audit models | `backend/app/models/auth.py` | Sessions, invitations, tokens, audit events, rate-limit buckets |
-| Narrative models | `backend/app/models/narrative.py` | Narratives, revisions, statuses, integrity constraints |
-| Review models | `backend/app/models/review.py` | Assignments, review statuses/outcomes, immutable reviews, evidence references |
-| Auth schemas | `backend/app/schemas/auth.py` | Login, registration, invitations, passwords, roles, statuses |
-- Permission schemas | `backend/app/schemas/permissions.py` | Permission catalogue, role mapping, and effective-permission responses |
-| Admin schemas | `backend/app/schemas/admin_users.py`, `admin_invitations.py` | Admin filters and responses |
-| Narrative schemas | `backend/app/schemas/narrative.py` | Content validation, filters, responses, history |
-| Review schemas | `backend/app/schemas/review.py` | Assignment, status, outcome, evidence, and history contracts |
-| Authentication service | `backend/app/services/auth.py` | Account lifecycle and administrator protection |
-| Session service | `backend/app/services/sessions.py` | Refresh-token rotation and revocation |
-| Narrative service | `backend/app/services/narratives.py` | Ownership queries, row locking, revisions, rollback handling |
-| Review service | `backend/app/services/reviews.py` | Assignment lifecycle, active Health Expert scope, status transitions, reviews, evidence, and audit staging |
-| Audit service | `backend/app/services/audit.py` | Audit creation, sanitization, search |
-| Rate limiting | `backend/app/services/rate_limit.py` | Shared PostgreSQL fixed-window rate limiter |
-| Rate-limit cleanup | `backend/app/services/rate_limit_cleanup.py` | Bounded cleanup of expired buckets |
-| Email delivery | `backend/app/services/email.py` | Account invitation, verification, and reset email delivery |
-| Database engine | `backend/app/database/database.py` | PostgreSQL engine, sessions, SQLAlchemy metadata |
-| Narrative table migration | `backend/migrations/versions/e5f6a7b8c9d0_add_narrative_records.py` | Narrative and revision table creation |
-| Narrative hardening migration | `backend/migrations/versions/e6f7a8b9c0d1_harden_narrative_integrity.py` | Content, version, and action checks |
-| Community registration migration | `backend/migrations/versions/f1a2b3c4d5e6_add_community_registration_profile.py` | Full name storage, community role constraint, and profile integrity checks |
-| Review workflow migration | `backend/migrations/versions/a7b8c9d0e1f2_add_narrative_review_workflow.py` | Assignment, review, evidence, status constraints, and active-assignment uniqueness |
-| Authentication tests | `tests/test_auth_api.py`, `test_auth_integration.py`, `test_auth_service.py` | Authentication and account lifecycle verification |
-| Administrator tests | `tests/test_admin_*.py`, `test_dashboard_api.py` | Admin authorization and management verification |
-| Admin concurrency tests | `tests/test_admin_account_management_concurrency.py` | Actual PostgreSQL advisory-lock contention |
-| Narrative security tests | `tests/test_narrative_api.py` | Ownership, concurrency, rollback, rate limits, constraints, history |
-| Review workflow tests | `tests/test_narrative_review_workflow.py` | Assignment privacy, lifecycle, evidence, escalation, reassignment, revocation, and audit |
-| OpenAPI tests | `tests/test_openapi_documentation.py` | Route, method, response, schema, and security documentation |
-| Requirements specification | `docs/requirements/requirements_specification.md` | Full evidence-based requirements baseline |
-| Decision register | `docs/requirements/supervisor_decision_register.md` | Unresolved supervisor and policy decisions |
-| Traceability matrix | `docs/requirements/requirements_traceability_matrix.md` | Objectives to requirements and verification methods |
-| Gap analysis | `docs/requirements/implementation_gap_analysis.md` | Implemented, partial, proposed, and blocked work |
-| Dataset placeholders | `data/raw/`, `data/processed/`, `data/external/` | Empty placeholder directories; no dataset received |
-| Model placeholders | `models/` | Empty model-artifact directory |
-| Mobile project | `mobile/` | Empty; no framework approved |
+| Feature                          | Main file or directory                                                           | What to look for                                                                                            |
+| -------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| FastAPI application setup        | `backend/app/main.py`                                                            | App creation, router registration, middleware, exception handlers, OpenAPI tags                             |
+| Authentication routes            | `backend/app/api/routes/auth.py`                                                 | Registration, login, invitations, password, email, tokens, profile, account changes                         |
+| Administrator routes             | `backend/app/api/routes/admin.py`                                                | Users, invitations, dashboard, audit events                                                                 |
+| Health routes                    | `backend/app/api/routes/health.py`                                               | Application and PostgreSQL health endpoints                                                                 |
+| Narrative routes                 | `backend/app/api/routes/narratives.py`                                           | Submit, list, retrieve, update, and history endpoints                                                       |
+| Review routes                    | `backend/app/api/routes/reviews.py`                                              | Assignment, Health Expert access, status, review, evidence, history, reassignment, and revocation endpoints |
+| Authentication dependencies      | `backend/app/api/dependencies.py`                                                | JWT validation, active-account checks, role checks                                                          |
+| Security settings                | `backend/app/core/config.py`                                                     | Database, JWT, SMTP, rate-limit, and production settings                                                    |
+| - Permission catalogue           | `backend/app/core/permissions.py`                                                | Permission definitions, implemented/future split, and role mapping                                          |
+| Password security                | `backend/app/core/security.py`                                                   | Argon2 hashing and verification                                                                             |
+| JWT implementation               | `backend/app/core/tokens.py`                                                     | Access-token creation and verification                                                                      |
+| Account model                    | `backend/app/models/user.py`                                                     | User roles and account statuses                                                                             |
+| Auth and audit models            | `backend/app/models/auth.py`                                                     | Sessions, invitations, tokens, audit events, rate-limit buckets                                             |
+| Narrative models                 | `backend/app/models/narrative.py`                                                | Narratives, revisions, statuses, integrity constraints                                                      |
+| Review models                    | `backend/app/models/review.py`                                                   | Assignments, review statuses/outcomes, immutable reviews, evidence references                               |
+| Auth schemas                     | `backend/app/schemas/auth.py`                                                    | Login, registration, invitations, passwords, roles, statuses                                                |
+| - Permission schemas             | `backend/app/schemas/permissions.py`                                             | Permission catalogue, role mapping, and effective-permission responses                                      |
+| Admin schemas                    | `backend/app/schemas/admin_users.py`, `admin_invitations.py`                     | Admin filters and responses                                                                                 |
+| Narrative schemas                | `backend/app/schemas/narrative.py`                                               | Content validation, filters, responses, history                                                             |
+| Review schemas                   | `backend/app/schemas/review.py`                                                  | Assignment, status, outcome, evidence, and history contracts                                                |
+| Authentication service           | `backend/app/services/auth.py`                                                   | Account lifecycle and administrator protection                                                              |
+| Session service                  | `backend/app/services/sessions.py`                                               | Refresh-token rotation and revocation                                                                       |
+| Narrative service                | `backend/app/services/narratives.py`                                             | Ownership queries, row locking, revisions, rollback handling                                                |
+| Review service                   | `backend/app/services/reviews.py`                                                | Assignment lifecycle, active Health Expert scope, status transitions, reviews, evidence, and audit staging  |
+| Audit service                    | `backend/app/services/audit.py`                                                  | Audit creation, sanitization, search                                                                        |
+| Rate limiting                    | `backend/app/services/rate_limit.py`                                             | Shared PostgreSQL fixed-window rate limiter                                                                 |
+| Rate-limit cleanup               | `backend/app/services/rate_limit_cleanup.py`                                     | Bounded cleanup of expired buckets                                                                          |
+| Email delivery                   | `backend/app/services/email.py`                                                  | Account invitation, verification, and reset email delivery                                                  |
+| Database engine                  | `backend/app/database/database.py`                                               | PostgreSQL engine, sessions, SQLAlchemy metadata                                                            |
+| Narrative table migration        | `backend/migrations/versions/e5f6a7b8c9d0_add_narrative_records.py`              | Narrative and revision table creation                                                                       |
+| Narrative hardening migration    | `backend/migrations/versions/e6f7a8b9c0d1_harden_narrative_integrity.py`         | Content, version, and action checks                                                                         |
+| Community registration migration | `backend/migrations/versions/f1a2b3c4d5e6_add_community_registration_profile.py` | Full name storage, community role constraint, and profile integrity checks                                  |
+| Review workflow migration        | `backend/migrations/versions/a7b8c9d0e1f2_add_narrative_review_workflow.py`      | Assignment, review, evidence, status constraints, and active-assignment uniqueness                          |
+| Authentication tests             | `tests/test_auth_api.py`, `test_auth_integration.py`, `test_auth_service.py`     | Authentication and account lifecycle verification                                                           |
+| Administrator tests              | `tests/test_admin_*.py`, `test_dashboard_api.py`                                 | Admin authorization and management verification                                                             |
+| Admin concurrency tests          | `tests/test_admin_account_management_concurrency.py`                             | Actual PostgreSQL advisory-lock contention                                                                  |
+| Narrative security tests         | `tests/test_narrative_api.py`                                                    | Ownership, concurrency, rollback, rate limits, constraints, history                                         |
+| Review workflow tests            | `tests/test_narrative_review_workflow.py`                                        | Assignment privacy, lifecycle, evidence, escalation, reassignment, revocation, and audit                    |
+| OpenAPI tests                    | `tests/test_openapi_documentation.py`                                            | Route, method, response, schema, and security documentation                                                 |
+| Requirements specification       | `docs/requirements/requirements_specification.md`                                | Full evidence-based requirements baseline                                                                   |
+| Decision register                | `docs/requirements/supervisor_decision_register.md`                              | Unresolved supervisor and policy decisions                                                                  |
+| Traceability matrix              | `docs/requirements/requirements_traceability_matrix.md`                          | Objectives to requirements and verification methods                                                         |
+| Gap analysis                     | `docs/requirements/implementation_gap_analysis.md`                               | Implemented, partial, proposed, and blocked work                                                            |
+| Dataset placeholders             | `data/raw/`, `data/processed/`, `data/external/`                                 | Empty placeholder directories; no dataset received                                                          |
+| Model placeholders               | `models/`                                                                        | Empty model-artifact directory                                                                              |
+| Mobile project                   | `mobile/`                                                                        | Empty; no framework approved                                                                                |
 
 ## 7. Database Migration History
 
 The migration chain is linear. The current PostgreSQL head is `a7b8c9d0e1f2`.
 
-| Migration | Purpose |
-|---|---|
-| `4ab5cfdb6e2d` | Initial users table |
-| `9c3f4f7a1b22` | Account lifecycle and authentication records |
-| `a4e8b6c2d901` | Remove redundant token indexes |
-| `b7d2e9f4c613` | Normalize user emails |
-| `c1d2e3f4a5b6` | Audit-event ordering index |
-| `d4e5f6a7b8c9` | Rate-limit expiration index |
-| `e5f6a7b8c9d0` | Narrative and revision tables |
-| `e6f7a8b9c0d1` | Narrative integrity constraints |
-| `f1a2b3c4d5e6` | Community registration profile and role constraints |
+| Migration      | Purpose                                                                            |
+| -------------- | ---------------------------------------------------------------------------------- |
+| `4ab5cfdb6e2d` | Initial users table                                                                |
+| `9c3f4f7a1b22` | Account lifecycle and authentication records                                       |
+| `a4e8b6c2d901` | Remove redundant token indexes                                                     |
+| `b7d2e9f4c613` | Normalize user emails                                                              |
+| `c1d2e3f4a5b6` | Audit-event ordering index                                                         |
+| `d4e5f6a7b8c9` | Rate-limit expiration index                                                        |
+| `e5f6a7b8c9d0` | Narrative and revision tables                                                      |
+| `e6f7a8b9c0d1` | Narrative integrity constraints                                                    |
+| `f1a2b3c4d5e6` | Community registration profile and role constraints                                |
 | `a7b8c9d0e1f2` | Narrative review assignments, reviews, evidence, statuses, and history constraints |
 
 ## 8. Verification Evidence

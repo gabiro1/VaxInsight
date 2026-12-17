@@ -27,6 +27,7 @@ SAFE_DETAIL_VALUES = {
         "evidence_does_not_support_claim",
         "insufficient_evidence",
     },
+    "submission_type": {"guest", "authenticated"},
 }
 
 

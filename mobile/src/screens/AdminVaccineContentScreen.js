@@ -9,7 +9,7 @@ import { AppText } from "../components/AppText";
 import { ErrorState } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { InputField, MultilineField } from "../components/InputField";
-import { PrimaryButton } from "../components/PrimaryButton";
+import { PrimaryButton, SecondaryButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -49,9 +49,7 @@ export function AdminVaccineContentScreen({ navigation }) {
     setLoading(true);
     setError("");
     try {
-      const result = await authenticatedRequest((token) =>
-        api.listVaccineContent(token, { language: form.language }),
-      );
+      const result = await api.listVaccineContent({ language: form.language });
       setItems(result || []);
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
@@ -66,6 +64,12 @@ export function AdminVaccineContentScreen({ navigation }) {
 
   const updateField = (name, value) => {
     setForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const startNewContent = () => {
+    setForm({ ...initialForm });
+    setError("");
+    setNotice("");
   };
 
   const submit = async () => {
@@ -137,6 +141,12 @@ export function AdminVaccineContentScreen({ navigation }) {
                 <AppText style={styles.helper}>{t.contentApprovalNote}</AppText>
               </View>
             </View>
+            {notice ? (
+              <SecondaryButton
+                label={t.adminAddAnotherContent}
+                onPress={startNewContent}
+              />
+            ) : null}
             <AppText variant="section">{t.vaccineSource}</AppText>
             <InputField label={t.contentAuthority} onChangeText={(value) => updateField("sourceAuthority", value)} value={form.sourceAuthority} />
             <InputField label={t.contentSourceName} onChangeText={(value) => updateField("sourceName", value)} value={form.sourceName} />

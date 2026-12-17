@@ -10,12 +10,12 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { BrandMark } from "../components/BrandMark";
 import { ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, SecondaryButton, TextButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
+import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function NarrativeDetailScreen({ navigation, route }) {
   const { t, language } = useLanguage();
@@ -58,16 +58,12 @@ export function NarrativeDetailScreen({ navigation, route }) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <TextButton label={t.back} onPress={() => navigation.goBack()} />
-          <BrandMark compact />
-          <LanguageSelector />
-        </View>
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.narrativeDetails} />
         <View style={styles.intro}>
-          <AppText accessibilityRole="header" variant="title">{t.narrativeDetails}</AppText>
           <View style={styles.statusRow}>
             <StatusPill label={ownerNarrativeStatusLabel(narrative, t)} tone={ownerNarrativeTone(narrative)} />
             <AppText style={styles.meta}>{t.version} {narrative.version}</AppText>
+            <AppText style={styles.meta}>{narrative.reference}</AppText>
           </View>
         </View>
         <View style={styles.contentCard}>
@@ -83,6 +79,15 @@ export function NarrativeDetailScreen({ navigation, route }) {
             </View>
           </View>
         </View>
+        {narrative.published_content ? (
+          <View style={styles.publishedCard}>
+            <AppText variant="section">{t.approvedNarratives}</AppText>
+            <AppText style={styles.content}>{narrative.published_content}</AppText>
+            {narrative.published_at ? (
+              <AppText style={styles.meta}>{t.publishedAt}: {formatDate(narrative.published_at, language)}</AppText>
+            ) : null}
+          </View>
+        ) : null}
         {narrative.review_status ? (
           <View style={styles.lockNotice}>
             <Ionicons color={colors.primaryAccent} name="lock-closed-outline" size={19} />
@@ -109,6 +114,7 @@ const createStyles = (colors) => StyleSheet.create({
   statusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   meta: { color: colors.muted, fontSize: 12 },
   contentCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, ...getShadows(colors).card },
+  publishedCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.accentBackground, borderWidth: 1, borderColor: colors.primaryAccent, gap: spacing.md },
   content: { color: colors.ink, fontSize: 17, lineHeight: 27 },
   metadata: { gap: spacing.sm, marginTop: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },

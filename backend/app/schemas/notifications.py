@@ -8,7 +8,7 @@ from app.services.notifications import validate_expo_push_token
 
 
 class NotificationPreferencesUpdate(BaseModel):
-    """The user-controlled cadence for new published-content notifications."""
+    """The user-controlled cadence for content and analysis reminder notifications."""
 
     frequency: NotificationFrequency
 
@@ -19,6 +19,8 @@ class NotificationPreferencesResponse(BaseModel):
     user_id: UUID
     frequency: NotificationFrequency
     last_notified_at: datetime | None
+    last_analysis_completed_at: datetime | None
+    last_analysis_reminder_at: datetime | None
     created_at: datetime
     updated_at: datetime
 

@@ -1,18 +1,27 @@
 {
   "expo": {
-    "name": "VaxInsight",
+    "name": "VaxInfo (EAR-VU)",
     "slug": "vaxinsight-mobile",
-    "version": "1.0.0",
+    "version": "1.0.7",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "scheme": "vaxinsight",
+    "scheme": "VaxInfo",
     "assetBundlePatterns": [
       "**/*"
     ],
+    "splash": {
+      "backgroundColor": "#F3EEE3",
+      "resizeMode": "contain"
+    },
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.VaxInfo.mobile",
+      "versionCode": 9,
+      "permissions": [
+        "INTERNET"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#F3EEE3"
       }
@@ -23,8 +32,14 @@
     "plugins": [
       "expo-asset",
       "expo-font",
+      "expo-notifications",
       "expo-secure-store",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "8462b859-30f7-4dcd-a3de-bb5a99cdc50b"
+      }
+    }
   }
 }
