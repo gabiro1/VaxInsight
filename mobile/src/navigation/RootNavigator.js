@@ -156,7 +156,7 @@ function canResumePendingDestination(user, destination) {
 }
 
 const linking = {
-  prefixes: ["VaxInfo://", "exp://"],
+  prefixes: ["VaxInfo://", "vaxinfo://", "exp://"],
   config: {
     screens: {
       Welcome: "",

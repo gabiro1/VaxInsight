@@ -41,9 +41,20 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22.22.0'
           cache: npm
           cache-dependency-path: mobile/package-lock.json
+      - name: Check Expo automation credentials
+        id: access
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [[ -z "$EXPO_TOKEN" ]]; then
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Missing EXPO_TOKEN
+        if: steps.access.outputs.missing == 'true'
+        run: echo "::warning::Set the repository Actions secret EXPO_TOKEN to enable future builds and updates."
       - id: plan
         env:
           BEFORE: ${{ github.event.before }}
@@ -57,15 +68,23 @@ jobs:
           if [[ -n "$BEFORE" ]]; then
             old=$(git show "$BEFORE:mobile/app.json" | jq -r .expo.version)
             if [[ "$old" != "$version" ]]; then
+              oldcode=$(git show "$BEFORE:mobile/app.json" | jq -r .expo.android.versionCode)
+              newcode=$(jq -r .expo.android.versionCode app.json)
+              (( newcode > oldcode )) || { echo "::error::Increase android.versionCode"; exit 1; }
               operation=build
+              if [[ -f "releases/$version.url" ]]; then
+                operation=existing
+              fi
             elif ! git diff --quiet "$BEFORE" HEAD -- app.json package.json package-lock.json eas.json android ios plugins; then
               echo "::error::Review native changes and bump expo.version and android.versionCode before publishing."
               exit 1
             fi
           fi
           echo "operation=$operation" >> "$GITHUB_OUTPUT"
-      - run: npm ci --no-audit --no-fund
-      - run: npm install --global eas-cli@28.5.0
+      - if: steps.plan.outputs.operation != 'existing'
+        run: npm ci --no-audit --no-fund
+      - if: steps.plan.outputs.operation != 'existing'
+        run: npm install --global eas-cli@28.5.0
       - name: Publish compatible Android update
         if: steps.plan.outputs.operation == 'update'
         env:
@@ -81,10 +100,17 @@ jobs:
           test -n "$EXPO_TOKEN" || { echo "::error::Configure EXPO_TOKEN in Actions secrets"; exit 1; }
           eas build --profile production --platform android --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
       - id: artifact
-        if: steps.plan.outputs.operation == 'build'
+        if: steps.plan.outputs.operation != 'update'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          OPERATION: ${{ steps.plan.outputs.operation }}
         run: |
-          url=$(jq -er '.[0] | select(.status == "FINISHED") | .artifacts.buildUrl' "$RUNNER_TEMP/build.json")
-          [[ "$url" == https://expo.dev/artifacts/eas/*.apk ]]
+          if [[ "$OPERATION" == existing ]]; then
+            url=$(cat "releases/$VERSION.url")
+          else
+            url=$(jq -er '.[0] | select(.status == "FINISHED") | .artifacts.buildUrl' "$RUNNER_TEMP/build.json")
+          fi
+          [[ "$url" =~ ^https://expo\.dev/artifacts/eas/[a-zA-Z0-9_-]+\.apk$ ]]
           echo "apk=$url" >> "$GITHUB_OUTPUT"
 
   release:
@@ -102,5 +128,10 @@ jobs:
         run: |
           curl --fail --location --retry 4 "$URL" -o VaxInfo.apk
           unzip -tq VaxInfo.apk
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs VaxInfo.apk > signer.txt
+          grep -Fi "certificate SHA-256 digest: afc1210b71f724092f473eaf4f68ec2701fc4df0da3fa12d32dc840d40fc735b" signer.txt
+          "$tools/aapt" dump badging VaxInfo.apk > package.txt
+          grep "^package: name='com.VaxInfo.mobile'" package.txt | grep -F "versionName='$VERSION'"
           sha256sum VaxInfo.apk > VaxInfo.apk.sha256
           gh release create "android-v$VERSION" VaxInfo.apk VaxInfo.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VaxInfo $VERSION for Android" --notes "Install VaxInfo.apk on Android. Compatible updates are downloaded on launch and applied on a subsequent launch." --latest

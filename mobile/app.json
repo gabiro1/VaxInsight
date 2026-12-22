@@ -2,10 +2,10 @@
   "expo": {
     "name": "VaxInfo (EAR-VU)",
     "slug": "vaxinsight-mobile",
-    "version": "1.0.8",
+    "version": "1.0.9",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "scheme": "VaxInfo",
+    "scheme": "vaxinfo",
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -19,13 +19,27 @@
     "android": {
       "package": "com.VaxInfo.mobile",
       "usesCleartextTraffic": true,
-      "versionCode": 10,
+      "versionCode": 11,
       "permissions": [
         "INTERNET"
       ],
       "adaptiveIcon": {
         "backgroundColor": "#F3EEE3"
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "VaxInfo"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "web": {
       "bundler": "metro"
@@ -41,6 +55,15 @@
       "eas": {
         "projectId": "8462b859-30f7-4dcd-a3de-bb5a99cdc50b"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "url": "https://u.expo.dev/8462b859-30f7-4dcd-a3de-bb5a99cdc50b",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }

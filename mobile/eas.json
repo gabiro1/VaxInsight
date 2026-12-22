@@ -11,7 +11,9 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://vaxinsight-api.onrender.com/api/v1"
-      }
+      },
+      "channel": "preview",
+      "environment": "preview"
     },
     "production": {
       "distribution": "internal",
@@ -20,7 +22,9 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://vaxinsight-api.onrender.com/api/v1"
-      }
+      },
+      "channel": "production",
+      "environment": "production"
     }
   }
 }
