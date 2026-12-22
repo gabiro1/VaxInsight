@@ -1,0 +1,106 @@
+name: VaxInfo Android
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '!mobile/docs/**'
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        description: Production operation
+        options: [update, build]
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: vaxinfo-android-production
+  cancel-in-progress: false
+
+jobs:
+  android:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      apk: ${{ steps.artifact.outputs.apk }}
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_PUBLIC_API_URL: https://vaxinsight-api.onrender.com/api/v1
+      EAS_NO_VCS: '1'
+      EAS_PROJECT_ROOT: ${{ github.workspace }}/mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          REQUESTED: ${{ inputs.action }}
+        run: |
+          set -eu
+          version=$(node -p "require('./app.json').expo.version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          operation="${REQUESTED:-update}"
+          if [[ -n "$BEFORE" ]]; then
+            old=$(git show "$BEFORE:mobile/app.json" | jq -r .expo.version)
+            if [[ "$old" != "$version" ]]; then
+              operation=build
+            elif ! git diff --quiet "$BEFORE" HEAD -- app.json package.json package-lock.json eas.json android ios plugins; then
+              echo "::error::Review native changes and bump expo.version and android.versionCode before publishing."
+              exit 1
+            fi
+          fi
+          echo "operation=$operation" >> "$GITHUB_OUTPUT"
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --global eas-cli@28.5.0
+      - name: Publish compatible Android update
+        if: steps.plan.outputs.operation == 'update'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "::error::Configure EXPO_TOKEN in Actions secrets"; exit 1; }
+          eas update --channel production --environment production --platform android --message "main $GITHUB_SHA" --non-interactive
+      - name: Build signed APK
+        if: steps.plan.outputs.operation == 'build'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "::error::Configure EXPO_TOKEN in Actions secrets"; exit 1; }
+          eas build --profile production --platform android --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+      - id: artifact
+        if: steps.plan.outputs.operation == 'build'
+        run: |
+          url=$(jq -er '.[0] | select(.status == "FINISHED") | .artifacts.buildUrl' "$RUNNER_TEMP/build.json")
+          [[ "$url" == https://expo.dev/artifacts/eas/*.apk ]]
+          echo "apk=$url" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: android
+    if: needs.android.outputs.apk != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ needs.android.outputs.apk }}
+          VERSION: ${{ needs.android.outputs.version }}
+        run: |
+          curl --fail --location --retry 4 "$URL" -o VaxInfo.apk
+          unzip -tq VaxInfo.apk
+          sha256sum VaxInfo.apk > VaxInfo.apk.sha256
+          gh release create "android-v$VERSION" VaxInfo.apk VaxInfo.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VaxInfo $VERSION for Android" --notes "Install VaxInfo.apk on Android. Compatible updates are downloaded on launch and applied on a subsequent launch." --latest
