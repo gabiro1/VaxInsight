@@ -7,13 +7,13 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import require_permissions
+from app.api.dependencies import require_permissions, require_roles
 from app.core.config import settings
 from app.core.account import is_active_account
 from app.core.permissions import Permission, has_permission
 from app.database.dependencies import get_db
 from app.models.questions import VaccineQuestion
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.questions import ExpertCitation, PrivateAnswerCreate, QuestionCreate
 from app.services.question_routing import RULE_VERSION, classify
 from app.services.narratives import _hash_tracking_code
@@ -23,7 +23,18 @@ from app.services.rate_limit import enforce_rate_limit
 
 router = APIRouter(tags=["Private human questions"])
 Database = Annotated[Session, Depends(get_db)]
-Asker = Annotated[User, Depends(require_permissions(Permission.QUESTION_CREATE))]
+# A Health Expert reviews these private questions and cannot submit one to the
+# same Health Expert queue. They may still use the separate public question and
+# analysis workflow governed by QUESTION_CREATE.
+Asker = Annotated[
+    User,
+    Depends(
+        require_roles(
+            UserRole.COMMUNITY_MEMBER.value,
+            UserRole.CHW.value,
+        )
+    ),
+]
 Expert = Annotated[User, Depends(require_permissions(Permission.QUESTION_REVIEW))]
 
 

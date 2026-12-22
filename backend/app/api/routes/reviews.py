@@ -267,8 +267,10 @@ def revoke_narrative_assignment(
     response_description="A page of assignment metadata or assigned narratives.",
     summary="List review assignments",
     description=(
-        "Health Experts receive only their active assignments with narrative content. "
-        "Assignment managers receive active assignment metadata without content."
+        "Every Health Expert receives active submitted narratives with narrative content. "
+        "The work item is created automatically when an expert opens the queue, so an "
+        "administrator does not need to assign it. Assignment managers receive active "
+        "assignment metadata without content."
     ),
     responses=documented_responses(
         status.HTTP_401_UNAUTHORIZED,

@@ -1,3 +1,4 @@
+import { AnswerReview } from "./AnswerReview";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -13,7 +14,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
-import { humanCopy, mayAsk } from "../utils/humanQuestions";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
@@ -27,7 +27,6 @@ import {
 import { AppText } from "../components/AppText";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
-import { TextButton } from "../components/PrimaryButton";
 import { ScreenHeader } from "../components/ScreenPrimitives";
 import { getErrorMessage } from "../utils/errors";
 
@@ -136,11 +135,16 @@ function getSuggestedQuestions(value, language, offset = 0) {
   return [...matching, ...rotated].slice(0, 3);
 }
 
+function socialAnswer(direct, explanation, considerations, nextStep) {
+  return `### Direct Answer\n${direct}\n\n### Explanation\n${explanation}\n\n### What You Should Do\n1. ${nextStep}\n\n### Important Considerations\n${considerations}\n\n### Sources and References\nNo verified source used`;
+}
+
 function createConversationalAssistantMessage(question, t) {
   if (isGreeting(question)) {
     return {
       id: `assistant-${Date.now()}`,
       role: "assistant",
+      structuredAnswer: socialAnswer(t.assistantGreetingAnswer, t.assistantGreetingExplanation, t.assistantGreetingConsiderations, t.questionTitle),
       directAnswer: t.assistantGreetingAnswer,
       explanation: t.assistantGreetingExplanation,
       considerations: t.assistantGreetingConsiderations,
@@ -152,6 +156,7 @@ function createConversationalAssistantMessage(question, t) {
     return {
       id: `assistant-${Date.now()}`,
       role: "assistant",
+      structuredAnswer: socialAnswer(t.assistantCourtesyAnswer, t.assistantCourtesyExplanation, t.assistantCourtesyConsiderations, t.questionTitle),
       directAnswer: t.assistantCourtesyAnswer,
       explanation: t.assistantCourtesyExplanation,
       considerations: t.assistantCourtesyConsiderations,
@@ -163,7 +168,7 @@ function createConversationalAssistantMessage(question, t) {
 }
 
 import { AssistantSections } from "./AssistantSections";
-import { assistantSections } from "../utils/assistantSections";
+import { assistantSections, hideSourceReferences } from "../utils/assistantSections";
 
 function createAssistantMessage(detail, t, question) {
   if (detail?.latest_analysis?.status === "ready" && assistantSections(detail.latest_analysis.answer)) {
@@ -179,19 +184,13 @@ function createAssistantMessage(detail, t, question) {
   const professionalResponse = detail?.latest_professional_response?.response;
 
   if (analysis?.status === "ready") {
-    const sourceUrls = (analysis.explanation || "").match(/https?:\/\/[^\s|]+/g) || [];
     return {
       id: `assistant-${Date.now()}`,
       role: "assistant",
-      directAnswer: analysis.answer || t.aiUnavailableDescription,
-      explanation: analysis.explanation || t.aiUnavailableDescription,
-      considerations: analysis.limitations || t.professionalAnswerDescription,
-      sources: [
-        ...sourceUrls,
-        [analysis.dataset_version, analysis.explanation_method]
-          .filter(Boolean)
-          .join(" | ") || t.sourceLinkUnavailable,
-      ],
+      directAnswer: hideSourceReferences(analysis.answer || t.aiUnavailableDescription),
+      explanation: hideSourceReferences(analysis.explanation || t.aiUnavailableDescription),
+      considerations: hideSourceReferences(analysis.limitations || t.professionalAnswerDescription),
+      sources: [],
     };
   }
 
@@ -224,7 +223,7 @@ function AssistantBubble({ message, styles, colors, t }) {
           </View>
           <View style={styles.pendingRow}>
             <ActivityIndicator color={colors.orange} size="small" />
-            <AppText style={styles.pendingText}>{t.loading}</AppText>
+            <AppText style={styles.pendingText}>{t.aiThinking}</AppText>
           </View>
         </View>
       </View>
@@ -260,17 +259,6 @@ function AssistantBubble({ message, styles, colors, t }) {
             {CHAT_LABELS.considerations}
           </AppText>
           <AppText style={styles.bodyText}>{message.considerations}</AppText>
-        </View>
-        <View style={styles.sourcesSection}>
-          <View style={styles.sourceHeading}>
-            <Ionicons color={colors.orange} name="book-outline" size={16} />
-            <AppText style={styles.sectionLabel}>{CHAT_LABELS.sources}</AppText>
-          </View>
-          {message.sources.map((source) => (
-            <AppText key={source} style={styles.sourceText}>
-              {source}
-            </AppText>
-          ))}
         </View>
       </View>
     </View>
@@ -346,10 +334,10 @@ export function QuestionComposerScreen({ navigation }) {
       const detail = await request((token) =>
         api.createQuestion(token, {
           content: trimmed,
-          language: language === "en" ? "en" : "rw",
+          language: ["en", "rw", "fr"].includes(language) ? language : "rw",
         }),
       );
-      const assistantMessage = createAssistantMessage(detail, t, trimmed);
+      const assistantMessage = { ...createAssistantMessage(detail, t, trimmed), detail };
       setMessages((current) =>
         current.map((message) =>
           message.id === pendingId ? assistantMessage : message,
@@ -382,7 +370,6 @@ export function QuestionComposerScreen({ navigation }) {
           <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.questionTitle} />
           <View style={styles.intro}>
             <AppText style={styles.description}>{t.questionIntro}</AppText>
-            {mayAsk(user) && <TextButton label={humanCopy(language).ask} onPress={() => navigation.navigate("AskHuman")} />}
           </View>
         </View>
 
@@ -419,13 +406,13 @@ export function QuestionComposerScreen({ navigation }) {
                 </View>
               </View>
             ) : (
-              <AssistantBubble
+              <View key={message.id}><AssistantBubble
                 colors={colors}
                 key={message.id}
                 message={message}
                 styles={styles}
                 t={t}
-              />
+              /><AnswerReview detail={message.detail}/></View>
             ),
           )}
 

@@ -14,7 +14,6 @@ import {
 import { ErrorState, FullScreenLoader } from "../components/StateView";
 import { PrimaryButton, SecondaryButton } from "../components/PrimaryButton";
 import { AppText } from "../components/AppText";
-import { privateCopy, staffRole } from "../utils/privateFactCheck";
 import { mayReport, reportCopy } from "../utils/articleReports";
 import { faqCopy } from "../utils/faq";
 import { useAuth } from "../context/AuthContext";
@@ -97,7 +96,6 @@ export function AdminDashboardScreen({ navigation }) {
         />
         {error ? <ErrorState actionLabel={t.retry} description={error} onRetry={() => load()} title={t.genericError} /> : null}
 
-        {staffRole(user) && <SecondaryButton label={privateCopy(language).title} onPress={() => navigation.navigate("PrivateFactChecks")} />}
         <View style={styles.metricGrid}>
           <AdminMetric icon="people-outline" label={t.totalUsers} value={users.total} onPress={() => navigation.navigate("AdminUsers")} />
           <AdminMetric icon="shield-checkmark-outline" label={t.activeUsers} value={users.active} onPress={() => navigation.navigate("AdminUsers", { status: "active" })} />
@@ -130,7 +128,7 @@ export function AdminDashboardScreen({ navigation }) {
 
         <View style={styles.actionsSection}>
           <AppText variant="section">{t.adminQuickActions}</AppText>
-          {mayReport(user,true) && <SecondaryButton label={faqCopy(language).manage} onPress={()=>navigation.navigate("ManageFaqs")}/>}
+          {user?.role === "administrator" && <SecondaryButton label={faqCopy(language).manage} onPress={()=>navigation.navigate("ManageFaqs")}/>}
           {mayReport(user,true) && <SecondaryButton label={reportCopy(language).queue} onPress={() => navigation.navigate("ArticleReports")} />}
           <PrimaryButton
             label={t.adminManageContent}
@@ -142,7 +140,6 @@ export function AdminDashboardScreen({ navigation }) {
           />
           <AdminCard style={styles.actionCard}>
             <AdminActionRow description={t.adminViewUsersIntro} icon="people-outline" onPress={() => navigation.navigate("AdminUsers")} title={t.adminViewUsers} />
-            <AdminActionRow description={t.adminAssignmentsIntro} icon="git-branch-outline" onPress={() => navigation.navigate("AdminAssignments")} title={t.adminAssignments} />
             <AdminActionRow description={t.adminViewInvitationsIntro} icon="mail-outline" onPress={() => navigation.navigate("AdminInvitations")} title={t.adminViewInvitations} />
             <AdminActionRow description={t.adminViewAuditIntro} icon="finger-print-outline" onPress={() => navigation.navigate("AdminAudit")} title={t.adminViewAudit} />
             <AdminActionRow description={t.adminViewRolesIntro} icon="key-outline" onPress={() => navigation.navigate("AdminRoles")} title={t.adminViewRoles} />

@@ -144,6 +144,12 @@ export const api = {
   listQuestionReviewQueue: (token) => request("/review/questions", { token }),
   getQuestionForReview: (token, questionId) =>
     request(`/review/questions/${questionId}`, { token }),
+  guestReviewStatus: (receipt) =>
+    request("/questions/guest/review-status", { method: "POST", body: { receipt } }),
+  addAnswerNote: (token, questionId, analysisId, note) =>
+    request(`/review/questions/${questionId}/analyses/${analysisId}/notes`, {
+      method: "POST", body: { note }, token,
+    }),
   publishProfessionalResponse: (token, questionId, body) =>
     request(`/review/questions/${questionId}/response`, {
       method: "POST",

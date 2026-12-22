@@ -157,7 +157,7 @@ class NarrativeAssignmentResponse(BaseModel):
     id: UUID
     narrative_id: UUID
     reviewer_id: UUID
-    assigned_by_user_id: UUID
+    assigned_by_user_id: UUID | None = None
     status: AssignmentStatus
     review_status: ReviewStatus
     assigned_at: datetime

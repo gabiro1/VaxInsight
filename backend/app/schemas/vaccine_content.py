@@ -115,6 +115,10 @@ class VaccineContentCreate(BaseModel):
         return self
 
 
+class VaccineContentUpdate(VaccineContentCreate):
+    """Full replacement payload for administrator-managed content."""
+
+
 class VaccineSourceResponse(BaseModel):
     id: UUID
     authority: str

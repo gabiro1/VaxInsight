@@ -3,13 +3,14 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {
+  Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
@@ -33,11 +34,13 @@ function notificationFromEvent(event) {
   };
 }
 
-export function NotificationInboxScreen({ navigation }) {
+export function NotificationInboxScreen({ navigation, modal = false, onClose, visible = true }) {
   const { t } = useLanguage();
   const { user } = useAuth();
   const { colors } = useTheme();
   const styles = createStyles(colors);
+  const insets = useSafeAreaInsets();
+  const close = onClose || (() => navigation?.goBack());
   const inboxKey = user?.id ? `${INBOX_KEY_PREFIX}.${user.id}` : null;
   const [items, setItems] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -143,13 +146,23 @@ export function NotificationInboxScreen({ navigation }) {
 
   if (!loaded) return <FullScreenLoader label={t.loading} />;
 
-  return (
+  const content = (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader navigation={navigation} title={t.notifications} />
+        <ScreenHeader
+          navigation={navigation}
+          onBack={close}
+          right={modal ? (
+            <Pressable accessibilityLabel={t.close} accessibilityRole="button" hitSlop={8} onPress={close}>
+              <Ionicons color={colors.icon} name="close" size={25} />
+            </Pressable>
+          ) : null}
+          showBack={!modal}
+          title={t.notifications}
+        />
 
         {loadError ? (
           <ErrorState
@@ -201,11 +214,31 @@ export function NotificationInboxScreen({ navigation }) {
       </ScrollView>
     </SafeAreaView>
   );
+
+  if (!modal) return content;
+
+  return (
+    <Modal animationType="fade" onRequestClose={close} transparent visible={visible}>
+      <View style={styles.modalBackdrop}>
+        <Pressable accessibilityLabel={t.close} onPress={close} style={styles.backdrop} />
+        <Pressable
+          accessibilityViewIsModal
+          onPress={(event) => event.stopPropagation()}
+          style={[styles.modalCard, { marginTop: insets.top + spacing.xl }]}
+        >
+          {content}
+        </Pressable>
+      </View>
+    </Modal>
+  );
 }
 
 const createStyles = (colors) =>
   StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: colors.background },
+    modalBackdrop: { flex: 1, alignItems: "flex-end", paddingHorizontal: layout.gutter, backgroundColor: colors.overlay },
+    backdrop: { ...StyleSheet.absoluteFillObject },
+    modalCard: { width: "100%", maxWidth: 380, height: "82%", borderRadius: radii.lg, overflow: "hidden", backgroundColor: colors.elevatedSurface, ...getShadows(colors).floating },
     scroll: {
       flexGrow: 1,
       padding: layout.gutter,

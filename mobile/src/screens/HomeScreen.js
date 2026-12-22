@@ -14,10 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { api } from "../api/client";
-import { guestQuestionCopy } from "../utils/guestQuestion";
-import { humanCopy, mayAsk, mayReview } from "../utils/humanQuestions";
-import { privateCopy, staffRole } from "../utils/privateFactCheck";
-import { faqCopy } from "../utils/faq";
+import { privateCopy } from "../utils/privateFactCheck";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
@@ -45,6 +42,7 @@ import { PrimaryButton, SecondaryButton } from "../components/PrimaryButton";
 import { ProfileMenu } from "../components/ProfileMenu";
 import { StatusPill } from "../components/StatusPill";
 import { EmptyState, ErrorState } from "../components/StateView";
+import { NotificationInboxScreen } from "./NotificationInboxScreen";
 
 function PlatformMetric({ colors, icon, label, value, suffix = "", styles }) {
   return (
@@ -86,6 +84,7 @@ export function HomeScreen({ navigation }) {
   const [reviewerLoading, setReviewerLoading] = useState(true);
   const [reviewerError, setReviewerError] = useState("");
   const [profileMenuVisible, setProfileMenuVisible] = useState(false);
+  const [notificationVisible, setNotificationVisible] = useState(false);
   const contentLanguage = language === "rw" ? "rw" : "en";
 
   const canManageNarratives = [
@@ -95,7 +94,7 @@ export function HomeScreen({ navigation }) {
     "administrator",
   ].includes(user?.role);
   const isAdmin = user?.role === "administrator";
-  const showOwnerActivity = mayAsk(user);
+  const showOwnerActivity = ["community_member", "chw"].includes(user?.role);
   const isChw = user?.role === "chw";
   const isReviewer = user?.role === "reviewer";
 
@@ -289,7 +288,7 @@ export function HomeScreen({ navigation }) {
               accessibilityRole="button"
               accessibilityLabel={t.notifications}
               hitSlop={10}
-              onPress={() => navigation.navigate("Notifications")}
+              onPress={() => setNotificationVisible(true)}
               style={styles.headerIcon}
             >
               <Ionicons
@@ -523,39 +522,6 @@ export function HomeScreen({ navigation }) {
           </View>
         )}
 
-        {mayAsk(user) && <SecondaryButton label={humanCopy(language).ask} onPress={() => navigation.navigate("AskHuman")} />}
-        {mayAsk(user) && <SecondaryButton label={t.myQuestions} onPress={() => navigation.navigate("QuestionList")} />}
-        {mayReview(user) && <SecondaryButton label={faqCopy(language).review} onPress={()=>navigation.navigate("ReviewFaqs")}/>}
-        {mayReview(user) && <SecondaryButton label={humanCopy(language).queue} onPress={() => navigation.navigate("HumanQueue")} />}
-        {staffRole(user) && <SecondaryButton label={privateCopy(language).title} onPress={() => navigation.navigate("PrivateFactChecks")} />}
-
-        {isChw || isReviewer ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.analysisInsights}
-            onPress={() => navigation.navigate("AnalysisInsights")}
-            style={({ pressed }) => [
-              styles.analysisShortcut,
-              pressed && styles.pressed,
-            ]}
-          >
-            <View style={styles.analysisShortcutIcon}>
-              <Ionicons
-                color={colors.primaryAccent}
-                name="analytics-outline"
-                size={23}
-              />
-            </View>
-            <View style={styles.analysisShortcutCopy}>
-              <AppText variant="card">{t.analysisInsights}</AppText>
-              <AppText style={styles.analysisShortcutDescription}>
-                {t.analysisWorkspaceIntro}
-              </AppText>
-            </View>
-            <Ionicons color={colors.mutedText} name="arrow-forward" size={19} />
-          </Pressable>
-        ) : null}
-
         {showOwnerActivity ? (
           <View style={styles.personalActivitySection}>
             <View style={styles.sectionHeader}>
@@ -604,14 +570,6 @@ export function HomeScreen({ navigation }) {
                 {Number.isInteger(personalSummary.activity?.resolved_private_narratives) && (
                   <PlatformMetric colors={colors} styles={styles} icon="checkmark-circle-outline"
                     label={privateCopy(language).resolvedCount} value={personalSummary.activity.resolved_private_narratives} />
-                )}
-                {Number.isInteger(personalSummary.activity?.pending_human_questions) && (
-                  <PlatformMetric colors={colors} styles={styles} icon="chatbubble-outline"
-                    label={t.ownerQuestionsPending} value={personalSummary.activity.pending_human_questions} />
-                )}
-                {Number.isInteger(personalSummary.activity?.answered_human_questions) && (
-                  <PlatformMetric colors={colors} styles={styles} icon="chatbubble-outline"
-                    label={t.ownerQuestionsAnswered} value={personalSummary.activity.answered_human_questions} />
                 )}
               </View>
             ) : null}
@@ -937,42 +895,6 @@ export function HomeScreen({ navigation }) {
           </View>
         ) : null}
 
-        {isChw ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.resources}
-            onPress={() => navigation.navigate("Resources")}
-            style={({ pressed }) => [
-              styles.resourcesShortcut,
-              pressed && styles.pressed,
-            ]}
-          >
-            <View style={styles.resourcesShortcutIcon}>
-              <Ionicons
-                color={colors.primaryAccent}
-                name="library-outline"
-                size={23}
-              />
-            </View>
-            <View style={styles.resourcesShortcutCopy}>
-              <AppText variant="card">{t.learningResources}</AppText>
-              <AppText style={styles.resourcesShortcutDescription}>
-                {t.learningResourcesShortcut}
-              </AppText>
-            </View>
-            <Ionicons color={colors.mutedText} name="arrow-forward" size={19} />
-          </Pressable>
-        ) : null}
-
-        {user?.role === "reviewer" ? (
-          <View style={styles.workflowActions}>
-            <SecondaryButton
-              label={t.reviewQueue}
-              onPress={() => navigation.navigate("ReviewQueue")}
-            />
-          </View>
-        ) : null}
-
         {user?.role === "administrator" ? (
           <View style={styles.adminSection}>
             <AppText variant="section">{t.admin}</AppText>
@@ -997,6 +919,11 @@ export function HomeScreen({ navigation }) {
         onClose={() => setProfileMenuVisible(false)}
         user={user}
         visible={profileMenuVisible}
+      />
+      <NotificationInboxScreen
+        modal
+        onClose={() => setNotificationVisible(false)}
+        visible={notificationVisible}
       />
     </SafeAreaView>
   );
@@ -1056,7 +983,6 @@ function GuestHome({
         </View>
 
         <View style={styles.guestActions}>
-          <SecondaryButton label={guestQuestionCopy(language).title} onPress={() => navigation.navigate("GuestExpertQuestion")} />
           <PrimaryButton
             icon={
               <Ionicons
@@ -1626,30 +1552,6 @@ const createStyles = (colors) =>
     },
     resourcesShortcutCopy: { flex: 1, gap: spacing.xxs },
     resourcesShortcutDescription: {
-      color: colors.secondaryText,
-      fontSize: 13,
-      lineHeight: 18,
-    },
-    analysisShortcut: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-      padding: spacing.md,
-      borderRadius: radii.lg,
-      backgroundColor: colors.accentBackground,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    analysisShortcutIcon: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.surface,
-    },
-    analysisShortcutCopy: { flex: 1, gap: spacing.xxs },
-    analysisShortcutDescription: {
       color: colors.secondaryText,
       fontSize: 13,
       lineHeight: 18,

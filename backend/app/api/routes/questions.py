@@ -10,6 +10,8 @@ from app.core.permissions import Permission
 from app.database.dependencies import get_db
 from app.models.user import User
 from app.schemas.questions import (
+    AnswerNoteCreate, GuestReviewLookup, GuestReviewStatus,
+    QuestionReviewNoteResponse,
     GuestQuestionSubmissionResponse,
     ProfessionalResponseCreate,
     ProfessionalResponseResponse,
@@ -18,11 +20,12 @@ from app.schemas.questions import (
     PublicQuestionDetailResponse,
     PublicQuestionResponse,
     QuestionAnalysisResponse,
-    QuestionCreate,
+    AssistantQuestionCreate,
     QuestionDetailResponse,
     VaccineQuestionResponse,
 )
 from app.services.questions import (
+    add_answer_note,
     create_question,
     get_owned_question_detail,
     get_public_question_detail,
@@ -52,10 +55,17 @@ question_review_dependency = require_permissions(Permission.QUESTION_REVIEW)
 
 
 def _question_detail_response(detail, *, owner_view=False) -> QuestionDetailResponse:
+    notes = [
+        n for n in detail.review_notes
+        if detail.latest_analysis is not None and n.analysis_id == detail.latest_analysis.id
+    ]
     return QuestionDetailResponse(
+        reviewed_at=notes[-1].created_at if notes else None,
+        answer_notes=notes,
         expert_supplied_citations=(detail.question.private_citations or [])
         if owner_view and detail.question.mode == "private_human" and detail.question.private_answer else [],
         private_answer=detail.question.private_answer if detail.question.mode == "private_human" else None,
+        review_notes=[n for n in detail.review_notes if n.analysis_id is None] if owner_view else [],
         question=VaccineQuestionResponse.model_validate(detail.question),
         latest_analysis=(
             QuestionAnalysisResponse.model_validate(detail.latest_analysis)
@@ -74,6 +84,7 @@ def _question_detail_response(detail, *, owner_view=False) -> QuestionDetailResp
 
 def _guest_question_submission_response(detail) -> GuestQuestionSubmissionResponse:
     return GuestQuestionSubmissionResponse(
+        review_receipt=detail.latest_analysis.guest_receipt if detail.latest_analysis else None,
         question=PublicQuestionResponse.model_validate(detail.question),
         latest_analysis=(
             PublicQuestionAnalysisResponse.model_validate(detail.latest_analysis)
@@ -119,7 +130,7 @@ def _guest_question_submission_response(detail) -> GuestQuestionSubmissionRespon
 )
 def ask_question(
     request: Request,
-    question_data: QuestionCreate,
+    question_data: AssistantQuestionCreate,
     current_user: User | None = Depends(question_create_dependency),
     db: Session = Depends(get_db),
 ):
@@ -134,7 +145,7 @@ def ask_question(
         db,
         actor=current_user,
         content=question_data.content,
-        language=question_data.language.value,
+        language=question_data.language,
         topic=question_data.topic,
         request=request,
     )
@@ -369,6 +380,7 @@ def publish_response(
         actor=current_user,
         question_id=question_id,
         response_text=response_data.response,
+        review_notes=response_data.review_notes,
     )
     if response is None:
         raise HTTPException(
@@ -376,3 +388,40 @@ def publish_response(
             detail="Question not found",
         )
     return response
+
+
+@router.post(
+    "/review/questions/{question_id}/analyses/{analysis_id}/notes",
+    response_model=QuestionReviewNoteResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Question Reviews"],
+)
+def note_ai_answer(
+    question_id: UUID, analysis_id: UUID, payload: AnswerNoteCreate,
+    current_user: User = Depends(question_review_dependency),
+    db: Session = Depends(get_db),
+):
+    """Attach a user-visible expert note to the current ready answer without publishing a professional response."""
+    entry = add_answer_note(db, actor=current_user, question_id=question_id,
+                            analysis_id=analysis_id, note=payload.note)
+    if entry is None:
+        raise HTTPException(status_code=409, detail="This answer is unavailable for review. Refresh the question before adding a note.")
+    return entry
+
+@router.post("/questions/guest/review-status", response_model=GuestReviewStatus, tags=["Questions"])
+def guest_review_status(payload: GuestReviewLookup, db: Session = Depends(get_db)):
+    """Return only notes on the guest answer identified by this private receipt."""
+    from sqlalchemy import select
+    from app.models.questions import QuestionAnalysis, QuestionReviewNote, VaccineQuestion
+
+    analysis = db.scalar(select(QuestionAnalysis).join(
+        VaccineQuestion, VaccineQuestion.id == QuestionAnalysis.question_id
+    ).where(QuestionAnalysis.guest_receipt == payload.receipt,
+            VaccineQuestion.is_guest.is_(True), VaccineQuestion.mode == "legacy"))
+    if analysis is None:
+        raise HTTPException(status_code=404, detail="Answer not found")
+    notes = list(db.scalars(select(QuestionReviewNote).where(
+        QuestionReviewNote.analysis_id == analysis.id
+    ).order_by(QuestionReviewNote.created_at, QuestionReviewNote.id)))
+    return {"reviewed_at": notes[-1].created_at if notes else None,
+            "answer_notes": [{"note": n.note, "created_at": n.created_at} for n in notes]}

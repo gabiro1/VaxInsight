@@ -46,13 +46,18 @@ class Answer:
 def compose(question, locale, snapshots):
     handoff, uncertainty, step, followup, reviewed, caution, urgent = COPY.get(locale, COPY["en"])
     normalized = " ".join(question.casefold().split())
-    emergency = re.search(r"\b(emergency|urgence|byihutirwa)\b|cannot breathe|can.t breathe|ne peux pas respirer|sinshobora guhumeka", normalized)
+    emergency = re.search(r"\b(emergency|urgence|byihutirwa)\b|cannot breathe|can.t breathe|struggling to breathe|difficulty breathing|trouble breathing|throat is swelling|tongue is swelling|ne peux pas respirer|sinshobora guhumeka", normalized)
     if emergency:
         return Answer(urgent, uncertainty, (step,), caution, ()).render({})
     fallback = Answer(handoff, uncertainty, (step, followup), caution, ()).render({})
     # Individual schedules need an applicable jurisdiction and a clinical history.
     if re.search(r"catch[ -]?up|rattrapage|schedule|calendrier|gahunda|dose|doze", normalized):
-        return fallback
+        followup = {
+            "en": "Which vaccine, age and previous dose dates should the health centre check?",
+            "fr": "Quels vaccin, âge et dates des doses précédentes le centre de santé doit-il vérifier ?",
+            "rw": "Ni uruhe rukingo, imyaka ingahe n’amatariki y’inkingo zabanje ikigo nderabuzima gikwiye gusuzuma?",
+        }[locale]
+        return Answer(handoff, uncertainty, (step, followup), caution, ()).render({})
     matches = []
     for raw in snapshots:
         try:

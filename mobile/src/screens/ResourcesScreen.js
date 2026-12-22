@@ -28,7 +28,6 @@ export function ResourcesScreen({ navigation }) {
   const styles = createStyles(colors);
   const contentLanguage = language === "rw" ? "rw" : "en";
   const isReviewer = user?.role === "reviewer";
-  const canUseAnalysis = ["chw", "reviewer"].includes(user?.role);
   const canAskQuestion =
     !user || ["community_member", "chw", "reviewer"].includes(user.role);
   const [learningMaterials, setLearningMaterials] = useState([]);
@@ -108,42 +107,6 @@ export function ResourcesScreen({ navigation }) {
             </View>
           </View>
         </Pressable>
-
-        {canUseAnalysis ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.analysisInsights}
-            onPress={() => navigation.navigate("AnalysisInsights")}
-            style={({ pressed }) => [
-              styles.featureCard,
-              pressed && styles.pressed,
-            ]}
-          >
-            <View style={[styles.featureIcon, styles.analysisIcon]}>
-              <Ionicons
-                color={colors.primaryAccent}
-                name="analytics-outline"
-                size={25}
-              />
-            </View>
-            <View style={styles.cardCopy}>
-              <AppText variant="card">{t.analysisInsights}</AppText>
-              <AppText style={styles.cardDescription}>
-                {t.analysisInsightsIntro}
-              </AppText>
-              <View style={styles.cardAction}>
-                <AppText style={styles.actionLabel}>
-                  {t.analysisOpenWorkspace}
-                </AppText>
-                <Ionicons
-                  color={colors.primaryAccent}
-                  name="arrow-forward"
-                  size={18}
-                />
-              </View>
-            </View>
-          </Pressable>
-        ) : null}
 
         {canAskQuestion ? (
           <Pressable
@@ -416,7 +379,6 @@ const createStyles = (colors) =>
     },
     questionIcon: { backgroundColor: colors.surfaceSecondary },
     learningMaterialsIcon: { backgroundColor: colors.accentBackground },
-    analysisIcon: { backgroundColor: colors.successBackground },
     cardCopy: { flex: 1, gap: spacing.xs },
     cardDescription: { color: colors.secondaryText, lineHeight: 21 },
     cardAction: {

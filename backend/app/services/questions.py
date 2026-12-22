@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Protocol
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import Request
 from sqlalchemy import select, update
@@ -12,6 +12,7 @@ from app.models.questions import (
     ProfessionalResponseStatus,
     QuestionAnalysis,
     QuestionAnalysisStatus,
+    QuestionReviewNote,
     QuestionStatus,
     VaccineQuestion,
 )
@@ -24,6 +25,7 @@ from app.services.llm import (
     LLMAnalysisResult,
 )
 from app.services.vaxinfo_qa import get_vaxinfo_provider
+from app.services.question_routing import is_courtesy_message
 
 NO_ANALYSIS_PROVIDER_LIMITATIONS = (
     "An approved Phase 1 model/dataset is not configured; no AI or medical output "
@@ -65,6 +67,7 @@ class QuestionDetail:
     question: VaccineQuestion
     latest_analysis: QuestionAnalysis | None
     latest_professional_response: ProfessionalResponse | None
+    review_notes: list[QuestionReviewNote]
 
 
 def _approved_context(
@@ -130,7 +133,8 @@ def _analysis_from_provider(db: Session, question: VaccineQuestion) -> QuestionA
         result = provider.analyze(
             question,
             list(db.scalars(select(FAQ.published).where(
-                FAQ.locale == question.language, FAQ.kind == "health", FAQ.published.is_not(None),
+                FAQ.locale == question.language, FAQ.kind == "health", FAQ.state == "published", FAQ.published.is_not(None),
+                FAQ.published["version"].as_integer() == FAQ.version,
                 FAQ.published["question"].as_string() == question.content.strip(),
             ).limit(2))),
         )
@@ -146,11 +150,11 @@ def _analysis_from_provider(db: Session, question: VaccineQuestion) -> QuestionA
         status=QuestionAnalysisStatus.READY.value,
         provider=result.provider,
         model=result.model,
-        dataset_version="vaxinfo-qa-v1",
+        dataset_version="vaxinfo-qa-v2",
         category=result.category,
         answer=result.answer,
         explanation=result.explanation,
-        explanation_method="exact-reviewed-faq-or-local-fallback",
+        explanation_method="routing-shap" if "SHAP" in result.explanation else "retrieval-or-faq",
         confidence=result.confidence,
         limitations=result.limitations,
     )
@@ -185,6 +189,13 @@ def _question_detail(db: Session, question: VaccineQuestion) -> QuestionDetail:
         question=question,
         latest_analysis=_latest_analysis(db, question.id),
         latest_professional_response=_latest_published_response(db, question.id),
+        review_notes=list(
+            db.scalars(
+                select(QuestionReviewNote)
+                .where(QuestionReviewNote.question_id == question.id)
+                .order_by(QuestionReviewNote.created_at.asc(), QuestionReviewNote.id.asc())
+            )
+        ),
     )
 
 
@@ -210,7 +221,10 @@ def create_question(
         )
         db.add(question)
         db.flush()
-        db.add(_analysis_from_provider(db, question))
+        analysis = _analysis_from_provider(db, question)
+        if actor is None:
+            analysis.guest_receipt = uuid4()
+        db.add(analysis)
         question.status = QuestionStatus.AWAITING_REVIEW.value
         add_audit_event(
             db,
@@ -353,6 +367,10 @@ def list_review_questions(db: Session) -> list[QuestionDetail]:
                 .order_by(VaccineQuestion.created_at.asc(), VaccineQuestion.id.asc())
             )
         )
+        questions = [
+            question for question in questions
+            if not is_courtesy_message(question.content)
+        ]
         return [_question_detail(db, question) for question in questions]
     except SQLAlchemyError as error:
         db.rollback()
@@ -379,6 +397,8 @@ def get_review_question_detail(
                 ),
             )
         )
+        if question is not None and is_courtesy_message(question.content):
+            return None
         return _question_detail(db, question) if question is not None else None
     except SQLAlchemyError as error:
         db.rollback()
@@ -391,6 +411,7 @@ def publish_professional_response(
     actor: User,
     question_id: UUID,
     response_text: str,
+    review_notes: str | None = None,
 ) -> ProfessionalResponse | None:
     """Publish a new answer while retaining every previous response row."""
 
@@ -419,6 +440,14 @@ def publish_professional_response(
             status=ProfessionalResponseStatus.PUBLISHED.value,
         )
         db.add(response)
+        if review_notes:
+            db.add(
+                QuestionReviewNote(
+                    question_id=question_id,
+                    reviewer_user_id=actor.id,
+                    note=review_notes,
+                )
+            )
         question.status = QuestionStatus.RESPONDED.value
         add_audit_event(
             db,
@@ -431,6 +460,41 @@ def publish_professional_response(
         db.commit()
         db.refresh(response)
         return response
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise QuestionPersistenceError from error
+
+
+def add_answer_note(db: Session, *, actor: User, question_id: UUID,
+                    analysis_id: UUID, note: str) -> QuestionReviewNote | None:
+    """Share a note with the asker without publishing or replacing an answer."""
+    try:
+        question = db.scalar(
+            select(VaccineQuestion).where(
+                VaccineQuestion.id == question_id,
+                VaccineQuestion.mode == "legacy",
+            ).with_for_update()
+        )
+        if question is None or question.asked_by_user_id == actor.id or is_courtesy_message(question.content):
+            return None
+        analysis = _latest_analysis(db, question_id)
+        if (analysis is None or analysis.id != analysis_id
+                or analysis.status != QuestionAnalysisStatus.READY.value
+                or not analysis.answer or not analysis.answer.strip()):
+            return None
+        entry = QuestionReviewNote(
+            question_id=question_id, analysis_id=analysis_id,
+            reviewer_user_id=actor.id, note=note,
+        )
+        db.add(entry)
+        add_audit_event(
+            db, action="ai_answer_reviewed", outcome="success",
+            actor_user_id=actor.id, target_user_id=question.asked_by_user_id,
+            details={"analysis_id": str(analysis_id)},
+        )
+        db.commit()
+        db.refresh(entry)
+        return entry
     except SQLAlchemyError as error:
         db.rollback()
         raise QuestionPersistenceError from error

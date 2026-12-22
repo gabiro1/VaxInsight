@@ -35,13 +35,16 @@ def queue(db: Database, actor: Staff, offset: Offset = 0):
         raise HTTPException(403, "Staff access required")
     latest = select(Revision.narrative_id, func.max(Revision.version).label("version")).group_by(
         Revision.narrative_id).subquery()
-    query = select(Narrative.id, Narrative.reference, Revision.version, Revision.state).outerjoin(
+    query = select(
+        Narrative.id,
+        Narrative.content.label("narrative"),
+        Revision.version,
+        Revision.state,
+    ).outerjoin(
         latest, latest.c.narrative_id == Narrative.id).outerjoin(Revision, and_(
             Revision.narrative_id == Narrative.id, Revision.version == latest.c.version
-        )).where(Narrative.is_guest.is_(False))
+        ))
     if role != UserRole.ADMINISTRATOR:
-        assigned = Revision.chw_id if role == UserRole.CHW else Revision.expert_id
-        query = query.where(assigned == actor.id, Narrative.submitted_by_id != actor.id)
         if role == UserRole.REVIEWER:
             query = query.where(Revision.state != "draft")
     rows = db.execute(query.order_by(Narrative.id).offset(offset).limit(PAGE_SIZE + 1)).all()

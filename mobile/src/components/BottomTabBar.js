@@ -4,13 +4,14 @@ import { Animated, Pressable, StyleSheet, View, useWindowDimensions } from "reac
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { RADIAL_MORE_ACTIONS, RadialMoreMenu } from "./RadialMoreMenu";
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
+import { privateCopy } from "../utils/privateFactCheck";
 import { getShadows, radii, spacing } from "../theme/tokens";
 
 const MAIN_ROUTES = new Set([
   "Home",
-  "Resources",
   "NarrativeList",
   "Settings",
 ]);
@@ -34,8 +35,10 @@ export function isPublicMainRoute(routeName) {
 export function BottomTabBar({ navigation, guest = false, primaryRoute = "NarrativeList", routeName }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { colors } = useTheme();
+  const { user } = useAuth();
+  const role = user && user.role;
   const styles = createStyles(colors);
   const [radialOpen, setRadialOpen] = useState(false);
   const moreRotation = useRef(new Animated.Value(0)).current;
@@ -49,10 +52,12 @@ export function BottomTabBar({ navigation, guest = false, primaryRoute = "Narrat
   }, [moreRotation, radialOpen]);
 
   const primaryItem = primaryRoute === "ReviewQueue"
-    ? { route: primaryRoute, label: t.assignments, icon: "clipboard-outline", activeIcon: "clipboard" }
-    : primaryRoute === "Admin"
-      ? { route: primaryRoute, label: t.adminDashboard, icon: "grid-outline", activeIcon: "grid" }
-      : { route: "NarrativeList", label: t.myNarratives, icon: "document-text-outline", activeIcon: "document-text" };
+    ? { route: primaryRoute, label: t.reviewQueue, icon: "clipboard-outline", activeIcon: "clipboard" }
+    : primaryRoute === "PrivateFactChecks"
+      ? { route: primaryRoute, label: privateCopy(language).title, icon: "document-text-outline", activeIcon: "document-text" }
+      : primaryRoute === "Admin"
+        ? { route: primaryRoute, label: t.adminDashboard, icon: "grid-outline", activeIcon: "grid" }
+        : { route: "NarrativeList", label: t.myNarratives, icon: "document-text-outline", activeIcon: "document-text" };
   const items = guest
     ? [
       { route: "Home", label: t.home, icon: "home-outline", activeIcon: "home" },
@@ -64,34 +69,70 @@ export function BottomTabBar({ navigation, guest = false, primaryRoute = "Narrat
     : [
       { route: "Home", label: t.home, icon: "home-outline", activeIcon: "home" },
       primaryItem,
-      { route: "Resources", label: t.resources, icon: "library-outline", activeIcon: "library" },
       { route: "Settings", label: t.accountSettings, icon: "settings-outline", activeIcon: "settings" },
+      { route: "More", label: t.moreNavLabel, icon: "ellipsis-horizontal-circle-outline", activeIcon: "ellipsis-horizontal-circle", isMore: true },
     ];
 
   const bottomPadding = Math.max(insets.bottom, spacing.sm);
-  const moreAnchor = guest
-    ? {
-      x: width / 2 + ((items.length - 1) / 2) * (48 + spacing.xs),
-      y: height - bottomPadding - 28,
-    }
-    : null;
-  const radialActions = [
+  const moreAnchor = {
+    x: width / 2 + ((items.length - 1) / 2) * (48 + spacing.xs),
+    y: height - bottomPadding - 28,
+  };
+  const guestActions = [
     { ...RADIAL_MORE_ACTIONS[0], label: t.login },
     { ...RADIAL_MORE_ACTIONS[1], label: t.createAccount },
     { ...RADIAL_MORE_ACTIONS[2], label: t.trackNarrative },
     { ...RADIAL_MORE_ACTIONS[3], label: t.helpSupportTitle },
   ];
+  const roleActions = role === "reviewer"
+    ? [
+        { id: "ai-review-queue", route: "QuestionReviewQueue", icon: "sparkles-outline", label: t.aiReviewQueueTitle },
+        { id: "narrative-responses", route: "PrivateFactChecks", icon: "document-text-outline", label: privateCopy(language).title },
+        { id: "manage-content", route: "AdminContent", icon: "library-outline", label: t.adminManageContent },
+      ]
+    : role === "chw"
+      ? [
+          { id: "my-questions", route: "QuestionList", icon: "help-circle-outline", label: t.myQuestions },
+        ]
+      : role === "community_member"
+        ? [
+            { id: "my-questions", route: "QuestionList", icon: "help-circle-outline", label: t.myQuestions },
+          ]
+        : role === "administrator"
+          ? [
+              { id: "admin-dashboard", route: "Admin", icon: "grid-outline", label: t.adminDashboard },
+              { id: "admin-invite", route: "AdminInvite", icon: "person-add-outline", label: t.adminInviteStaff },
+              { id: "admin-content", route: "AdminContent", icon: "library-outline", label: t.adminManageContent },
+            ]
+          : [];
+  const resourceActions = [
+    { id: "official-vaccine-info", route: "VaccineInfo", icon: "shield-checkmark-outline", label: t.officialVaccineInfo },
+    { id: "approved-narratives", route: "ApprovedNarratives", icon: "checkmark-circle-outline", label: t.approvedNarratives },
+    ...(role !== "reviewer" && role !== "chw" ? [
+      { id: "learning-materials", route: "VaccineInfo", params: { category: "learning_materials" }, icon: "school-outline", label: t.learningMaterials },
+    ] : []),
+    ...(role === "community_member" || role === "chw" || role === "reviewer" ? [
+      { id: "ask-question", route: "QuestionComposer", icon: "help-circle-outline", label: t.askQuestion },
+    ] : []),
+    ...(role !== "reviewer" ? [
+      { id: "new-narrative", route: "NarrativeComposer", icon: "document-text-outline", label: t.newNarrative },
+    ] : []),
+  ];
+  const menuActions = guest ? guestActions : [...roleActions, ...resourceActions];
 
   const closeRadialMenu = () => setRadialOpen(false);
 
   return (
     <View pointerEvents="box-none" style={styles.layer}>
-      {guest ? (
+      {menuActions.length ? (
         <RadialMoreMenu
-          actions={radialActions}
+          actions={menuActions}
           anchor={moreAnchor}
           colors={colors}
-          onAction={(action) => navigation.navigate(action.route)}
+          dropup={!guest}
+          onAction={(action) => action.params
+            ? navigation.navigate(action.route, action.params)
+            : navigation.navigate(action.route)}
           onRequestClose={closeRadialMenu}
           t={t}
           visible={radialOpen}

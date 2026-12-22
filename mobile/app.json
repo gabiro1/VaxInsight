@@ -2,7 +2,7 @@
   "expo": {
     "name": "VaxInfo (EAR-VU)",
     "slug": "vaxinsight-mobile",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "VaxInfo",
@@ -18,7 +18,8 @@
     },
     "android": {
       "package": "com.VaxInfo.mobile",
-      "versionCode": 9,
+      "usesCleartextTraffic": true,
+      "versionCode": 10,
       "permissions": [
         "INTERNET"
       ],

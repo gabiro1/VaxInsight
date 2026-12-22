@@ -117,7 +117,7 @@ class Settings(BaseSettings):
     # Prevent sequential provider failures from keeping a mobile request open
     # for multiple provider timeout windows.
     LLM_TOTAL_TIMEOUT_SECONDS: float = 15.0
-    LLM_MAX_OUTPUT_TOKENS: int = 800
+    LLM_MAX_OUTPUT_TOKENS: int = 1800
     NVIDIA_API_KEY: str | None = None
     NVIDIA_BASE_URL: str = "https://integrate.api.nvidia.com/v1"
     NVIDIA_MODEL: str = "nvidia/nemotron-3.5-bolt-e4b"

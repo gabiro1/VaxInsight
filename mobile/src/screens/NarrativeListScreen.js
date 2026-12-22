@@ -73,7 +73,7 @@ export function NarrativeListScreen({ navigation }) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <ErrorState
-          actionLabel={t.assignments}
+          actionLabel={t.reviewQueue}
           description={t.reviewerAssignmentsOnlyDescription}
           onRetry={() => navigation.navigate("ReviewQueue")}
           title={t.reviewerAssignmentsOnlyTitle}

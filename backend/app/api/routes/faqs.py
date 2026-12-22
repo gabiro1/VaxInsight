@@ -4,8 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.api.dependencies import require_permissions, require_roles
-from app.core.permissions import Permission
+from app.api.dependencies import require_roles
 from app.database.dependencies import get_db
 from app.models.faq import FAQ
 from app.models.user import User, UserRole
@@ -14,7 +13,7 @@ from app.services.audit import add_audit_event
 
 router = APIRouter(tags=["FAQs"])
 Database = Annotated[Session, Depends(get_db)]
-Editor = Annotated[User, Depends(require_permissions(Permission.VACCINE_CONTENT_MANAGE))]
+Editor = Annotated[User, Depends(require_roles(UserRole.ADMINISTRATOR))]
 Reviewer = Annotated[User, Depends(require_roles(UserRole.REVIEWER))]
 Locale = Literal["en","rw","fr"]
 

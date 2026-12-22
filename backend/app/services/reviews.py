@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.account import is_active_account
@@ -12,6 +12,7 @@ from app.models.narrative import (
     NarrativePublicationStatus,
     NarrativeStatus,
 )
+from app.models.fact_check import FactCheckRevision
 from app.models.review import (
     AssignmentStatus,
     NarrativeAssignment,
@@ -267,13 +268,25 @@ def list_assignments(
     page_size: int,
     include_narratives: bool,
 ) -> AssignmentPage:
-    """List active assignments with content only for the assigned Health Expert."""
+    """List each expert's active narrative work without a manual assignment step."""
 
     filters = [NarrativeAssignment.status == AssignmentStatus.ACTIVE.value]
     if reviewer_id is not None:
         filters.append(NarrativeAssignment.reviewer_id == reviewer_id)
+        completed_review = select(NarrativeReview.id).where(
+            NarrativeReview.narrative_id == NarrativeAssignment.narrative_id
+        ).exists()
+        filters.append(~completed_review)
+        private_response_in_progress = select(FactCheckRevision.narrative_id).where(
+            FactCheckRevision.narrative_id == NarrativeAssignment.narrative_id,
+            FactCheckRevision.state.in_(("submitted", "approved")),
+        ).exists()
+        filters.append(~private_response_in_progress)
 
     try:
+        if reviewer_id is not None:
+            _auto_assign_guest_narratives(db, reviewer_id=reviewer_id)
+
         total = (
             db.scalar(select(func.count(NarrativeAssignment.id)).where(*filters)) or 0
         )
@@ -308,6 +321,68 @@ def list_assignments(
         raise ReviewPersistenceError from error
 
 
+def _auto_assign_guest_narratives(db: Session, *, reviewer_id: UUID) -> None:
+    """Make all pending narratives available to each active Health Expert.
+
+    The assignment row now represents the expert's own work item rather than
+    exclusive ownership of the narrative. This keeps the existing review API
+    stable while allowing every active expert to see every pending narrative.
+    """
+
+    reviewer_assignment = select(NarrativeAssignment.id).where(
+        NarrativeAssignment.narrative_id == Narrative.id,
+        NarrativeAssignment.reviewer_id == reviewer_id,
+        NarrativeAssignment.status == AssignmentStatus.ACTIVE.value,
+    ).exists()
+    completed_review = select(NarrativeReview.id).where(
+        NarrativeReview.narrative_id == Narrative.id
+    ).exists()
+    private_response_in_progress = select(FactCheckRevision.narrative_id).where(
+        FactCheckRevision.narrative_id == Narrative.id,
+        FactCheckRevision.state.in_(("submitted", "approved")),
+    ).exists()
+    narratives = list(
+        db.scalars(
+            select(Narrative)
+            .where(
+                Narrative.status == NarrativeStatus.SUBMITTED.value,
+                ~reviewer_assignment,
+                ~completed_review,
+                ~private_response_in_progress,
+            )
+            .order_by(Narrative.submitted_at.asc(), Narrative.id.asc())
+            .with_for_update()
+        )
+    )
+    if not narratives:
+        return
+
+    for narrative in narratives:
+        db.add(
+            NarrativeAssignment(
+                narrative_id=narrative.id,
+                reviewer_id=reviewer_id,
+                assigned_by_user_id=None,
+                status=AssignmentStatus.ACTIVE.value,
+                review_status=ReviewStatus.PENDING.value,
+            )
+        )
+        add_audit_event(
+            db,
+            action="narrative_assignment_created",
+            outcome="success",
+            target_user_id=reviewer_id,
+            details={"assignment_status": AssignmentStatus.ACTIVE.value},
+        )
+
+    try:
+        db.commit()
+    except IntegrityError:
+        # A concurrent request for the same expert may have created the unique
+        # reviewer/narrative work item already. The queue can safely reload it.
+        db.rollback()
+
+
 def get_visible_assignment(
     db: Session,
     *,
@@ -332,6 +407,14 @@ def get_visible_assignment(
         narrative = db.get(Narrative, assignment.narrative_id)
         if narrative is None:
             return None
+        if db.scalar(
+            select(NarrativeReview.id)
+            .where(NarrativeReview.narrative_id == assignment.narrative_id)
+            .limit(1)
+        ) is not None:
+            raise ReviewStateConflict(
+                "This narrative already has a Health Expert response"
+            )
         return assignment, narrative
     except SQLAlchemyError as error:
         db.rollback()
@@ -435,13 +518,7 @@ def update_review_status(
             if assignment.review_status != ReviewStatus.PENDING.value:
                 raise ReviewStateConflict("Only pending assignments can enter review")
         elif requested_status == ReviewStatus.REQUIRES_ESCALATION.value:
-            if assignment.review_status not in {
-                ReviewStatus.PENDING.value,
-                ReviewStatus.IN_REVIEW.value,
-            }:
-                raise ReviewStateConflict("This assignment cannot be escalated")
-            if not reason:
-                raise ReviewStateConflict("An escalation reason is required")
+            raise ReviewStateConflict("Escalation is not part of the Health Expert review workflow")
         else:
             raise ReviewStateConflict("Unsupported review status transition")
 
@@ -496,9 +573,12 @@ def submit_review(
             or assignment.reviewer_id != actor.id
         ):
             return None
-        if assignment.review_status != ReviewStatus.IN_REVIEW.value:
+        if assignment.review_status == ReviewStatus.PENDING.value:
+            # Opening a review and submitting its answer are one user action.
+            assignment.review_status = ReviewStatus.IN_REVIEW.value
+        elif assignment.review_status != ReviewStatus.IN_REVIEW.value:
             raise ReviewStateConflict(
-                "A review can only be submitted from the in_review status"
+                "Only pending or in-review assignments can receive an answer"
             )
 
         narrative = db.get(Narrative, assignment.narrative_id)

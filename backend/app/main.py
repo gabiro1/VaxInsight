@@ -297,6 +297,12 @@ app.include_router(
     prefix="/api/v1",
 )
 
+# Alias for common health checks (e.g. /health) without changing the /api/v1 paths.
+app.include_router(
+    health.router,
+    include_in_schema=False,
+)
+
 app.include_router(
     auth.router,
     prefix="/api/v1/auth",

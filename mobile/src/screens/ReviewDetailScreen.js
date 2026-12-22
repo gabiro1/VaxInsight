@@ -52,7 +52,6 @@ export function ReviewDetailScreen({ navigation, route }) {
   const [notes, setNotes] = useState("");
   const [publicMessage, setPublicMessage] = useState("");
   const [evidence, setEvidence] = useState([blankEvidence()]);
-  const [escalationReason, setEscalationReason] = useState("");
   const [notice, setNotice] = useState("");
   const [confirmation, setConfirmation] = useState(null);
 
@@ -77,52 +76,6 @@ export function ReviewDetailScreen({ navigation, route }) {
     () => OUTCOMES.map((value) => ({ value, label: outcomeLabel(value, t) })),
     [t],
   );
-
-  const changeStatus = async (status) => {
-    setError("");
-    setNotice("");
-    setAction(status);
-    try {
-      await authenticatedRequest((token) =>
-        api.updateAssignmentStatus(token, assignmentId, { status }),
-      );
-      setNotice(status === "in_review" ? t.reviewStarted : "");
-      await load();
-    } catch (requestError) {
-      setError(getErrorMessage(requestError, t));
-    } finally {
-      setAction("");
-    }
-  };
-
-  const escalate = () => {
-    if (!escalationReason.trim()) {
-      setError(t.reasonRequired);
-      return;
-    }
-    setConfirmation("escalate");
-  };
-
-  const confirmEscalation = async () => {
-    setConfirmation(null);
-    setError("");
-    setNotice("");
-    setAction("escalate");
-    try {
-      await authenticatedRequest((token) =>
-        api.updateAssignmentStatus(token, assignmentId, {
-          status: "requires_escalation",
-          reason: escalationReason.trim(),
-        }),
-      );
-      setNotice(t.reviewEscalated);
-      await load();
-    } catch (requestError) {
-      setError(getErrorMessage(requestError, t));
-    } finally {
-      setAction("");
-    }
-  };
 
   const updateEvidence = (index, field, value) => {
     setEvidence((current) => current.map((item, itemIndex) => (
@@ -200,9 +153,7 @@ export function ReviewDetailScreen({ navigation, route }) {
   }
 
   const reviewStatus = assignment?.review_status;
-  const canStart = reviewStatus === "pending";
-  const canSubmit = reviewStatus === "in_review";
-  const canEscalate = reviewStatus === "pending" || reviewStatus === "in_review";
+  const canSubmit = reviewStatus === "pending" || reviewStatus === "in_review";
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -221,8 +172,6 @@ export function ReviewDetailScreen({ navigation, route }) {
           <AppText style={styles.narrative}>{assignment.narrative?.content || t.notFound}</AppText>
           <AppText style={styles.meta}>{t.version} {assignment.narrative?.version}</AppText>
         </View>
-
-        {canStart ? <PrimaryButton label={t.startReview} loading={action === "in_review"} onPress={() => changeStatus("in_review")} /> : null}
 
         {canSubmit ? (
           <View style={styles.section}>
@@ -254,25 +203,17 @@ export function ReviewDetailScreen({ navigation, route }) {
           </View>
         ) : null}
 
-        {canEscalate ? (
-          <View style={styles.section}>
-            <AppText variant="section">{t.requiresEscalation}</AppText>
-            <MultilineField label={t.reason} onChangeText={setEscalationReason} placeholder={t.escalationReason} value={escalationReason} />
-            <SecondaryButton label={t.requiresEscalation} loading={action === "escalate"} onPress={escalate} />
-          </View>
-        ) : null}
-
         {user?.role === "reviewer" && assignment.reviewer_id === user.id && assignment.narrative?.is_guest && assignment.status === "active" &&
           <GuestCaseConversation key={assignment.id} assignmentId={assignment.id} />}
         <SecondaryButton label={t.reviewHistory} onPress={() => navigation.navigate("ReviewHistory", { assignmentId })} />
       </ScrollView>
       <ConfirmDialog
         cancelLabel={t.cancel}
-        confirmLabel={confirmation === "submit" ? t.submitReview : t.requiresEscalation}
-        description={confirmation === "submit" ? t.confirmReviewSubmissionDescription : t.confirmEscalationDescription}
+        confirmLabel={t.submitReview}
+        description={t.confirmReviewSubmissionDescription}
         onCancel={() => setConfirmation(null)}
-        onConfirm={confirmation === "submit" ? submitConfirmedReview : confirmEscalation}
-        title={confirmation === "submit" ? t.confirmReviewSubmissionTitle : t.confirmEscalationTitle}
+        onConfirm={submitConfirmedReview}
+        title={t.confirmReviewSubmissionTitle}
         visible={Boolean(confirmation)}
       />
     </SafeAreaView>

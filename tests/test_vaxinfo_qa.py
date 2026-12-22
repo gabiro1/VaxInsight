@@ -113,3 +113,31 @@ def test_unsupported_external_answer_falls_back_to_source_grounded_local_answer(
     assert result.provider == "vaxinfo-local"
     assert "Sources:" in result.explanation
     assert "What you can do:" in result.answer
+
+
+def test_unmatched_vaccine_question_gets_an_immediate_local_ai_answer():
+    question = SimpleNamespace(
+        content="What should I do if I miss a vaccine dose?",
+        language="en",
+        topic=None,
+    )
+
+    result = VaxInfoQuestionAnalysisProvider().analyze(question, [])
+
+    assert result.provider == "vaxinfo-local"
+
+
+def test_general_local_answer_is_detailed_and_structured():
+    question = SimpleNamespace(
+        content="What side effects are common after vaccination?",
+        language="en",
+        topic=None,
+    )
+    result = local_answer(question, retrieve_context(question.content))
+
+    assert result.answer.startswith("### Direct Answer\n")
+    assert "### Detailed Explanation\n" in result.answer
+    assert "### Scientific Background\n" in result.answer
+    assert "### Safety and Precautions\n" in result.answer
+    assert "### Evidence and References\n" in result.answer
+    assert len(result.answer) > 700

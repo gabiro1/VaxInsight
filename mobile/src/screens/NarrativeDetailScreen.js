@@ -44,6 +44,7 @@ export function NarrativeDetailScreen({ navigation, route }) {
     load();
   }, [load]);
 
+
   if (loading) return <FullScreenLoader label={t.loading} />;
 
   if (error || !narrative) {

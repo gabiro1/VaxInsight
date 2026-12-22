@@ -17,6 +17,7 @@ from app.models.narrative import (
     NarrativeRevisionAction,
     NarrativeStatus,
 )
+from app.models.fact_check import FactCheckRevision
 from app.models.review import (
     AssignmentStatus,
     NarrativeAssignment,
@@ -60,6 +61,8 @@ class NarrativeTracking:
     current_status: str
     events: list[tuple[str, datetime]]
     reviewer_response: NarrativeReview | None
+    fact_check_response: str | None
+    fact_check_response_date: datetime | None
     evidence: list[ReviewEvidenceReference]
 
 
@@ -305,8 +308,10 @@ def _tracking_status(
     narrative: Narrative,
     assignment: NarrativeAssignment | None,
     review: NarrativeReview | None,
+    fact_check_response: str | None,
 ) -> str:
-    if narrative.publication_status == NarrativePublicationStatus.PUBLISHED.value:
+    if (narrative.publication_status == NarrativePublicationStatus.PUBLISHED.value
+            or fact_check_response):
         return "response_available"
     if assignment is not None:
         return assignment.review_status
@@ -319,6 +324,7 @@ def _tracking_events(
     narrative: Narrative,
     assignment: NarrativeAssignment | None,
     review: NarrativeReview | None,
+    fact_check_response: str | None,
     current_status: str,
 ) -> list[tuple[str, datetime]]:
     events: list[tuple[str, datetime]] = [("submitted", narrative.submitted_at)]
@@ -332,6 +338,8 @@ def _tracking_events(
             events.append((assignment.review_status, assignment.updated_at))
     if review is not None:
         events.append(("response_available" if current_status == "response_available" else "reviewed", review.reviewed_at))
+    elif fact_check_response:
+        events.append(("response_available", narrative.updated_at))
     return sorted(events, key=lambda item: item[1])
 
 
@@ -352,6 +360,15 @@ def _build_tracking(db: Session, narrative: Narrative) -> NarrativeTracking:
         )
         .order_by(NarrativeReview.reviewed_at.desc(), NarrativeReview.id.desc())
     )
+    fact_check = db.scalar(
+        select(FactCheckRevision)
+        .where(
+            FactCheckRevision.narrative_id == narrative.id,
+            FactCheckRevision.narrative_version == narrative.version,
+            FactCheckRevision.state == "approved",
+        )
+        .order_by(FactCheckRevision.version.desc())
+    )
     if narrative.publication_status != NarrativePublicationStatus.PUBLISHED.value:
         review = None
     evidence = []
@@ -363,12 +380,21 @@ def _build_tracking(db: Session, narrative: Narrative) -> NarrativeTracking:
                 .order_by(ReviewEvidenceReference.created_at.asc(), ReviewEvidenceReference.id.asc())
             )
         )
-    current_status = _tracking_status(narrative, assignment, review)
+    fact_check_response = fact_check.response if fact_check is not None else None
+    current_status = _tracking_status(narrative, assignment, review, fact_check_response)
     return NarrativeTracking(
         narrative=narrative,
         current_status=current_status,
-        events=_tracking_events(narrative, assignment, review, current_status),
+        events=_tracking_events(
+            narrative,
+            assignment,
+            review,
+            fact_check_response,
+            current_status,
+        ),
         reviewer_response=review,
+        fact_check_response=fact_check_response,
+        fact_check_response_date=narrative.updated_at if fact_check_response else None,
         evidence=evidence,
     )
 

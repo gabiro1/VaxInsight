@@ -22,7 +22,7 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
   const { user } = useAuth();
   const styles = createStyles(colors);
   const contentLanguage = language === "rw" ? "rw" : "en";
-  const canManageContent = user?.role === "administrator";
+  const canManageContent = ["administrator", "reviewer"].includes(user?.role);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -128,7 +128,10 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={item.title || item.vaccine}
-                onPress={() => item.title && navigation.navigate("VaccineArticleDetail", { contentId: item.id })}
+                onPress={() => navigation.navigate(
+                  "VaccineArticleDetail",
+                  item.title ? { contentId: item.id } : { knowledge: item },
+                )}
                 style={({ pressed }) => [styles.articlePressable, pressed && styles.pressed]}
               >
                 <View style={styles.cardHeading}>

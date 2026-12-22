@@ -10,9 +10,6 @@ import { useTheme } from "../context/ThemeContext";
 import { AuthChoiceScreen } from "../screens/AuthChoiceScreen";
 import { PrivateFactChecksScreen } from "../screens/PrivateFactChecksScreen";
 import { staffRole } from "../utils/privateFactCheck";
-import { GuestQuestionScreen } from "../screens/GuestQuestionScreen";
-import { AskHumanScreen, HumanQueueScreen } from "../screens/HumanQuestionScreens";
-import { mayAsk, mayReview } from "../utils/humanQuestions";
 import { HomeScreen } from "../screens/HomeScreen";
 import { InitializationFailureScreen } from "../screens/InitializationFailureScreen";
 import { OfficialVaccineInfoScreen } from "../screens/OfficialVaccineInfoScreen";
@@ -33,7 +30,6 @@ import { NotificationSettingsScreen } from "../screens/NotificationSettingsScree
 import { AdminAccessDeniedScreen } from "../screens/AdminAccessDeniedScreen";
 import { AdminAuditScreen } from "../screens/AdminAuditScreen";
 import { AdminDashboardScreen } from "../screens/AdminDashboardScreen";
-import { AdminAssignmentManagementScreen } from "../screens/AdminAssignmentManagementScreen";
 import { AdminInvitationDetailScreen } from "../screens/AdminInvitationDetailScreen";
 import { AdminInvitationsScreen } from "../screens/AdminInvitationsScreen";
 import { AdminInviteScreen } from "../screens/AdminInviteScreen";
@@ -85,9 +81,11 @@ function withAuthenticatedShell(ScreenComponent) {
     const primaryRoute =
       user?.role === "reviewer"
         ? "ReviewQueue"
-        : user?.role === "administrator"
-          ? "Admin"
-          : "NarrativeList";
+        : user?.role === "chw"
+          ? "PrivateFactChecks"
+          : user?.role === "administrator"
+            ? "Admin"
+            : "NarrativeList";
     return (
       <View style={{ flex: 1 }}>
         <ScreenComponent {...props} />
@@ -136,6 +134,8 @@ const AuthenticatedNarrativeListScreen =
   withAuthenticatedShell(NarrativeListScreen);
 const AuthenticatedReviewQueueScreen =
   withAuthenticatedShell(ReviewQueueScreen);
+const AuthenticatedPrivateFactChecksScreen =
+  withAuthenticatedShell(PrivateFactChecksScreen);
 const AuthenticatedSettingsScreen = withAuthenticatedShell(SettingsScreen);
 const PublicHomeScreen = withPublicShell(HomeScreen);
 const PublicVaccineInfoScreen = withPublicShell(OfficialVaccineInfoScreen);
@@ -212,7 +212,13 @@ export function RootNavigator() {
   );
   const authenticatedInitialRoute = canResumeDestination
     ? pendingAuthDestination.name
-    : "Home";
+    : user?.role === "reviewer"
+      ? "ReviewQueue"
+      : user?.role === "chw"
+        ? "PrivateFactChecks"
+        : user?.role === "administrator"
+          ? "Admin"
+          : "Home";
   const initialRouteName = sessionExpired
     ? "SessionExpired"
     : pendingEmailVerification
@@ -266,11 +272,9 @@ export function RootNavigator() {
           ) : session ? (
             <>
               <Stack.Screen name="Home" component={AuthenticatedHomeScreen} />
-              {mayAsk(user) && <Stack.Screen name="AskHuman" component={AskHumanScreen} />}
-              {mayReview(user) && <Stack.Screen name="ReviewFaqs" component={FaqDesk}/>}
-              {mayReport(user,true) && <Stack.Screen name="ManageFaqs" component={FaqDesk}/>}
-              {mayReview(user) && <Stack.Screen name="HumanQueue" component={HumanQueueScreen} />}
-              {staffRole(user) && <Stack.Screen name="PrivateFactChecks" component={PrivateFactChecksScreen} />}
+              {user?.role === "reviewer" && <Stack.Screen name="ReviewFaqs" component={FaqDesk}/>}
+              {user?.role === "administrator" && <Stack.Screen name="ManageFaqs" component={FaqDesk}/>}
+              {staffRole(user) && <Stack.Screen name="PrivateFactChecks" component={AuthenticatedPrivateFactChecksScreen} />}
               <Stack.Screen
                 name="VaccineInfo"
                 component={AuthenticatedOfficialVaccineInfoScreen}
@@ -309,7 +313,6 @@ export function RootNavigator() {
                 name="Admin"
                 component={AuthenticatedAdminDashboardScreen}
               />
-              <Stack.Screen name="AdminAssignments" component={AdminAssignmentManagementScreen} />
               <Stack.Screen name="AdminUsers" component={AdminUsersScreen} />
               <Stack.Screen
                 name="AdminUserDetail"
@@ -439,7 +442,6 @@ export function RootNavigator() {
                 name="QuestionComposer"
                 component={PublicQuestionComposerScreen}
               />
-              <Stack.Screen name="GuestExpertQuestion" component={GuestQuestionScreen} />
               <Stack.Screen
                 name="QuestionDetail"
                 component={QuestionDetailScreen}

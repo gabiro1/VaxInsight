@@ -46,7 +46,7 @@ class VaccineQuestion(Base):
     __tablename__ = "vaccine_questions"
     __table_args__ = (
         CheckConstraint(
-            "language IN ('rw', 'en')",
+            "language IN ('rw', 'en', 'fr')",
             name="ck_vaccine_questions_language",
         ),
         CheckConstraint(
@@ -124,6 +124,11 @@ class VaccineQuestion(Base):
         back_populates="question",
         passive_deletes=True,
     )
+    review_notes: Mapped[list["QuestionReviewNote"]] = relationship(
+        back_populates="question",
+        passive_deletes=True,
+        order_by="QuestionReviewNote.created_at",
+    )
 
 
 class QuestionAnalysis(Base):
@@ -144,6 +149,7 @@ class QuestionAnalysis(Base):
         ),
     )
 
+    guest_receipt: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True, unique=True, index=True)
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
         primary_key=True,
@@ -178,6 +184,54 @@ class QuestionAnalysis(Base):
 
     question: Mapped[VaccineQuestion] = relationship(
         back_populates="analyses",
+    )
+
+
+class QuestionReviewNote(Base):
+    """A short Health Expert note delivered privately to the asker."""
+
+    __tablename__ = "question_review_notes"
+    __table_args__ = (
+        CheckConstraint(
+            "length(note) BETWEEN 1 AND 10000 AND length(trim(note)) > 0",
+            name="ck_question_review_notes_note_valid",
+        ),
+        Index(
+            "ix_question_review_notes_question_created_at",
+            "question_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    question_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("vaccine_questions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    analysis_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("question_analyses.id", ondelete="CASCADE"),
+        nullable=True, index=True,
+    )
+    reviewer_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    note: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    question: Mapped[VaccineQuestion] = relationship(
+        back_populates="review_notes",
     )
 
 

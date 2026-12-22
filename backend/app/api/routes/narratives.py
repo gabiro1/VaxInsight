@@ -218,6 +218,16 @@ def submit_narrative(
 
 def _tracking_response(tracking) -> NarrativeTrackingResponse:
     response = tracking.reviewer_response
+    response_text = (
+        response.public_message
+        if response
+        else tracking.fact_check_response or tracking.narrative.published_content
+    )
+    response_date = (
+        response.reviewed_at
+        if response
+        else tracking.fact_check_response_date or tracking.narrative.published_at
+    )
     return NarrativeTrackingResponse(
         reference=tracking.narrative.reference,
         is_guest=tracking.narrative.is_guest,
@@ -231,8 +241,8 @@ def _tracking_response(tracking) -> NarrativeTrackingResponse:
             {"status": event_status, "occurred_at": occurred_at}
             for event_status, occurred_at in tracking.events
         ],
-        reviewer_response=response.public_message if response else None,
-        response_date=response.reviewed_at if response else None,
+        reviewer_response=response_text,
+        response_date=response_date,
         evidence=[
             {
                 "id": item.id,

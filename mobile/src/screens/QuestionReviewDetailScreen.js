@@ -1,3 +1,4 @@
+import { AnswerReview, reviewLabels } from "./AnswerReview";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
@@ -18,16 +19,19 @@ import { PrimaryButton, TextButton } from "../components/PrimaryButton";
 import { ScreenHeader } from "../components/ScreenPrimitives";
 import { getErrorMessage } from "../utils/errors";
 
+import { hideSourceReferences } from "../utils/assistantSections";
 import { AssistantSections } from "./AssistantSections";
 
 export function QuestionReviewDetailScreen({ navigation, route }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const labels = reviewLabels[language] || reviewLabels.en;
   const { authenticatedRequest } = useAuth();
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const questionId = route?.params?.questionId;
   const [detail, setDetail] = useState(null);
   const [response, setResponse] = useState("");
+  const [reviewNotes, setReviewNotes] = useState("");
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState("");
@@ -40,6 +44,7 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
         api.getQuestionForReview(token, questionId),
       );
       setDetail(result);
+      setReviewNotes("");
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
     } finally {
@@ -50,6 +55,21 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  const saveNote = async () => {
+    if (!reviewNotes.trim() || publishing) return;
+    setPublishing(true);
+    setError("");
+    try {
+      const entry = await authenticatedRequest(token =>
+        api.addAnswerNote(token, questionId, detail.latest_analysis.id, reviewNotes.trim()));
+      setDetail(prev => ({ ...prev, reviewed_at: entry.created_at,
+        answer_notes: [...(prev.answer_notes || []), entry] }));
+      setReviewNotes("");
+    } catch (err) {
+      setError(getErrorMessage(err, t));
+    } finally { setPublishing(false); }
+  };
 
   const publish = async () => {
     if (!response.trim()) {
@@ -62,6 +82,7 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
       await authenticatedRequest((token) =>
         api.publishProfessionalResponse(token, questionId, {
           response: response.trim(),
+
         }),
       );
       navigation.replace("QuestionReviewQueue");
@@ -72,7 +93,7 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
     }
   };
 
-  if (!questionId) return <InvalidRouteState navigation={navigation} title={t.questionReviewDetails} />;
+  if (!questionId) return <InvalidRouteState navigation={navigation} title={t.aiReviewDetails} />;
   if (loading) return <FullScreenLoader label={t.loading} />;
 
   if (error && !detail) {
@@ -104,9 +125,9 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.questionReviewDetails} />
+          <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.aiReviewDetails} />
           <View style={styles.intro}>
-            <AppText style={styles.description}>{t.professionalQuestionQueueIntro}</AppText>
+            <AppText style={styles.description}>{t.aiReviewQueueIntro}</AppText>
           </View>
           {error ? <InlineNotice message={error} /> : null}
           <View style={styles.questionCard}>
@@ -122,15 +143,27 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
               <>
                 <AssistantSections style={styles.answer} answer={analysis.answer} />
                 {analysis.explanation ? (
-                  <AppText style={styles.body}>{analysis.explanation}</AppText>
+                  <AppText style={styles.body}>{hideSourceReferences(analysis.explanation)}</AppText>
                 ) : null}
               </>
             ) : (
               <AppText style={styles.body}>{t.aiUnavailableDescription}</AppText>
             )}
           </View>
+          {analysis?.status === "ready" && <View style={styles.notesCard}>
+            <AnswerReview detail={detail} expert/>
+            <AppText style={styles.notesDescription}>{labels[4]}</AppText>
+            <MultilineField
+              label={labels[6]}
+              onChangeText={setReviewNotes}
+              placeholder={labels[6]}
+              value={reviewNotes}
+              maxLength={10000}
+            />
+            <PrimaryButton label={labels[3]} loading={publishing} disabled={!reviewNotes.trim()} onPress={saveNote}/>
+          </View>}
           <View style={styles.formCard}>
-            <AppText variant="section">{t.professionalResponse}</AppText>
+            <AppText variant="section">{labels[7]}</AppText>
             <MultilineField
               label={t.professionalResponse}
               onChangeText={setResponse}
@@ -190,5 +223,13 @@ const createStyles = (colors) => StyleSheet.create({
     gap: spacing.md,
     ...getShadows(colors).card,
   },
+  notesCard: {
+    padding: spacing.lg,
+    borderRadius: radii.lg,
+    backgroundColor: colors.white,
+    gap: spacing.md,
+    ...getShadows(colors).card,
+  },
+  notesDescription: { color: colors.muted, lineHeight: 23 },
   backRow: { alignItems: "center", paddingBottom: spacing.xl },
 });

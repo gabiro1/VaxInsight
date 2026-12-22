@@ -1,10 +1,10 @@
 {
   "name": "VaxInfo-mobile",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "start": "expo start",
+    "start": "powershell -NoProfile -ExecutionPolicy Bypass -File ..\\tools\\start-mobile.ps1",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

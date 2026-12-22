@@ -1,3 +1,4 @@
+import { AnswerReview, reviewLabels } from "./AnswerReview";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -21,6 +22,7 @@ import { formatDate, workflowError, questionStatusLabel } from "../utils/errors"
 import { ScreenHeader } from "../components/ScreenPrimitives";
 
 import { AssistantSections } from "./AssistantSections";
+import { hideSourceReferences } from "../utils/assistantSections";
 
 export function QuestionDetailScreen({ navigation, route }) {
   const { language, t } = useLanguage();
@@ -39,7 +41,7 @@ export function QuestionDetailScreen({ navigation, route }) {
     setLoading(true);
     setError("");
     try {
-      if (initialDetail) {
+      if (initialDetail && guest) {
         setDetail(initialDetail);
       } else {
         const result = guest
@@ -105,7 +107,7 @@ export function QuestionDetailScreen({ navigation, route }) {
         <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.questionDetails} />
 
         <View style={styles.intro}>
-          <StatusPill label={questionStatusLabel(question.status, t)} tone={question.status === "responded" ? "success" : "accent"} />
+          <StatusPill label={detail.reviewed_at ? (reviewLabels[language] || reviewLabels.en)[0] : questionStatusLabel(question.status, t)} tone={detail.reviewed_at || question.status === "responded" ? "success" : "accent"} />
         </View>
 
         {error ? <InlineNotice message={error} /> : null}
@@ -121,6 +123,7 @@ export function QuestionDetailScreen({ navigation, route }) {
           </AppText>
         </View>
 
+        {guest && detail.review_receipt ? <AnswerReview detail={detail}/> : null}
         {!guest && question.mode === "private_human" && <AppText>{humanCopy(language).audience}</AppText>}
         {!guest && question.mode !== "private_human" && (visibleAnalysis || user) ? (
           <>
@@ -133,6 +136,7 @@ export function QuestionDetailScreen({ navigation, route }) {
                 <>
                   <AppText variant="card">{t.aiAnswer}</AppText>
                   <AssistantSections style={styles.answer} answer={visibleAnalysis.answer} />
+                  <AnswerReview key={visibleAnalysis.id} detail={detail}/>
                   {visibleAnalysis.category ? (
                     <AppText style={styles.meta}>
                       {t.aiCategory}: {visibleAnalysis.category}
@@ -141,12 +145,12 @@ export function QuestionDetailScreen({ navigation, route }) {
                   {visibleAnalysis.explanation ? (
                     <View style={styles.explanation}>
                       <AppText style={styles.label}>{t.aiExplanation}</AppText>
-                      <AppText style={styles.body}>{visibleAnalysis.explanation}</AppText>
+                      <AppText style={styles.body}>{hideSourceReferences(visibleAnalysis.explanation)}</AppText>
                     </View>
                   ) : null}
                   {visibleAnalysis.limitations ? (
                     <AppText style={styles.limitations}>
-                      {t.aiLimitations}: {visibleAnalysis.limitations}
+                      {t.aiLimitations}: {hideSourceReferences(visibleAnalysis.limitations)}
                     </AppText>
                   ) : null}
                 </>
@@ -183,7 +187,8 @@ export function QuestionDetailScreen({ navigation, route }) {
           <AppText variant="section">{t.professionalAnswer}</AppText>
         </View>
         <View style={styles.professionalCard}>
-          {!guest && question.mode === "private_human" ? <>
+          {guest && detail.review_receipt ? <AnswerReview detail={detail}/> : null}
+        {!guest && question.mode === "private_human" ? <>
             <AppText>{detail.private_answer || humanCopy(language).pending}</AppText>
             {detail.private_answer && detail.expert_supplied_citations?.length > 0 && <>
               <AppText variant="card">{answerLabels(language).references}</AppText>
@@ -208,6 +213,14 @@ export function QuestionDetailScreen({ navigation, route }) {
             </>
           )}
         </View>
+        {question.mode === "legacy" && detail.review_notes?.length ? (
+          <View style={styles.askerNoteCard}>
+            <AppText variant="card">{t.expertNoteToAsker}</AppText>
+            {detail.review_notes.map((item) => (
+              <AppText key={item.id} style={styles.body}>{item.note}</AppText>
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -258,6 +271,13 @@ const createStyles = (colors) => StyleSheet.create({
     gap: spacing.md,
     borderLeftWidth: 4,
     borderLeftColor: colors.success,
+    ...getShadows(colors).card,
+  },
+  askerNoteCard: {
+    padding: spacing.lg,
+    borderRadius: radii.lg,
+    backgroundColor: colors.orangeLight,
+    gap: spacing.md,
     ...getShadows(colors).card,
   },
   answerHeading: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

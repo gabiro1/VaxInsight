@@ -93,6 +93,11 @@ function Workspace({ role, request, c, navigation }) {
   function sourceField(index, field, value) {
     setSources(rows => rows.map((row, i) => i === index ? { ...row, [field]: value } : row));
   }
+  function narrativePreview(value) {
+    const text = String(value || "").trim().replace(/\s+/g, " ");
+    if (!text) return c.narrative;
+    return text.length > 180 ? `${text.slice(0, 177)}…` : text;
+  }
   const button = (label, fn, key = label) => <SecondaryButton key={key} label={label} disabled={busy} onPress={fn} />;
   const controls = item && page ? actions(role, page.state, page.can_resolve) : [];
   return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 84, gap: 12 }}>
@@ -101,10 +106,10 @@ function Workspace({ role, request, c, navigation }) {
     {!page && (error ? button(c.retry, () => open()) : <AppText>{c.loading}</AppText>)}
     {page && !item && <>
       {!page.items.length && <AppText>{c.empty}</AppText>}
-      {page.items.map(row => button(row.reference + " · " + (c.states[row.state] || c.unassigned), () => open(row), row.id))}
+      {page.items.map(row => button(narrativePreview(row.narrative) + "\n" + (c.states[row.state] || c.unassigned), () => open(row), row.id))}
     </>}
     {page && item && <>
-      <AppText variant="section">{item.reference} · {c.revision} {page.version} · {c.states[page.state] || c.unassigned}</AppText>
+      <AppText variant="section">{c.narrative} · {c.states[page.state] || c.unassigned}</AppText>
       {manager && controls.length > 0 && <>
         <AppText>{c.assignHelp}</AppText>
         {!page.items.length && <AppText>{c.noStaff}</AppText>}

@@ -26,7 +26,7 @@ def latest(db, narrative_id):
 
 
 def load_work(db, narrative_id, *, lock=False):
-    query = select(Narrative).where(Narrative.id == narrative_id, Narrative.is_guest.is_(False))
+    query = select(Narrative).where(Narrative.id == narrative_id)
     if lock:
         query = query.with_for_update().execution_options(populate_existing=True)
     narrative = db.scalar(query)
@@ -37,10 +37,9 @@ def load_work(db, narrative_id, *, lock=False):
 
 def require_assignee(actor, narrative, current, role):
     require_active_role(actor, role)
-    if current is None:
-        raise HTTPException(404, "Fact-check unavailable")
-    assigned = current.chw_id if role == UserRole.CHW else current.expert_id
-    if actor.id == narrative.submitted_by_id or actor.id != assigned:
+    if role == UserRole.CHW:
+        return
+    if current is None or current.state == "draft":
         raise HTTPException(404, "Fact-check unavailable")
 
 
@@ -77,8 +76,8 @@ def assign(db: Session, actor, narrative_id, data):
 
 def eligible_approval(actor, narrative, current):
     return (current.state == "approved" and current.narrative_version == narrative.version
-            and current.expert_id == actor.id and current.chw_id != actor.id
-            and narrative.submitted_by_id != actor.id and has_permission(actor, Permission.NARRATIVE_REVIEW))
+            and is_active_account(actor) and actor.role == UserRole.REVIEWER
+            and has_permission(actor, Permission.NARRATIVE_REVIEW))
 
 
 def resolve(db, actor, narrative_id, data):
@@ -96,6 +95,21 @@ def resolve(db, actor, narrative_id, data):
 def staff_detail(db, actor, narrative_id):
     narrative, current = load_work(db, narrative_id)
     role = UserRole.CHW if getattr(actor, "role", None) == UserRole.CHW else UserRole.REVIEWER
+    if role == UserRole.CHW and current is None:
+        current = FactCheckRevision(
+            narrative_id=narrative.id,
+            version=1,
+            narrative_version=narrative.version,
+            state="draft",
+            chw_id=actor.id,
+            expert_id=None,
+            actor_id=actor.id,
+            response="",
+            sources=[],
+        )
+        db.add(current)
+        db.commit()
+        db.refresh(current)
     require_assignee(actor, narrative, current, role)
     if role == UserRole.REVIEWER and current.state == "draft":
         raise HTTPException(404, "No submitted revision")
@@ -108,27 +122,30 @@ def staff_detail(db, actor, narrative_id):
 
 def edit(db, actor, narrative_id, data, *, submit=False):
     narrative, current = load_work(db, narrative_id, lock=True)
-    require_assignee(actor, narrative, current, UserRole.CHW)
-    if current.state not in {"draft", "returned"} or narrative.version != current.narrative_version:
+    require_active_role(actor, UserRole.CHW)
+    if current is not None and (current.state not in {"draft", "returned"}
+                                or narrative.version != current.narrative_version):
+        conflict()
+    if current is None and data.expected_version != 0:
         conflict()
     return append(db, actor, narrative, current, data.expected_version, "submitted" if submit else "draft",
-                  chw_id=current.chw_id, expert_id=current.expert_id, response=data.response,
+                  chw_id=actor.id, expert_id=current.expert_id if current else None, response=data.response,
                   sources=[source.model_dump(mode="json") for source in data.sources])
 
 
 def decide(db, actor, narrative_id, data):
     narrative, current = load_work(db, narrative_id, lock=True)
-    require_assignee(actor, narrative, current, UserRole.REVIEWER)
-    if (current.state != "submitted" or actor.id in {current.actor_id, current.chw_id}
+    require_active_role(actor, UserRole.REVIEWER)
+    if (current is None or current.state != "submitted"
             or narrative.version != current.narrative_version):
         conflict()
     return append(db, actor, narrative, current, data.expected_version, data.state,
-                  chw_id=current.chw_id, expert_id=current.expert_id, response=current.response,
+                  chw_id=current.chw_id, expert_id=actor.id, response=current.response,
                   sources=current.sources, reason=data.internal_reason)
 
 
 def visible_approval_conditions(owner_id):
-    return (Narrative.submitted_by_id == owner_id, Narrative.is_guest.is_(False),
+    return (Narrative.submitted_by_id == owner_id,
             FactCheckRevision.state == "approved",
             FactCheckRevision.narrative_version == Narrative.version)
 

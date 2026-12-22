@@ -52,13 +52,17 @@ class QuestionCreate(BaseModel):
         return _question_text(value, max_length=255) if value is not None else None
 
 
+class AssistantQuestionCreate(QuestionCreate):
+    language: Literal["rw", "en", "fr"]
+
+
 class VaccineQuestionResponse(BaseModel):
     mode: Literal["legacy", "private_human"] = "legacy"
     id: UUID
     asked_by_user_id: UUID | None
     is_guest: bool
     content: str
-    language: Literal["rw", "en"]
+    language: Literal["rw", "en", "fr"]
     topic: str | None
     status: QuestionStatus
     created_at: datetime
@@ -88,6 +92,7 @@ class QuestionAnalysisResponse(BaseModel):
 
 class ProfessionalResponseCreate(BaseModel):
     response: str = Field(min_length=1, max_length=10_000)
+    review_notes: str | None = Field(default=None, max_length=10_000)
 
     model_config = ConfigDict(extra="forbid")
 
@@ -95,6 +100,31 @@ class ProfessionalResponseCreate(BaseModel):
     @classmethod
     def normalize_response(cls, value: str) -> str:
         return _question_text(value, max_length=10_000)
+
+    @field_validator("review_notes")
+    @classmethod
+    def normalize_review_notes(cls, value: str | None) -> str | None:
+        return _question_text(value, max_length=10_000) if value is not None else None
+
+
+class AnswerNoteCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    note: str = Field(min_length=1, max_length=10_000)
+
+    @field_validator("note")
+    @classmethod
+    def normalize_note(cls, value: str) -> str:
+        return _question_text(value, max_length=10_000)
+
+
+class QuestionReviewNoteResponse(BaseModel):
+    analysis_id: UUID | None = None
+    id: UUID
+    question_id: UUID
+    note: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ExpertCitation(Source):
@@ -134,6 +164,9 @@ class ProfessionalResponseResponse(BaseModel):
 class QuestionDetailResponse(BaseModel):
     private_answer: str | None = None
     expert_supplied_citations: list[ExpertCitation] = Field(default_factory=list)
+    reviewed_at: datetime | None = None
+    answer_notes: list[QuestionReviewNoteResponse] = Field(default_factory=list)
+    review_notes: list[QuestionReviewNoteResponse] = Field(default_factory=list)
     question: VaccineQuestionResponse
     latest_analysis: QuestionAnalysisResponse | None
     latest_professional_response: ProfessionalResponseResponse | None
@@ -152,7 +185,7 @@ class PublicQuestionResponse(BaseModel):
 
     id: UUID
     content: str
-    language: Literal["rw", "en"]
+    language: Literal["rw", "en", "fr"]
     topic: str | None
     status: QuestionStatus
     created_at: datetime
@@ -202,3 +235,20 @@ class GuestQuestionSubmissionResponse(BaseModel):
     question: PublicQuestionResponse
     latest_analysis: PublicQuestionAnalysisResponse | None = None
     latest_professional_response: PublicProfessionalResponseResponse | None = None
+
+
+    review_receipt: UUID | None = None
+
+
+class GuestReviewLookup(BaseModel):
+    receipt: UUID
+
+
+class GuestAnswerNote(BaseModel):
+    note: str
+    created_at: datetime
+
+
+class GuestReviewStatus(BaseModel):
+    reviewed_at: datetime | None
+    answer_notes: list[GuestAnswerNote]

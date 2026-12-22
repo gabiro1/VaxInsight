@@ -61,8 +61,9 @@ class NarrativeAssignment(Base):
             "status",
         ),
         Index(
-            "uq_narrative_assignments_active_narrative",
+            "uq_narrative_assignments_active_reviewer",
             "narrative_id",
+            "reviewer_id",
             unique=True,
             postgresql_where=text("status = 'active'"),
             sqlite_where=text("status = 'active'"),
@@ -84,10 +85,10 @@ class NarrativeAssignment(Base):
         ForeignKey("users.id"),
         nullable=False,
     )
-    assigned_by_user_id: Mapped[uuid.UUID] = mapped_column(
+    assigned_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("users.id"),
-        nullable=False,
+        nullable=True,
     )
     status: Mapped[str] = mapped_column(
         String(32),

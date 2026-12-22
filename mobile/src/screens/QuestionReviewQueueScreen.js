@@ -1,3 +1,4 @@
+import { reviewLabels } from "./AnswerReview";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
@@ -18,7 +19,7 @@ import { ScreenHeader } from "../components/ScreenPrimitives";
 import { getErrorMessage, questionStatusLabel } from "../utils/errors";
 
 export function QuestionReviewQueueScreen({ navigation }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { authenticatedRequest, user } = useAuth();
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -74,9 +75,9 @@ export function QuestionReviewQueueScreen({ navigation }) {
         }
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.professionalQuestionQueue} />
+        <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.aiReviewQueueTitle} />
         <View style={styles.intro}>
-          <AppText style={styles.description}>{t.professionalQuestionQueueIntro}</AppText>
+          <AppText style={styles.description}>{t.aiReviewQueueIntro}</AppText>
         </View>
         {error && items.length ? <InlineNotice message={error} /> : null}
         {error && !items.length ? (
@@ -119,7 +120,7 @@ export function QuestionReviewQueueScreen({ navigation }) {
               </AppText>
               <AppText style={styles.meta}>
                 {item.latest_analysis?.status === "ready"
-                  ? t.aiGenerated
+                  ? (reviewLabels[language] || reviewLabels.en)[item.reviewed_at ? 0 : 1]
                   : t.aiUnavailableTitle}
               </AppText>
             </Pressable>

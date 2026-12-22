@@ -6,9 +6,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { formatDate, getErrorMessage, reviewStatusLabel } from "../utils/errors";
-import { humanCopy, mayReview } from "../utils/humanQuestions";
 import { privateCopy, staffRole } from "../utils/privateFactCheck";
 import { useAuth } from "../context/AuthContext";
+import { faqCopy } from "../utils/faq";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
@@ -16,7 +16,7 @@ import { AppText } from "../components/AppText";
 import { EmptyState, ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
-import { SecondaryButton, TextButton } from "../components/PrimaryButton";
+import { SecondaryButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
 import { ScreenHeader } from "../components/ScreenPrimitives";
 
@@ -99,7 +99,7 @@ export function ReviewQueueScreen({ navigation }) {
       >
         <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.reviewQueue} />
         <View style={styles.intro}>
-          {mayReview(user) && <SecondaryButton label={humanCopy(language).queue} onPress={() => navigation.navigate("HumanQueue")} />}
+          {user?.role === "reviewer" && <SecondaryButton label={faqCopy(language).review} onPress={() => navigation.navigate("ReviewFaqs")} />}
           {staffRole(user) && <SecondaryButton label={privateCopy(language).title} onPress={() => navigation.navigate("PrivateFactChecks")} />}
           <AppText style={styles.description}>{t.reviewQueueIntro}</AppText>
           {totalPages > 1 ? <AppText style={styles.pageLabel}>{t.pageOf.replace("{page}", page).replace("{total}", totalPages)}</AppText> : null}

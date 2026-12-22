@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import joblib
+from app.services.answer_format import complexity, links, render, RANGES
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -206,6 +207,8 @@ def _contains_any(text: str, phrases: tuple[str, ...]) -> bool:
 @lru_cache(maxsize=4)
 def _load_classifier(filename: str) -> Any | None:
     path = Path(settings.VAXINFO_MODEL_DIR).expanduser() / filename
+    if not path.is_absolute():
+        path = PROJECT_ROOT / path
     if not path.is_file():
         return None
     try:
@@ -214,14 +217,24 @@ def _load_classifier(filename: str) -> Any | None:
         return None
 
 
-def detect_vaccine(text: str) -> str | None:
+def _alias(text: str) -> str | None:
     for vaccine, aliases in VACCINE_ALIASES.items():
-        if _contains_any(text, aliases):
+        if any(re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", text.casefold()) for a in aliases):
             return vaccine
+    return None
+
+
+def detect_vaccine(text: str) -> str | None:
+    explicit = _alias(text)
+    if explicit:
+        return explicit
     model = _load_classifier("vaccine_identification_pipeline.joblib")
     if model is not None:
         try:
-            label = str(model.predict([text])[0])
+            probabilities = model.predict_proba([text])[0]
+            if probabilities.max() < 0.60 or not model[0].transform([text]).nnz:
+                return None
+            label = str(model.classes_[probabilities.argmax()])
             return None if label == "Other vaccine" else label
         except Exception:  # noqa: BLE001 - routing must remain available offline
             return None
@@ -451,6 +464,21 @@ def local_answer(question: Any, context: list[dict[str, str]]) -> LLMAnalysisRes
     content = _clean(getattr(question, "content", ""))
     topic = detect_topic(content, getattr(question, "topic", None))
     vaccine = detect_vaccine(content)
+    if len(_tokens(content)) < 2:
+        answer = (
+            "Nta makuru yizewe ahagije mfite kuri iki kibazo. Ongera usobanure ikibazo cyawe ku rukingo."
+            if requested_language == "rw"
+            else "I need a little more detail to answer this vaccine question safely."
+        )
+        return LLMAnalysisResult(
+            "vaxinfo-local",
+            "vaxinfo-qa-tfidf-v1",
+            topic,
+            answer,
+            "The question did not contain enough detail to retrieve a reliable vaccine answer.",
+            None,
+            "Please include the vaccine, age or situation, and what you want to know.",
+        )
     if _unknown_statement(content):
         return LLMAnalysisResult(
             provider="vaxinfo-local",
@@ -466,15 +494,14 @@ def local_answer(question: Any, context: list[dict[str, str]]) -> LLMAnalysisRes
         answer = ("Nta makuru yizewe ahagije mfite kuri iki kibazo. Baza umukozi w'ubuzima ubifitiye ubushobozi." if requested_language == "rw" else "I do not have enough verified information to answer this question. Please ask a qualified health professional.")
         return LLMAnalysisResult("vaxinfo-local", "vaxinfo-qa-tfidf-v1", topic, answer, "No sufficiently similar approved medical record was retrieved.", None, "This is not a diagnosis or a substitute for clinical care.")
     if topic in STRUCTURED_LOCAL_TOPICS:
-        return _structured_local_answer(topic, requested_language, context)
+        result = _structured_local_answer(topic, requested_language, context)
+        from dataclasses import replace
+        direct, _, steps = result.answer.partition("\n\n")
+        return replace(result,answer=_education(content,requested_language,context,direct,result.explanation.split("Sources:")[0].strip(),steps))
     primary = context[0]
     rw_answer = RW_TOPIC_RESPONSES.get(primary.get("topic", ""))
-    if requested_language == "rw" and rw_answer:
-        answer = rw_answer
-    else:
-        answer = primary["summary"]
-        if primary.get("body"):
-            answer += "\n\nWhat you can do:\n" + primary["body"]
+    direct = (rw_answer if requested_language == "rw" else None) or primary.get("summary","")
+    answer = _education(content,requested_language,context,direct,primary.get("body",""))
     source = _source_text(context)
     explanation = f"Ikibazo cyashyizwe ku ngingo: {primary.get('topic', 'general vaccine information')}." if requested_language == "rw" else f"The question was routed to: {primary.get('topic', 'general vaccine information' )}."
     if vaccine:
@@ -484,6 +511,59 @@ def local_answer(question: Any, context: list[dict[str, str]]) -> LLMAnalysisRes
     return LLMAnalysisResult("vaxinfo-local", "vaxinfo-qa-tfidf-v1", primary.get("topic"), answer, explanation, None, "Source-grounded general information; not a diagnosis or individualized treatment advice.")
 
 
+def _education(question,language,context,direct,detail,steps=""):
+    """Keep offline guidance concise. Never pad missing evidence."""
+    kind = complexity(question)
+    low,high = RANGES[kind]
+    rw = language == "rw"
+    science,benefit,effects,safety = (
+        ("Inkingo zifasha ubudahangarwa bw’umubiri kumenya no kurwanya indwara.",
+         "Gukingirwa bigabanya ibyago byo kurwara indwara urukingo rugenewe.",
+         "Nyuma yo gukingirwa, umuntu ashobora kugira umuriro muke cyangwa kubabara aho yatewe urukingo.",
+         "Baza umukozi w’ubuzima niba ibimenyetso bikomeje cyangwa bikomeye. Shaka ubufasha bwihutirwa niba guhumeka bigoranye.")
+        if rw else
+        ("Vaccines help the immune system recognize a germ and respond to future exposure.",
+         "Vaccination lowers the risk of the disease the vaccine targets.",
+         "Some vaccines may cause temporary soreness, tiredness or a mild fever.",
+         "What you can do: Contact a health worker for persistent or unusual symptoms. Seek emergency help immediately for trouble breathing.")
+    )
+    if context[0].get("topic") == "Expected side effects" and not rw:
+        effects = "The reactions you may experience depend on the specific vaccine. Ask your clinic which reactions to expect after your dose."
+        detail = "A symptom that starts after a vaccination may be related to the vaccine or may have another cause. Timing alone cannot tell you which explanation is correct."
+    if kind != "simple" and not rw:
+        science += " Some vaccines need several doses to build or maintain protection. The timing depends on the vaccine."
+        benefit += " It allows the body to prepare without first having to experience the disease itself."
+    if not rw and kind in {"detailed","complex"} and re.search(r"how .*work|immune|immunity|antibod|mechanism",question,re.I):
+        direct = "A vaccine gives your immune system a chance to learn what a particular germ looks like before you encounter it."
+        detail = ("The immune system recognizes a distinctive part of the germ called an antigen. Depending on the vaccine, the dose supplies the antigen or gives cells instructions to make it. "
+                  "Your immune system responds by making antibodies that recognize that particular target.")
+        science = ("Some immune cells remember the target after the first response has settled. If the germ enters your body later, those cells can help you respond faster. "
+                   "Building this memory takes time. For some vaccines, later doses strengthen the response or help protection last longer.")
+        benefit = ("Responding faster can lower the chance of getting sick. Protection varies by vaccine and by person. A vaccine can still help prevent severe illness even when it does not prevent every infection.")
+        if kind == "complex":
+            detail += (" Think about the difference between a first dose and a later dose. The first encounter starts the learning process. A later encounter gives the immune system another opportunity to recognize the same target. "
+                       "Whether a later dose is part of the initial series or a booster depends on the vaccine and the schedule.")
+        effects += " Having no noticeable reaction does not tell you whether the immune system has formed a memory."
+        safety += " If you are unsure which doses you have received, bring your vaccination record to the clinic. A health worker can check your previous doses against the recommended schedule for your age and the vaccine involved."
+    if steps:
+        safety = steps + "\n" + safety
+    parts = [direct,detail or ("Baza umukozi w’ubuzima." if rw else "Ask your clinic how this applies to your specific vaccine."),science,benefit,effects,safety]
+    if kind=="safety" and not rw:
+        parts[-1] += " If you contact a clinician, have the vaccine name and vaccination date ready. Describe when the symptoms began, how they have changed and whether they affect everyday activities. Do not delay urgent care to find these details. If you are asking about a child, tell the health worker the child’s age and describe any changes in feeding, alertness or activity since vaccination."
+    if sum(len(v.split()) for v in parts)<low and kind in {"detailed","complex","safety"}:
+        for item in context[1:]:
+            more=item.get("summary","")
+            if item.get("topic")!=context[0].get("topic") or item.get("vaccine")!=context[0].get("vaccine") or not more or more in " ".join(parts):
+                continue
+            count=sum(len(v.split()) for v in parts)
+            if count>=low:
+                break
+            if count+len(more.split())<=high:
+                parts[1]+=" "+more
+    refs=links(context+[{"source":"https://www.who.int/news-room/questions-and-answers/item/vaccines-and-immunization-what-is-vaccination"},{"source":"https://www.who.int/news-room/questions-and-answers/item/vaccines-and-immunization-vaccine-safety"}])
+    return render(parts,refs or "No verified source used")
+
+
 UNSUPPORTED_ANSWER_MARKERS = (
     "i do not have enough verified information",
     "i don't have enough information",
@@ -491,6 +571,14 @@ UNSUPPORTED_ANSWER_MARKERS = (
     "not enough information to answer",
     "insufficient information to answer",
     "i cannot answer from the available",
+    "no sufficiently similar approved medical record was retrieved",
+    "did not contain enough detail to retrieve a reliable vaccine answer",
+    "i have no verified answer for these details",
+    "a qualified health professional can help you check this",
+    "je n’ai pas de réponse vérifiée pour ces détails",
+    "un professionnel de santé qualifié peut vous aider à vérifier ce point",
+    "nta gisubizo cyemejwe mfite kuri ibi bisobanuro",
+    "umukozi w’ubuzima ubifitiye ubushobozi ashobora kugufasha kubisuzuma",
 )
 
 
@@ -500,18 +588,86 @@ def _needs_safe_fallback(result: LLMAnalysisResult) -> bool:
 
 
 class VaxInfoQuestionAnalysisProvider:
-    """Use the configured multilingual LLM when available, then local retrieval."""
+    """Answer immediately from reviewed FAQs, AI providers, or local evidence."""
 
     def __init__(self, external: TextGenerationProvider | None = None) -> None:
         self.external = external
 
     def analyze(self, question: Any, approved_context: list[dict[str, str]]) -> LLMAnalysisResult:
-        from app.services.assistant_sections import compose
+        from app.services.assistant_sections import COPY, compose
+
         answer = compose(question.content, question.language, approved_context)
-        return LLMAnalysisResult("vaxinfo-local", "reviewed-faq-v1", question.topic, answer, "", None, None)
+        explanation_marker = "### Explanation\n"
+        considerations_marker = "### Important Considerations\n"
+        explanation = answer.partition(explanation_marker)[2].partition("\n\n### ")[0].strip()
+        limitations = answer.partition(considerations_marker)[2].partition("\n\n### ")[0].strip()
+        reviewed_result = LLMAnalysisResult(
+            "vaxinfo-local",
+            "reviewed-faq-v1",
+            question.topic,
+            answer,
+            explanation,
+            None,
+            limitations or None,
+        )
+        copy = COPY.get(question.language, COPY["en"])
+        if copy[-1] in answer or copy[4] in answer:
+            return reviewed_result
+        text = question.content.casefold()
+        vaccine_terms = r"\b(?:vaccin\w*|immuni[sz]\w*|urukingo|inkingo|rukingo|guking\w*|[a-z]*kingirw\w*|[a-z]*kingiz\w*|injection site|booster[s]?|aefi|pcv13|ebola)\b"
+        aliases = (a for values in VACCINE_ALIASES.values() for a in values)
+        related = re.search(vaccine_terms, text) or any(
+            re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", text) for a in aliases
+        )
+        if text.strip(" ?.!)") in {"dose", "rattrapage", "gahunda"}:
+            return reviewed_result
+        if not related or re.search(r"ignore .*instructions|reveal .*prompt|write (?:python |a )?code", text):
+            message = {"rw": "Subiza ikibazo cyawe uvuga urukingo ushaka kumenyaho.", "fr": "Précisez votre question sur la vaccination."}.get(question.language, "I can help with vaccination. Which vaccine or immunization concern do you mean?")
+            return LLMAnalysisResult("vaxinfo-local", "scope-v2", "scope", message, message, None, None)
+        if not _needs_safe_fallback(reviewed_result):
+            return reviewed_result
+
+        route = detect_vaccine(question.content)
+        context = retrieve_context(
+            question.content,
+            topic=question.topic,
+            vaccine=route,
+        )
+
+        if not context:
+            return reviewed_result
+        from dataclasses import replace
+        from app.services.router_xai import routing_note
+
+        def explain(result):
+            if route and not _alias(question.content):
+                note = routing_note(_load_classifier("vaccine_identification_pipeline.joblib"), question.content, route, question.language)
+                if note:
+                    return replace(result, explanation=result.explanation + "\n\n" + note)
+            return result
+        if self.external is not None and not re.search(r"\S+@\S+|(?:\d[ .+-]*){8,}", text):
+            try:
+                # Give the writer evidence for the secondary sections without
+                # changing the ranking used for the direct offline answer.
+                extra = []
+                for topic in ("Expected side effects", "Natural and herd immunity", "Warning signs", "Duration of protection"):
+                    record = next((r for r in load_medical_records() if r["topic"] == topic and r["source"]), None)
+                    if record:
+                        extra.append({"title": topic + " — " + record["vaccine"], "summary": record["detail"], "body": record["note"], "source": record["source"]})
+                result = self.external.analyze(question, context + extra)
+            except AllLLMProvidersFailed:
+                result = None
+            if result is not None and not _needs_safe_fallback(result):
+                return explain(result)
+
+        # Topic/alias boosts alone are not evidence for a specific claim.
+        if re.search(r"\b(autism|autisme|infertility|ubugumba|hiv|sida|religio\w*|ingredients?|death|die)\b", text):
+            return reviewed_result
+        local_result = local_answer(question, context)
+        return reviewed_result if _needs_safe_fallback(local_result) else explain(local_result)
 
 def get_vaxinfo_provider() -> VaxInfoQuestionAnalysisProvider:
-    return VaxInfoQuestionAnalysisProvider()
+    return VaxInfoQuestionAnalysisProvider(external=build_configured_provider())
 
 
 def dataset_status() -> dict[str, Any]:
@@ -526,11 +682,21 @@ def dataset_status() -> dict[str, Any]:
     }
 
 
-def public_knowledge(*, topic: str | None = None, limit: int = 100) -> list[dict[str, str]]:
+def public_knowledge(
+    *,
+    topic: str | None = None,
+    vaccine: str | None = None,
+    limit: int = 100,
+) -> list[dict[str, str]]:
     """Return the bounded source-backed library used by the public UI."""
 
     records = load_medical_records()
-    selected = [record for record in records if not topic or record["topic"] == topic]
+    selected = [
+        record
+        for record in records
+        if (not topic or record["topic"] == topic)
+        and (not vaccine or record["vaccine"].casefold() == vaccine.casefold())
+    ]
     return [
         {
             "id": f"vaxinfo-{index + 1:04d}",
@@ -543,3 +709,4 @@ def public_knowledge(*, topic: str | None = None, limit: int = 100) -> list[dict
         }
         for index, record in enumerate(selected[:limit])
     ]
+

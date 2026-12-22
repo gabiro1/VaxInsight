@@ -28,6 +28,7 @@ from app.models.questions import (
     ProfessionalResponseStatus,
     QuestionAnalysis,
     QuestionAnalysisStatus,
+    QuestionReviewNote,
     QuestionStatus,
     VaccineQuestion,
 )
@@ -70,6 +71,7 @@ __all__ = [
     "ProfessionalResponseStatus",
     "QuestionAnalysis",
     "QuestionAnalysisStatus",
+    "QuestionReviewNote",
     "QuestionStatus",
     "RateLimitBucket",
     "RefreshSession",

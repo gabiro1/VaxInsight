@@ -14,6 +14,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { AppText } from "./AppText";
 import { getShadows, radii, spacing, typography } from "../theme/tokens";
@@ -44,6 +45,7 @@ export function RadialMoreMenu({
   actions,
   anchor,
   colors,
+  dropup = false,
   onAction,
   onRequestClose,
   t,
@@ -57,15 +59,22 @@ export function RadialMoreMenu({
   const animation = useRef(null);
   const onActionRef = useRef(onAction);
   const menuProgress = useRef(new Animated.Value(0)).current;
-  const itemProgress = useRef(
-    RADIAL_MORE_ACTIONS.map(() => new Animated.Value(0)),
-  ).current;
+  const itemProgressRef = useRef([]);
+  if (itemProgressRef.current.length !== actions.length) {
+    itemProgressRef.current = actions.map(
+      (_, index) => itemProgressRef.current[index] || new Animated.Value(0),
+    );
+  }
+  const itemProgress = itemProgressRef.current;
   const styles = createStyles(colors);
 
   onActionRef.current = onAction;
 
   const radialRadius = Math.min(108, Math.max(68, width * 0.22));
   const offsets = ANGLES.map((angle) => getOffset(angle, radialRadius));
+  const dropupWidth = Math.min(312, width - 32);
+  const dropupItemHeight = 52;
+  const dropupHeight = actions.length * dropupItemHeight + spacing.sm;
 
   useEffect(() => {
     animation.current?.stop();
@@ -194,15 +203,24 @@ export function RadialMoreMenu({
               <Animated.View
                 key={action.id}
                 style={[
-                  styles.actionPosition,
+                  dropup ? styles.dropupActionPosition : styles.actionPosition,
                   {
-                    left: anchor.x - ITEM_SIZE / 2,
+                    left: dropup
+                      ? Math.max(16, Math.min(width - dropupWidth - 16, anchor.x - dropupWidth / 2))
+                      : anchor.x - ITEM_SIZE / 2,
                     opacity: progress,
-                    top: anchor.y - ITEM_SIZE / 2,
+                    top: dropup
+                      ? Math.max(16, anchor.y - dropupHeight - CENTER_SIZE / 2) + index * dropupItemHeight
+                      : anchor.y - ITEM_SIZE / 2,
+                    width: dropup ? dropupWidth : ITEM_SIZE,
                     transform: [
-                      { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, offset.x] }) },
-                      { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [0, offset.y] }) },
-                      { scale: progress.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0.72, 1.08, highlighted ? 1.08 : 1] }) },
+                      ...(dropup
+                        ? [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }]
+                        : [
+                            { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, offset.x] }) },
+                            { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [0, offset.y] }) },
+                          ]),
+                      { scale: progress.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0.92, 1.02, highlighted ? 1.02 : 1] }) },
                     ],
                   },
                 ]}
@@ -219,7 +237,7 @@ export function RadialMoreMenu({
                   onPressIn={() => setPressedId(action.id)}
                   onPressOut={() => setPressedId(null)}
                   style={({ pressed }) => [
-                    styles.actionButton,
+                    dropup ? styles.dropupActionButton : styles.actionButton,
                     {
                       backgroundColor: highlighted
                         ? colors.primaryAccent
@@ -231,12 +249,24 @@ export function RadialMoreMenu({
                     pressed && styles.actionPressed,
                   ]}
                 >
-                  <Icon
-                    color={highlighted ? colors.primaryButtonText : colors.primaryAccent}
-                    size={22}
-                    strokeWidth={2.1}
-                  />
-                  {highlighted ? (
+                  {Icon ? (
+                    <Icon
+                      color={highlighted ? colors.primaryButtonText : colors.primaryAccent}
+                      size={22}
+                      strokeWidth={2.1}
+                    />
+                  ) : (
+                    <Ionicons
+                      color={highlighted ? colors.primaryButtonText : colors.primaryAccent}
+                      name={action.icon}
+                      size={22}
+                    />
+                  )}
+                  {dropup ? (
+                    <AppText style={[styles.dropupActionLabel, { color: highlighted ? colors.primaryButtonText : colors.primaryText }]}>
+                      {action.label}
+                    </AppText>
+                  ) : highlighted ? (
                     <View
                       pointerEvents="none"
                       style={[styles.tooltip, { backgroundColor: colors.navigationBackground }]}
@@ -279,6 +309,10 @@ const createStyles = (colors) => StyleSheet.create({
     width: ITEM_SIZE,
     height: ITEM_SIZE,
   },
+  dropupActionPosition: {
+    position: "absolute",
+    height: ITEM_SIZE,
+  },
   actionButton: {
     width: ITEM_SIZE,
     height: ITEM_SIZE,
@@ -289,6 +323,23 @@ const createStyles = (colors) => StyleSheet.create({
     ...getShadows(colors).card,
   },
   actionPressed: { transform: [{ scale: 0.94 }] },
+  dropupActionButton: {
+    width: "100%",
+    height: ITEM_SIZE,
+    paddingHorizontal: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    gap: spacing.sm,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    ...getShadows(colors).card,
+  },
+  dropupActionLabel: {
+    flex: 1,
+    fontFamily: typography.family.bodySemibold,
+    fontSize: typography.size.small,
+  },
   tooltip: {
     position: "absolute",
     bottom: ITEM_SIZE + spacing.xs,

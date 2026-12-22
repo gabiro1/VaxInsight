@@ -21,13 +21,15 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const contentId = route?.params?.contentId;
+  const knowledge = route?.params?.knowledge;
   const [item, setItem] = useState(null);
+  const [knowledgeEntries, setKnowledgeEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [linkError, setLinkError] = useState("");
 
   const load = useCallback(async () => {
-    if (!contentId) {
+    if (!contentId && !knowledge) {
       setError(t.notFound);
       setLoading(false);
       return;
@@ -35,14 +37,40 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
     setLoading(true);
     setError("");
     try {
-      const result = await api.getVaccineContent(contentId);
-      setItem(result);
+      if (knowledge) {
+        const entries = await api.listVaxInfoKnowledge({
+          topic: knowledge.topic,
+          vaccine: knowledge.vaccine,
+        });
+        const rows = entries?.length ? entries : [knowledge];
+        const firstSource = (rows[0]?.source_urls || "").split("|")[0].trim();
+        setKnowledgeEntries(rows);
+        setItem({
+          id: knowledge.id,
+          title: `${knowledge.topic}: ${knowledge.vaccine}`,
+          category: knowledge.topic,
+          summary: "Detailed, source-backed vaccine information for this topic.",
+          body: "",
+          source: {
+            name: "VaxInfo authoritative knowledge",
+            authority: rows[0]?.evidence_status || "Authoritative vaccine information",
+            jurisdiction: "VaxInfo knowledge library",
+            url: firstSource,
+          },
+          published_at: null,
+          version: 1,
+        });
+      } else {
+        const result = await api.getVaccineContent(contentId);
+        setItem(result);
+        setKnowledgeEntries([]);
+      }
     } catch (requestError) {
       setError(getPublicContentErrorMessage(requestError, t));
     } finally {
       setLoading(false);
     }
-  }, [contentId, t]);
+  }, [contentId, knowledge, t]);
 
   useEffect(() => {
     load();
@@ -87,15 +115,25 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
             </View>
             <View style={styles.metaRow}>
               <Ionicons color={colors.primaryAccent} name="calendar-outline" size={17} />
-              <AppText style={styles.meta}>{t.publishedAt}: {formatDate(item.published_at, language)}</AppText>
+              {item.published_at ? <AppText style={styles.meta}>{t.publishedAt}: {formatDate(item.published_at, language)}</AppText> : null}
             </View>
           </View>
           <View style={styles.rule} />
           <AppText variant="card">{item.summary}</AppText>
-          <AppText style={styles.body}>{item.body}</AppText>
+          {knowledgeEntries.length ? (
+            <View style={styles.knowledgeSections}>
+              {knowledgeEntries.map((entry) => (
+                <View key={entry.id} style={styles.knowledgeSection}>
+                  <AppText variant="card">{entry.vaccine}</AppText>
+                  <AppText style={styles.body}>{entry.detail}</AppText>
+                  {entry.practical_note ? <AppText style={styles.practicalNote}>{entry.practical_note}</AppText> : null}
+                </View>
+              ))}
+            </View>
+          ) : <AppText style={styles.body}>{item.body}</AppText>}
         </View>
 
-        <ReportArticle key={item.id + ':' + item.version} article={item} reload={load} />
+        {!knowledgeEntries.length ? <ReportArticle key={item.id + ':' + item.version} article={item} reload={load} /> : null}
         <View style={styles.sourceCard}>
           <View style={styles.sourceHeading}>
             <Ionicons color={colors.primaryAccent} name="shield-checkmark-outline" size={22} />
@@ -128,6 +166,9 @@ const createStyles = (colors) => StyleSheet.create({
   meta: { color: colors.secondaryText, fontSize: 13, lineHeight: 19 },
   rule: { height: 1, backgroundColor: colors.border },
   body: { color: colors.secondaryText, lineHeight: 25 },
+  practicalNote: { color: colors.primaryText, lineHeight: 25, fontFamily: typography.family.bodySemibold },
+  knowledgeSections: { gap: spacing.lg },
+  knowledgeSection: { gap: spacing.sm, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   sourceCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border, gap: spacing.sm },
   sourceHeading: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   backRow: { alignItems: "center", paddingBottom: spacing.xl },

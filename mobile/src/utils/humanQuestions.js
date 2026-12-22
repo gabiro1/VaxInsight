@@ -1,5 +1,6 @@
-export const mayAsk = user => ["community_member", "chw", "reviewer"].includes(user?.role) && user.is_active !== false && (!user.status || user.status === "active");
-export const mayReview = user => mayAsk(user) && user.role === "reviewer";
+const activeUser = user => user?.is_active !== false && (!user?.status || user.status === "active");
+export const mayAsk = user => ["community_member", "chw"].includes(user?.role) && activeUser(user);
+export const mayReview = user => user?.role === "reviewer" && activeUser(user);
 export const humanCopy = language => language === "rw" ? {
   ask: "Baza impuguke mu buzima", queue: "Ibibazo byihariye bitegereje impuguke", help: "Impuguke mu buzima izasoma ikibazo cyawe. Uzabona igisubizo mu bibazo byawe. Irinde gushyiramo amakuru akuranga.",
   deliver: "Ohereza igisubizo ku wabajije", audience: "Iki gisubizo kizagaragarira gusa uwabajije.", empty: "Nta kibazo gitegereje igisubizo.", changed: "Iki kibazo ntikikiri ku rutonde. Ongera upakire.", pending: "Igisubizo cy’impuguke kizagaragara hano."

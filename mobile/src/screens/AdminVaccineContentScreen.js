@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
@@ -36,31 +36,34 @@ export function AdminVaccineContentScreen({ navigation }) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const { authenticatedRequest, user } = useAuth();
-  const isAdmin = user?.role === "administrator";
+  const canManageContent = ["administrator", "reviewer"].includes(user?.role);
   const [form, setForm] = useState(initialForm);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const loadPublished = useCallback(async () => {
-    if (!isAdmin) return;
+  const loadManagedContent = useCallback(async () => {
+    if (!canManageContent) return;
     setLoading(true);
     setError("");
     try {
-      const result = await api.listVaccineContent({ language: form.language });
-      setItems(result || []);
+      const result = await authenticatedRequest((token) =>
+        api.listAdminVaccineContent(token, { language: form.language }),
+      );
+      setItems(Array.isArray(result) ? result : []);
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
     } finally {
       setLoading(false);
     }
-  }, [authenticatedRequest, form.language, isAdmin, t]);
+  }, [authenticatedRequest, canManageContent, form.language, t]);
 
   useEffect(() => {
-    loadPublished();
-  }, [loadPublished]);
+    loadManagedContent();
+  }, [loadManagedContent]);
 
   const updateField = (name, value) => {
     setForm((current) => ({ ...current, [name]: value }));
@@ -68,8 +71,54 @@ export function AdminVaccineContentScreen({ navigation }) {
 
   const startNewContent = () => {
     setForm({ ...initialForm });
+    setEditingId(null);
     setError("");
     setNotice("");
+  };
+
+  const editContent = (item) => {
+    setEditingId(item.id);
+    setForm({
+      sourceAuthority: item.source?.authority || "",
+      sourceName: item.source?.name || "",
+      sourceUrl: item.source?.url || "",
+      sourceJurisdiction: item.source?.jurisdiction || "",
+      language: item.language || "rw",
+      category: item.category || "",
+      title: item.title || "",
+      summary: item.summary || "",
+      body: item.body || "",
+      version: String(item.version || 1),
+      status: item.status || "draft",
+    });
+    setError("");
+    setNotice("");
+  };
+
+  const confirmDelete = (item) => {
+    Alert.alert(
+      t.adminDeleteContentTitle,
+      t.adminDeleteContentDescription,
+      [
+        { text: t.cancel, style: "cancel" },
+        {
+          text: t.adminDeleteContent,
+          style: "destructive",
+          onPress: async () => {
+            setError("");
+            setNotice("");
+            try {
+              await authenticatedRequest((token) => api.deleteVaccineContent(token, item.id));
+              if (editingId === item.id) startNewContent();
+              setNotice(t.adminContentDeleted);
+              await loadManagedContent();
+            } catch (requestError) {
+              setError(getErrorMessage(requestError, t));
+            }
+          },
+        },
+      ],
+    );
   };
 
   const submit = async () => {
@@ -99,8 +148,7 @@ export function AdminVaccineContentScreen({ navigation }) {
     setError("");
     setNotice("");
     try {
-      await authenticatedRequest((token) =>
-        api.createVaccineContent(token, {
+      const payload = {
           source_authority: form.sourceAuthority.trim(),
           source_name: form.sourceName.trim(),
           source_url: form.sourceUrl.trim(),
@@ -112,10 +160,16 @@ export function AdminVaccineContentScreen({ navigation }) {
           body: form.body.trim(),
           version,
           status: form.status,
-        }),
-      );
-      setNotice(`${t.contentCreated}. ${t.contentCreatedDescription}`);
-      await loadPublished();
+      };
+      if (editingId) {
+        await authenticatedRequest((token) => api.updateVaccineContent(token, editingId, payload));
+        setNotice(`${t.adminContentUpdated}. ${t.contentCreatedDescription}`);
+      } else {
+        await authenticatedRequest((token) => api.createVaccineContent(token, payload));
+        setNotice(`${t.contentCreated}. ${t.contentCreatedDescription}`);
+      }
+      setEditingId(null);
+      await loadManagedContent();
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
     } finally {
@@ -123,7 +177,7 @@ export function AdminVaccineContentScreen({ navigation }) {
     }
   };
 
-  if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
+  if (!canManageContent) return <AdminAccessDenied navigation={navigation} />;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -147,6 +201,7 @@ export function AdminVaccineContentScreen({ navigation }) {
                 onPress={startNewContent}
               />
             ) : null}
+            {editingId ? <AppText style={styles.editingLabel}>{t.adminEditContent}</AppText> : null}
             <AppText variant="section">{t.vaccineSource}</AppText>
             <InputField label={t.contentAuthority} onChangeText={(value) => updateField("sourceAuthority", value)} value={form.sourceAuthority} />
             <InputField label={t.contentSourceName} onChangeText={(value) => updateField("sourceName", value)} value={form.sourceName} />
@@ -168,25 +223,35 @@ export function AdminVaccineContentScreen({ navigation }) {
               <ChoiceChip label={t.draft} onPress={() => updateField("status", "draft")} selected={form.status === "draft"} />
               <ChoiceChip label={t.published} onPress={() => updateField("status", "published")} selected={form.status === "published"} />
             </View>
-            <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="save-outline" size={18} />} label={t.saveContent} loading={saving} onPress={submit} />
+            <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="save-outline" size={18} />} label={editingId ? t.adminUpdateContent : t.saveContent} loading={saving} onPress={submit} />
           </AdminCard>
 
           <View style={styles.publishedSection}>
-            <AppText variant="section">{t.publishedContent}</AppText>
-            {error && !items.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={loadPublished} title={t.genericError} /> : null}
-            {!loading && !error && !items.length ? <AppText style={styles.helper}>{t.noPublishedContent}</AppText> : null}
+            <AppText variant="section">{t.adminManageContent}</AppText>
+            {error && !items.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={loadManagedContent} title={t.genericError} /> : null}
+            {!loading && !error && !items.length ? <AppText style={styles.helper}>{t.noManagedContent}</AppText> : null}
             {items.map((item) => (
               <View key={item.id} style={styles.contentCard}>
                 <View style={styles.contentTop}>
                   <View style={styles.contentIcon}><Ionicons color={colors.orange} name="newspaper-outline" size={20} /></View>
                   <View style={styles.contentCopy}>
                     <AppText variant="card">{item.title}</AppText>
-                    <AppText style={styles.meta}>{item.category} · {formatDate(item.published_at, language)}</AppText>
+                    <AppText style={styles.meta}>{item.category} · {item.status === "published" ? formatDate(item.published_at, language) : t.draft}</AppText>
                   </View>
-                  <StatusPill label={t.published} tone="success" />
+                  <StatusPill label={item.status === "published" ? t.published : t.draft} tone={item.status === "published" ? "success" : "warning"} />
                 </View>
                 <AppText style={styles.summary}>{item.summary}</AppText>
                 <AppText style={styles.meta}>{item.source?.name} · {item.source?.authority}</AppText>
+                <View style={styles.contentActions}>
+                  <Pressable accessibilityRole="button" onPress={() => editContent(item)} style={styles.actionButton}>
+                    <Ionicons color={colors.orange} name="create-outline" size={18} />
+                    <AppText style={styles.actionLabel}>{t.adminEditContent}</AppText>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => confirmDelete(item)} style={styles.actionButton}>
+                    <Ionicons color={colors.danger || colors.orange} name="trash-outline" size={18} />
+                    <AppText style={styles.actionLabel}>{t.adminDeleteContent}</AppText>
+                  </Pressable>
+                </View>
               </View>
             ))}
           </View>
@@ -204,6 +269,7 @@ const createStyles = (colors) => StyleSheet.create({
   iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
   formCopy: { flex: 1, gap: spacing.xs },
   helper: { color: colors.secondaryText, lineHeight: 20 },
+  editingLabel: { color: colors.orange, fontFamily: typography.family.bodySemibold },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   bodyField: { minHeight: 230 },
   publishedSection: { gap: spacing.md },
@@ -213,4 +279,7 @@ const createStyles = (colors) => StyleSheet.create({
   contentCopy: { flex: 1, gap: spacing.xxs },
   summary: { color: colors.secondaryText, lineHeight: 21 },
   meta: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  contentActions: { flexDirection: "row", gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
+  actionButton: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
+  actionLabel: { color: colors.orange, fontFamily: typography.family.bodySemibold },
 });

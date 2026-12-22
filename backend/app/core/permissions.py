@@ -237,6 +237,7 @@ ROLE_PERMISSIONS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
         UserRole.REVIEWER.value: frozenset(
             {
                 Permission.VACCINE_CONTENT_READ.value,
+                Permission.VACCINE_CONTENT_MANAGE.value,
                 Permission.NARRATIVE_READ_ASSIGNED.value,
                 Permission.NARRATIVE_REVIEW.value,
                 Permission.NARRATIVE_READ_PUBLISHED.value,
