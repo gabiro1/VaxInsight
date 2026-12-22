@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+.tmp/
+.env
+.env.*
+dist/
+docs/
+tests/
+*.jks
+*.keystore

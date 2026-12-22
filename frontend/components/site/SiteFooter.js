@@ -7,30 +7,21 @@ import QRCode from "qrcode";
 
 import { BrandMark } from "../brand/BrandMark";
 
-const APK_PATH = "/downloads/vaxinfo-mobile-1.0.7.apk";
-const PUBLIC_APK_URL =
-  "https://expo.dev/artifacts/eas/-og-Jzc3AhLHH5No1331rRKCryLNKdFPzNklIdfrx10.apk";
+const PUBLIC_APK_URL = "https://expo.dev/artifacts/eas/o1DyvP6LTLNt8y-YPkN56ySkridn3scIzkF8Te4z7ug.apk";
 const CONFIGURED_APK_URL = process.env.NEXT_PUBLIC_APK_URL?.trim();
 
 export function SiteFooter() {
   const [qrCode, setQrCode] = useState("");
-  const [apkUrl, setApkUrl] = useState(CONFIGURED_APK_URL || PUBLIC_APK_URL);
+  const apkUrl = CONFIGURED_APK_URL || PUBLIC_APK_URL;
 
   useEffect(() => {
-    const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(
-      window.location.hostname,
-    );
-    const url =
-      CONFIGURED_APK_URL ||
-      (isLocalHost ? PUBLIC_APK_URL : `${window.location.origin}${APK_PATH}`);
-    setApkUrl(url);
-    QRCode.toDataURL(url, {
+    QRCode.toDataURL(apkUrl, {
       width: 220,
       margin: 1,
       errorCorrectionLevel: "M",
       color: { dark: "#111111", light: "#ffffff" },
     }).then(setQrCode).catch(() => setQrCode(""));
-  }, []);
+  }, [apkUrl]);
 
   return (
     <footer className="siteFooter">
