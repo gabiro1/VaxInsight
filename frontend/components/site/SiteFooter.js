@@ -7,7 +7,7 @@ import QRCode from "qrcode";
 
 import { BrandMark } from "../brand/BrandMark";
 
-const PUBLIC_APK_URL = "https://expo.dev/artifacts/eas/o1DyvP6LTLNt8y-YPkN56ySkridn3scIzkF8Te4z7ug.apk";
+const PUBLIC_APK_URL = "https://github.com/gabiro1/VaxInsight/releases/latest/download/VaxInfo.apk";
 const CONFIGURED_APK_URL = process.env.NEXT_PUBLIC_APK_URL?.trim();
 
 export function SiteFooter() {

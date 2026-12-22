@@ -1,0 +1,20 @@
+name: Verify Android download
+on:
+  push:
+    branches: [main]
+    paths: ['frontend/components/site/SiteFooter.js', '.github/workflows/check-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Download latest APK and verify checksum
+        run: |
+          base="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
+          curl -fsSL --retry 3 "$base/VaxInfo.apk" -o VaxInfo.apk
+          curl -fsSL --retry 3 "$base/VaxInfo.apk.sha256" -o VaxInfo.apk.sha256
+          sha256sum --check VaxInfo.apk.sha256
+          unzip -tq VaxInfo.apk
