@@ -5,6 +5,9 @@ client = TestClient(app)
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "options", "head"}
 
 EXPECTED_OPERATIONS = {
+    "/api/v1/feedback/{idea_id}": {"patch"},
+    "/api/v1/feedback/{idea_id}/vote": {"post"},
+    "/api/v1/feedback": {"get", "post"},
     "/api/v1/metrics/events": {"post", "get"},
     "/api/v1/metrics/public-visit": {"post"},
     "/api/v1/dashboard/question-counts": {"get"},
@@ -121,6 +124,9 @@ EXPECTED_OPERATIONS = {
 }
 
 EXPECTED_TAGS = {
+    "/api/v1/feedback/{idea_id}": "Dashboard",
+    "/api/v1/feedback/{idea_id}/vote": "Dashboard",
+    "/api/v1/feedback": "Dashboard",
     "/api/v1/metrics/events": "Dashboard",
     "/api/v1/metrics/public-visit": "Dashboard",
     "/api/v1/dashboard/question-counts": "Dashboard",
@@ -237,6 +243,10 @@ EXPECTED_TAGS = {
 }
 
 EXPECTED_RESPONSES = {
+    ("/api/v1/feedback/{idea_id}", "patch"): {"200", "422"},
+    ("/api/v1/feedback/{idea_id}/vote", "post"): {"200", "422"},
+    ("/api/v1/feedback", "post"): {"201", "422"},
+    ("/api/v1/feedback", "get"): {"200"},
     ("/api/v1/metrics/events", "get"): {"200"},
     ("/api/v1/metrics/events", "post"): {"204", "422"},
     ("/api/v1/metrics/public-visit", "post"): {"204", "422"},
@@ -637,6 +647,10 @@ EXPECTED_RESPONSES = {
 }
 
 PROTECTED_OPERATIONS = {
+    ("/api/v1/feedback/{idea_id}", "patch"),
+    ("/api/v1/feedback/{idea_id}/vote", "post"),
+    ("/api/v1/feedback", "post"),
+    ("/api/v1/feedback", "get"),
     ("/api/v1/metrics/events", "get"),
     ("/api/v1/dashboard/question-counts", "get"),
     ("/api/v1/assignments/{assignment_id}/guest-follow-up", "get"),

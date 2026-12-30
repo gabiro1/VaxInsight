@@ -8,7 +8,7 @@
       ],
       [
         "Questions and submissions",
-        "We store what you send, its language, time, review status and any optional context. Authorized staff can review submissions and responses. Approved narratives and published answers may be visible publicly. Leave out names, phone numbers, patient records and identifying details about other people."
+        "We store what you send, its language, time, review status and any optional context. Authorized staff can review submissions and responses. Idea board submissions are visible to administrators before review. Approved ideas appear to other signed-in users without your name. Your ideas and votes are removed on account deletion. Approved narratives and published answers may be visible publicly. Leave out names, phone numbers, patient records and identifying details about other people."
       ],
       [
         "AI and service providers",
@@ -45,7 +45,7 @@
       ],
       [
         "Review and publication",
-        "You retain your rights in your submissions. By sending content you allow us to store, analyze and review it to provide the service. Approved narratives and published answers may appear publicly. A response or publication is not guaranteed."
+        "You retain your rights in your submissions. By sending content you allow us to store, analyze and review it to provide the service. Idea board submissions are visible to administrators before review. Approved ideas appear to other signed-in users without your name. Your ideas and votes are removed on account deletion. Approved narratives and published answers may appear publicly. A response or publication is not guaranteed."
       ],
       [
         "Availability and rights",

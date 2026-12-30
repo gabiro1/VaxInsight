@@ -16,6 +16,7 @@ from app.api.routes import (
     dashboard,
     health,
     metrics,
+    feedback,
     narratives,
     notifications,
     questions,
@@ -365,6 +366,7 @@ async def analysis_unavailable_handler(
 
 
 app.include_router(metrics.router, prefix="/api/v1")
+app.include_router(feedback.router, prefix="/api/v1")
 app.include_router(
     health.router,
     prefix="/api/v1",

@@ -137,6 +137,10 @@ function knowledge(path) {
 }
 
 export const api = {
+  ideas: token => request("/feedback", {token}),
+  submitIdea: (token,body) => request("/feedback", {token,body,method:"POST"}),
+  vote: (token,id) => request("/feedback/" + id + "/vote", {token,method:"POST"}),
+  moderateIdea: (token,id,status) => request("/feedback/" + id, {token,method:"PATCH",body:{status}}),
   countUsage: event => request("/metrics/events", {method:"POST", body:{consent:true,event}}),
   usageSummary: token => request("/metrics/events", {token}),
   faqList: (locale, scope="public", token) => request((scope==="public" ? "/faqs" : scope==="review" ? "/review/faqs" : "/admin/faqs")+"?locale="+encodeURIComponent(locale),{token}),

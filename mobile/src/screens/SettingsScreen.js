@@ -120,6 +120,7 @@ export function SettingsScreen({ navigation }) {
 
         {user && <SettingsGroup label={t.settingsAccountSection}>
           <SettingsRow icon="person-outline" label={t.profile} onPress={() => navigation.navigate("Account")} />
+          <SettingsRow icon="bulb-outline" label="Idea board" onPress={() => navigation.navigate("Ideas")} />
           <FingerprintSetting busy={busy} setBusy={setBusy} setError={setError} />
         </SettingsGroup>}
 

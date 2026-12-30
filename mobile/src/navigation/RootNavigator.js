@@ -1,3 +1,10 @@
+import { Toast } from "../components/Toast";
+import { biometricCopy } from "../i18n/biometrics";
+import { deviceCopy } from "../i18n/devices";
+import { motionLayout, motionOptions } from "../components/RouteMotion";
+import { GuestNotificationsScreen } from "../screens/GuestNotificationsScreen";
+import { PolicyScreen } from "../screens/PolicyScreen";
+import { GuestQuestionScreen } from "../screens/GuestQuestionScreen";
 import { NavigationContainer, DarkTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useEffect } from "react";
@@ -21,8 +28,10 @@ import { PasswordResetConfirmScreen } from "../screens/PasswordResetConfirmScree
 import { RegisterScreen } from "../screens/RegisterScreen";
 import { VerifyEmailScreen } from "../screens/VerifyEmailScreen";
 import { InvitationAcceptScreen } from "../screens/InvitationAcceptScreen";
+import { DeviceManagementScreen } from "../screens/DeviceManagementScreen";
 import { AccountScreen } from "../screens/AccountScreen";
 import { EditPersonalDetailsScreen } from "../screens/EditPersonalDetailsScreen";
+import { IdeasScreen } from "../screens/IdeasScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { HelpSupportScreen } from "../screens/HelpSupportScreen";
 import { NotificationInboxScreen } from "../screens/NotificationInboxScreen";
@@ -144,17 +153,6 @@ const PublicMoreScreen = withPublicShell(AccountScreen);
 const PublicQuestionComposerScreen = withPublicShell(QuestionComposerScreen);
 const PublicNarrativeComposerScreen = withPublicShell(NarrativeComposerScreen);
 
-function canResumePendingDestination(user, destination) {
-  if (!destination?.name) return false;
-  if (destination.name === "NarrativeComposer") {
-    return ["community_member", "chw", "administrator"].includes(user?.role);
-  }
-  if (destination.name === "QuestionComposer") {
-    return ["community_member", "chw", "reviewer"].includes(user?.role);
-  }
-  return false;
-}
-
 const linking = {
   prefixes: ["VaxInfo://", "vaxinfo://", "exp://"],
   config: {
@@ -192,11 +190,18 @@ function LoadingScreen() {
   );
 }
 
+import { useMotionDisabled } from "../components/Motion";
+
 export function RootNavigator() {
+  const reduced = useMotionDisabled();
   const {
     user,
     session,
     sessionExpired,
+    biometricEnabled,
+    lockGeneration,
+    signedOut,
+    setSignedOut,
     initializationError,
     retryInitialization,
     pendingAuthDestination,
@@ -206,26 +211,15 @@ export function RootNavigator() {
   } = useAuth();
   const { colors, isDark } = useTheme();
 
-  const canResumeDestination = canResumePendingDestination(
-    session?.user,
-    pendingAuthDestination,
-  );
-  const authenticatedInitialRoute = canResumeDestination
-    ? pendingAuthDestination.name
-    : user?.role === "reviewer"
-      ? "ReviewQueue"
-      : user?.role === "chw"
-        ? "PrivateFactChecks"
-        : user?.role === "administrator"
-          ? "Admin"
-          : "Home";
+  const { language } = useLanguage();
+  const copy = deviceCopy(language);
   const initialRouteName = sessionExpired
     ? "SessionExpired"
     : pendingEmailVerification
       ? "VerifyEmail"
       : session
-        ? authenticatedInitialRoute
-        : "Welcome";
+        ? "Home"
+        : biometricEnabled ? "Login" : "Welcome";
 
   useEffect(() => {
     if (session && pendingAuthDestination) consumePendingAuthentication();
@@ -239,7 +233,7 @@ export function RootNavigator() {
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
-      <NavigationContainer linking={linking} theme={getNavigationTheme(colors)}>
+      <NavigationContainer key={lockGeneration} linking={linking} theme={getNavigationTheme(colors)}>
         <Stack.Navigator
           initialRouteName={initialRouteName}
           key={
@@ -253,7 +247,8 @@ export function RootNavigator() {
           }
           screenOptions={{
             headerShown: false,
-            animation: "slide_from_right",
+            navigationBarColor: colors.background,
+            animation: reduced ? "none" : "fade",
             contentStyle: { backgroundColor: colors.background },
             gestureEnabled: true,
           }}
@@ -282,6 +277,8 @@ export function RootNavigator() {
               <Stack.Screen
                 name="VaccineArticleDetail"
                 component={VaccineArticleDetailScreen}
+                options={motionOptions}
+                layout={motionLayout}
               />
               <Stack.Screen
                 name="Resources"
@@ -299,7 +296,10 @@ export function RootNavigator() {
                 name="EditPersonalDetails"
                 component={EditPersonalDetailsScreen}
               />
+              <Stack.Screen name="DeviceManagement" component={DeviceManagementScreen} />
+              <Stack.Screen name="Ideas" component={IdeasScreen} />
               <Stack.Screen name="Settings" component={AuthenticatedSettingsScreen} />
+              <Stack.Screen name="Policy" component={PolicyScreen} />
               <Stack.Screen name="HelpSupport" component={HelpSupportScreen} />
               <Stack.Screen
                 name="Notifications"
@@ -313,6 +313,7 @@ export function RootNavigator() {
                 name="Admin"
                 component={AuthenticatedAdminDashboardScreen}
               />
+              {user?.role === "administrator" && <Stack.Screen name="AdminAddUser" component={RegisterScreen} />}
               <Stack.Screen name="AdminUsers" component={AdminUsersScreen} />
               <Stack.Screen
                 name="AdminUserDetail"
@@ -385,6 +386,8 @@ export function RootNavigator() {
               <Stack.Screen
                 name="QuestionComposer"
                 component={QuestionComposerScreen}
+                options={motionOptions}
+                layout={motionLayout}
               />
               <Stack.Screen
                 name="QuestionDetail"
@@ -422,7 +425,7 @@ export function RootNavigator() {
               <Stack.Screen
                 name="Welcome"
                 component={WelcomeScreen}
-                options={{ animation: "fade" }}
+                options={{ animation: reduced ? "none" : "fade" }}
               />
               <Stack.Screen name="AuthChoice" component={AuthChoiceScreen} />
               <Stack.Screen name="Home" component={PublicHomeScreen} />
@@ -433,6 +436,8 @@ export function RootNavigator() {
               <Stack.Screen
                 name="VaccineArticleDetail"
                 component={VaccineArticleDetailScreen}
+                options={motionOptions}
+                layout={motionLayout}
               />
               <Stack.Screen
                 name="ApprovedNarratives"
@@ -441,6 +446,8 @@ export function RootNavigator() {
               <Stack.Screen
                 name="QuestionComposer"
                 component={PublicQuestionComposerScreen}
+                options={motionOptions}
+                layout={motionLayout}
               />
               <Stack.Screen
                 name="QuestionDetail"
@@ -454,8 +461,12 @@ export function RootNavigator() {
                 name="TrackNarrative"
                 component={TrackNarrativeScreen}
               />
+              <Stack.Screen name="GuestSettings" component={SettingsScreen} />
+              <Stack.Screen name="GuestNotifications" component={GuestNotificationsScreen} />
+              <Stack.Screen name="TrackGuestQuestion" component={GuestQuestionScreen} />
               <Stack.Screen name="More" component={PublicMoreScreen} />
               <Stack.Screen name="Account" component={PublicAccountScreen} />
+              <Stack.Screen name="Policy" component={PolicyScreen} />
               <Stack.Screen name="HelpSupport" component={HelpSupportScreen} />
               <Stack.Screen name="Login" component={LoginScreen} />
               <Stack.Screen name="Register" component={RegisterScreen} />
@@ -478,6 +489,8 @@ export function RootNavigator() {
           />
         </Stack.Navigator>
       </NavigationContainer>
+      {!!signedOut && <Toast message={signedOut === "passwordRequired" ? biometricCopy(language).fallback : signedOut === "all" ? copy.allDone : copy.done}
+        onDismiss={() => setSignedOut(null)} />}
     </>
   );
 }

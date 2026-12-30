@@ -68,3 +68,8 @@ Windows, Node 26.15.1, Python 3.15.3, PostgreSQL 19. Backend ran in a temporary 
 Opt-in first-use milestones, day 1/7/30 return counters and skippable fixed-choice survey after seven days away. Settings shows admins 30-day totals. No user identifier or raw answer in event storage. Best-effort counters can miss offline events. Return days and first milestones are tracked per consenting installation, not per account. No crash payload collection.
 Evidence: node usage test 1 passed, isolated feature and OpenAPI tests 7 passed. Confirm consent copy and local translations before launch. Apply the Alembic migrations on an isolated environment first.
 
+
+## Phase 4 • launch/04-feedback
+
+Settings → Idea board. Signed-in submissions stay pending. A separate administrator can publish, plan, complete or discard ideas. No author identifiers in listings. Per-account rate limits and a unique vote key apply. Disposable PostgreSQL feature + OpenAPI suite 8 passed after correcting a migration ID collision, including non-admin denial, pending visibility and duplicate vote rejection. Assign a moderator to reject personal or sensitive submissions.
+
