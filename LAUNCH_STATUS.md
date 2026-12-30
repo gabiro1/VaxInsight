@@ -79,3 +79,8 @@ Settings → Idea board. Signed-in submissions stay pending. A separate administ
 Explicit opt-in at mobile registration, preference in Settings, verified accounts only. Authenticated activity resets the reminder. Worker is off by default. Mock sender verified signup and inactive_7d exactly once across repeated runs, including suppressed unverified and opted-out accounts. Isolated suite 495 passed, 7 skipped. Revised Android export 4,002 modules, website 55/55 pages using updated dependency copies. No email delivered.
 Owner: see [Loops setup and copy](docs/loops-launch.md). Configure sender domain, event workflows, unsubscribe suppression, secure credentials and scheduler after approval. Provider and inbox delivery untested. [Loops send event](https://loops.so/docs/api-reference/send-event).
 
+
+## Phase 6 • launch/06-screenshots
+
+Five 1080×1920 mockups, feature graphic 1024×500, 512×512 icon and separate Android launcher artwork. Seven files passed app-launch check_assets.py and visual inspection. Source captures are the existing guest demo screens under vaxinfo-promo/assets/screenshots. No live records. Rebuild with node tools/store-assets.cjs, which needs those local source images. Compare with signed Android screens and secure clinical approval before submission. [Play asset guidance](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en). [Preview](docs/play-preview.png).
+

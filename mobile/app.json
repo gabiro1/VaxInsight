@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "VaxInfo (EAR-VU)",
+    "icon": "./assets/launch-icon.png",
     "slug": "vaxinsight-mobile",
     "version": "1.0.11",
     "orientation": "portrait",
@@ -26,7 +27,8 @@
         "USE_FINGERPRINT"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#F3EEE3"
+        "foregroundImage": "./assets/launch-foreground.png",
+        "backgroundColor": "#171713"
       },
       "intentFilters": [
         {
