@@ -147,7 +147,7 @@ def predict_text(
         record_analysis_completion(db, user_id=current_user.id)
     except NotificationPersistenceError:
         # A reminder must never turn a successful analysis into a failed request.
-        logger.warning("Could not arm the analysis reminder for user %s", current_user.id)
+        logger.warning("Could not schedule reminder")
     return prediction
 
 

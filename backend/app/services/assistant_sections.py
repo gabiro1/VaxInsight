@@ -47,8 +47,13 @@ def compose(question, locale, snapshots):
     handoff, uncertainty, step, followup, reviewed, caution, urgent = COPY.get(locale, COPY["en"])
     normalized = " ".join(question.casefold().split())
     emergency = re.search(r"\b(emergency|urgence|byihutirwa)\b|cannot breathe|can.t breathe|struggling to breathe|difficulty breathing|trouble breathing|throat is swelling|tongue is swelling|ne peux pas respirer|sinshobora guhumeka", normalized)
-    if emergency:
-        return Answer(urgent, uncertainty, (step,), caution, ()).render({})
+    if emergency or re.search(
+        r"\b(?:gasping for air|not breathing|unable to breathe|shortness of breath|"
+        r"(?:swollen|swelling of (?:my |the )?)(?: ?lips| ?tongue| ?throat)|"
+        r"(?:lips|throat|tongue) (?:are |is |suddenly )?(?:swollen|swelling)|"
+        r"difficultés? à respirer|du mal à respirer|guhumeka biragoye)\b", normalized
+    ):
+        return Answer(urgent, uncertainty, (urgent,), caution, ()).render({})
     fallback = Answer(handoff, uncertainty, (step, followup), caution, ()).render({})
     # Individual schedules need an applicable jurisdiction and a clinical history.
     if re.search(r"catch[ -]?up|rattrapage|schedule|calendrier|gahunda|dose|doze", normalized):

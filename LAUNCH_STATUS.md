@@ -53,3 +53,12 @@ Windows, Node 26.15.1, Python 3.15.3, PostgreSQL 19. Backend ran in a temporary 
 **Owner actions** — confirm developer account type/date, package identity and signing ownership. Confirm retention, privacy and support details. Arrange qualified health professional review and any required ethics approval. Provide a test device or isolated test track when needed. Keep credentials in an approved secret store. No production action is authorized.
 
 **Stopped after Phase 1.** Phase 2 requires explicit approval.
+
+## Phase 2 • launch/02-blockers • NOT READY
+
+- Fixed both deletion test calls, added public /legal/delete-account instructions and email request link, described active database deletion and guest exceptions. Operator must confirm retention, backup handling and support address.
+- Suppressed access log payloads, removed persistence tracebacks, reduced email and slow-query detail, added multilingual urgent routing and injection/dosage handoff tests. See [NHS emergency signs](https://www.nhs.uk/conditions/anaphylaxis/). Clinical and translation review still required.
+- Added play store AAB profile (code 14), explicit cleartext manifest restriction, separate preview API check, no production fallback. Configure EXPO_PUBLIC_API_URL in EAS preview and API_PROXY_URL for same-origin web deployment. Signed device testing outstanding.
+- Isolated pytest 492 passed, 7 skipped. Mobile 128/128. npm audit reported zero on both revised lockfiles after overrides and Expo clipboard alignment. Major transitive upgrades need clean build and native validation. Final reruns below supersede interim checks.
+- Commits include local edits already present in touched files to keep dependent implementations together. Other edits remain in place. No remote changes.
+

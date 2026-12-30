@@ -17,7 +17,7 @@ test("mobile analysis requests use the same authenticated API contract as the ba
 
   assert.match(client, /Authorization: `Bearer \$\{options\.token\}`/);
   assert.match(client, /REQUEST_TIMEOUT_MS = 60_000/);
-  assert.match(config, /https:\/\/VaxInfo-api\.onrender\.com\/api\/v1/);
+  assert.doesNotMatch(config, /vaxinsight-api\.onrender\.com/);
   assert.match(
     prediction,
     /api\.predictAnalysis\(token, \{ text: trimmed \}\)/,

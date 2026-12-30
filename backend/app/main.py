@@ -1,8 +1,11 @@
-from contextlib import asynccontextmanager
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -12,6 +15,7 @@ from app.api.routes import (
     auth,
     dashboard,
     health,
+    metrics,
     narratives,
     notifications,
     questions,
@@ -19,6 +23,10 @@ from app.api.routes import (
     vaccine_content,
 )
 from app.core.config import settings
+from app.services.guest_alerts import process_alerts
+from app.services.notifications import process_content_jobs
+from app.services.telemetry import configure, trace_request
+from app.database.database import engine
 from app.schemas.common import RootResponse
 from app.services.analysis import AnalysisUnavailableError, analysis_service
 from app.services.narratives import NarrativePersistenceError
@@ -28,7 +36,38 @@ from app.services.reviews import ReviewPersistenceError
 from app.services.vaccine_content import VaccineContentPersistenceError
 from app.services.vaxinfo_qa import warmup_vaxinfo
 
+logger = logging.getLogger(__name__)
+# Access logs contain raw paths and query strings, including guest credentials.
+logging.getLogger("uvicorn.access").disabled = True
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+
 OPENAPI_TAGS = [
+    {
+        "name": "Guest alert settings",
+        "description": "Guest alert subscriptions and verification.",
+    },
+    {
+        "name": "Private guest follow-up",
+        "description": "Private messages between guests and assigned experts.",
+    },
+    {
+        "name": "Private fact-checks",
+        "description": "Assignment, drafting and review of private fact-checks.",
+    },
+    {
+        "name": "Article reports",
+        "description": "Article reporting and moderation.",
+    },
+    {
+        "name": "FAQs",
+        "description": "Public answers and editorial approval workflows.",
+    },
+    {
+        "name": "Private human questions",
+        "description": "Private expert questions and guest tracking.",
+    },
+
     {
         "name": "Health",
         "description": "Application and database availability checks.",
@@ -130,7 +169,18 @@ async def app_lifespan(_app: FastAPI):
 
     analysis_service.load()
     warmup_vaxinfo()
-    yield
+    workers = []
+    if settings.GUEST_EMAIL_ALERTS_ENABLED:
+        workers.append(asyncio.create_task(process_alerts()))
+    if settings.EXPO_PUSH_ENABLED and settings.EXPO_PUSH_URL:
+        workers.append(asyncio.create_task(process_content_jobs()))
+    try:
+        yield
+    finally:
+        for worker in workers:
+            worker.cancel()
+            with suppress(asyncio.CancelledError):
+                await worker
 
 
 app = FastAPI(
@@ -157,24 +207,36 @@ allowed_origins = configured_origins or (
     if settings.APP_ENV != "production"
     else []
 )
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
 if allowed_origins:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_headers=["Authorization", "Content-Type", "X-Guest-Alert-Token"],
     )
+
+
+tracer = configure(engine, settings.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT)
 
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
-    response = await call_next(request)
+    try:
+        response = await trace_request(request, call_next, tracer)
+    except Exception:
+        # Do not let ASGI emit an exception chain containing user input.
+        logger.error("Request processing failed")
+        response = JSONResponse(status_code=500, content={"detail": "Request failed"})
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     if request.url.path.startswith(
         (
+            "/api/v1/guest",
+            "/api/v1/feedback",
+            "/api/v1/lifecycle",
             "/api/v1/auth",
             "/api/v1/admin",
             "/api/v1/dashboard",
@@ -237,11 +299,18 @@ async def rate_limit_unavailable_handler(
     )
 
 
+def _log_persistence_error(message: str, error: Exception) -> None:
+    """Record server-side diagnostics without exposing details in API responses."""
+
+    logger.error(message)  # Never serialize driver exceptions or their causes.
+
+
 @app.exception_handler(NarrativePersistenceError)
 async def narrative_persistence_error_handler(
     request: Request,
     error: NarrativePersistenceError,
 ):
+    _log_persistence_error("Narrative persistence failure", error)
     return JSONResponse(
         status_code=503,
         content={"detail": "Narrative storage is temporarily unavailable"},
@@ -253,6 +322,7 @@ async def review_persistence_error_handler(
     request: Request,
     error: ReviewPersistenceError,
 ):
+    _log_persistence_error("Review persistence failure", error)
     return JSONResponse(
         status_code=503,
         content={"detail": "Review storage is temporarily unavailable"},
@@ -264,6 +334,7 @@ async def vaccine_content_persistence_error_handler(
     request: Request,
     error: VaccineContentPersistenceError,
 ):
+    _log_persistence_error("Vaccine content persistence failure", error)
     return JSONResponse(
         status_code=503,
         content={"detail": "Vaccine content storage is temporarily unavailable"},
@@ -275,6 +346,7 @@ async def question_persistence_error_handler(
     request: Request,
     error: QuestionPersistenceError,
 ):
+    _log_persistence_error("Question persistence failure", error)
     return JSONResponse(
         status_code=503,
         content={"detail": "Question storage is temporarily unavailable"},
@@ -292,6 +364,7 @@ async def analysis_unavailable_handler(
     )
 
 
+app.include_router(metrics.router, prefix="/api/v1")
 app.include_router(
     health.router,
     prefix="/api/v1",

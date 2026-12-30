@@ -15,11 +15,11 @@ test("CHW navigation exposes settings while profile remains a reachable screen",
 
   assert.match(tabs, /route: "Home"/);
   assert.match(tabs, /route: "NarrativeList"/);
-  assert.match(tabs, /route: "Resources"/);
   assert.match(tabs, /route: "Settings"/);
+  assert.match(tabs, /route: "More"/);
+  assert.match(tabs, /resourceActions/);
   assert.doesNotMatch(tabs, /route: "Account"/);
   assert.doesNotMatch(tabs, /user\?\.role/);
-  assert.doesNotMatch(tabs, /route: "(QuestionList|ReviewQueue|Admin)"/);
   assert.match(navigator, /name="Resources"/);
   assert.match(navigator, /name="Account"/);
   assert.match(navigator, /name="Settings"/);
@@ -66,13 +66,29 @@ test("CHW home copy and data sections remain source-backed", () => {
   assert.match(home, /personalSummary\.activity\?\.submitted/);
   assert.match(home, /personalSummary\.activity\?\.under_review/);
   assert.match(home, /personalSummary\.activity\?\.reviewed/);
-  assert.match(home, /api\.listVaccineContent/);
+  assert.match(home, /api\.listVaxInfoKnowledge/);
+  assert.match(home, /knowledge: vaccineContent\[0\]/);
   assert.match(home, /VaccineArticleDetail/);
-  assert.ok(
-    home.indexOf("{mayAsk(user)") >
-      home.indexOf('onPress={() => navigation.navigate("NarrativeComposer")}'),
-    "role actions should render below the welcome hero",
-  );
+  assert.doesNotMatch(home, /navigation\.navigate\("Resources"\)/);
+  assert.doesNotMatch(home, /\{mayAsk\(user\)/);
+});
+
+test("CHWs open the community narrative queue from the primary navigation", () => {
+  const navigator = read("src/navigation/RootNavigator.js");
+  const tabs = read("src/components/BottomTabBar.js");
+
+  assert.match(navigator, /user\?\.role === "chw"\s+\? "PrivateFactChecks"/);
+  assert.match(navigator, /AuthenticatedPrivateFactChecksScreen/);
+  assert.match(tabs, /primaryRoute === "PrivateFactChecks"/);
+  assert.match(tabs, /privateCopy\(language\)\.title/);
+});
+
+test("CHWs use official vaccine information instead of a separate learning-materials shortcut", () => {
+  const tabs = read("src/components/BottomTabBar.js");
+
+  assert.match(tabs, /role !== "reviewer" && role !== "chw"/);
+  assert.match(tabs, /official-vaccine-info/);
+  assert.match(tabs, /route: "VaccineInfo"/);
 });
 
 test("resources keep unavailable learning content honest and expose original sources", () => {
@@ -189,14 +205,16 @@ test("mobile requests have a bounded timeout and theme follows the system by def
 
   assert.match(client, /REQUEST_TIMEOUT_MS = 60_000/);
   assert.match(client, /controller\.abort\(\)/);
-  assert.match(config, /https:\/\/VaxInfo-api\.onrender\.com\/api\/v1/);
+  assert.doesNotMatch(config, /vaxinsight-api\.onrender\.com/);
   assert.match(appConfig, /"userInterfaceStyle": "automatic"/);
 });
 
 test("Android builds declare internet access for API requests", () => {
   const appConfig = read("app.json");
 
-  assert.match(appConfig, /"permissions": \[\s*"INTERNET"\s*\]/);
+  assert.deepEqual(JSON.parse(appConfig).expo.android.permissions.sort(), [
+    "INTERNET", "USE_BIOMETRIC", "USE_FINGERPRINT",
+  ]);
 });
 
 test("home replaces logout with a functional notification entry point", () => {
@@ -213,10 +231,14 @@ test("home replaces logout with a functional notification entry point", () => {
 
   assert.match(home, /accessibilityLabel={t\.notifications}/);
   assert.match(home, /name="notifications-outline"/);
-  assert.match(home, /navigate\("Notifications"\)/);
+  assert.match(home, /setNotificationVisible\(true\)/);
+  assert.match(home, /<NotificationInboxScreen/);
+  assert.match(home, /modal/);
   assert.doesNotMatch(home, /log-out-outline|confirmSignOut/);
   assert.match(notifications, /addNotificationReceivedListener/);
   assert.match(notifications, /emptyTitle/);
+  assert.match(notifications, /<Modal/);
+  assert.match(notifications, /visible=\{visible\}/);
   assert.match(notificationSettings, /registerNotificationDevice/);
   assert.match(notificationSettings, /requestPermissionsAsync/);
   assert.match(notificationSettings, /updateNotificationPreferences/);

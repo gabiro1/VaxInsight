@@ -9,9 +9,6 @@
       "android": {
         "buildType": "apk"
       },
-      "env": {
-        "EXPO_PUBLIC_API_URL": "https://vaxinsight-api.onrender.com/api/v1"
-      },
       "channel": "preview",
       "environment": "preview"
     },
@@ -24,6 +21,17 @@
         "EXPO_PUBLIC_API_URL": "https://vaxinsight-api.onrender.com/api/v1"
       },
       "channel": "production",
+      "environment": "production"
+    },
+    "play": {
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://vaxinsight-api.onrender.com/api/v1"
+      },
+      "channel": "play",
       "environment": "production"
     }
   }

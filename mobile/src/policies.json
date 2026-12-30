@@ -1,0 +1,82 @@
+{
+  "privacy": [
+    "Privacy policy",
+    [
+      [
+        "What you share",
+        "VaxInfo serves people in Rwanda. You can read public information without an account. To register, we ask for your name, email and a password. We use your account to sign you in, protect access and show your history. Guest submissions can still identify you through their content. Keep your tracking code private."
+      ],
+      [
+        "Questions and submissions",
+        "We store what you send, its language, time, review status and any optional context. Authorized staff can review submissions and responses. Approved narratives and published answers may be visible publicly. Leave out names, phone numbers, patient records and identifying details about other people."
+      ],
+      [
+        "AI and service providers",
+        "Only if you opt in, AI questions may be sent with relevant reference material to a configured external AI provider for an explanation. Use the expert question option if you prefer human review. Hosting and database providers process service data. Email and notification providers handle delivery details when you request alerts or account messages. These providers may operate in other countries."
+      ],
+      [
+        "Device and security data",
+        "Sign-in sessions, device tokens for notifications, access records and rate limits help prevent misuse and deliver requested features. Optional web analytics count public page visits by day. They do not include your message, account identifier or page URL in the counter. Technical network requests can still expose your IP address to service providers."
+      ],
+      [
+        "Retention and your choices",
+        "Account history, reviews and security records may remain after sign-out. We store account questions and submissions until you delete them or your account. Signing out does not delete data. Guest submissions are separate. Contact support for guest removal and information about backup retention. You can manage alerts in settings. Contact the operator to request access, correction, deletion, a copy of your data or withdrawal of consent. Withdrawal applies to future processing. You may also contact your local data protection authority."
+      ]
+    ]
+  ],
+  "delete-account": [
+    "Delete your VaxInfo account",
+    [
+      ["In the app or on the web", "Sign in. In the app, open Settings and choose Delete account. On the website, open Account and choose Delete account. Enter your current password and confirm. This is permanent."],
+      ["What happens next", "This removes your profile, sessions, account questions, their analyses and your submitted narratives from the active database. Professional replies on other accounts can remain without your account link. Guest submissions are separate."],
+      ["Need help or unable to sign in?", "Email the operator below with the subject VaxInfo account deletion from your registered address. We may need to verify ownership. Do not send passwords, tracking codes or health information. Contact support for separate guest requests and backup retention details."]
+    ]
+  ],
+  "terms": [
+    "Terms and conditions",
+    [
+      [
+        "Using VaxInfo",
+        "VaxInfo provides vaccine education and submission review in Rwanda. AI answers can be incomplete or wrong. Consult a qualified clinician for personal decisions. For an emergency, contact local emergency services immediately."
+      ],
+      [
+        "Your responsibilities",
+        "Use the service lawfully. Keep credentials and tracking codes private. Submit only information you are entitled to share. Do not impersonate others, submit identifiable patient records, interfere with the service or attempt to access another person’s account."
+      ],
+      [
+        "Review and publication",
+        "You retain your rights in your submissions. By sending content you allow us to store, analyze and review it to provide the service. Approved narratives and published answers may appear publicly. A response or publication is not guaranteed."
+      ],
+      [
+        "Availability and rights",
+        "Access may be restricted to prevent abuse or protect users. External links have their own terms. These terms do not remove rights you have under applicable law. Contact the operator about concerns or to report content."
+      ]
+    ]
+  ],
+  "cookies": [
+    "Cookie and storage policy",
+    [
+      [
+        "Essential storage",
+        "The website uses browser session storage for your signed-in session. Your theme and privacy choice use local storage. Your choice stays on this browser until you change it or clear site data. Blocking storage may prevent sign-in or remembering preferences."
+      ],
+      [
+        "Optional analytics",
+        "Analytics are off until you allow them. On selected public pages we send a visit count to our own API. Only the date and total count are stored in the analytics table. Declining does not affect access. Changing your choice stops future counts. No advertising or cross-site tracking cookies are required."
+      ],
+      [
+        "Mobile and third parties",
+        "The native app uses device storage for preferences, notifications and session features. It does not use the website’s analytics choice or send optional visit counts. External links open separately. VaxInfo does not load third-party frames or plug-ins on these pages."
+      ]
+    ]
+  ],
+  "business": [
+    "Business details",
+    [
+      [
+        "VaxInfo",
+        "VaxInfo serves Rwanda with vaccine education, question support and narrative review. For privacy requests or support, use the operator details below. Do not include medical records, passwords or tracking codes in email."
+      ]
+    ]
+  ]
+}

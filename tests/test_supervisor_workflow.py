@@ -16,6 +16,7 @@ from app.models.auth import AuditEvent
 from app.models.questions import (
     ProfessionalResponse,
     QuestionAnalysis,
+    QuestionReviewNote,
     VaccineQuestion,
 )
 from app.models.user import AccountStatus, User, UserRole
@@ -153,6 +154,9 @@ def test_supervisor_permissions_are_implemented_with_controlled_analysis_access(
         UserRole.CHW.value
     ]
     assert Permission.VACCINE_CONTENT_READ.value in ROLE_PERMISSIONS[
+        UserRole.REVIEWER.value
+    ]
+    assert Permission.VACCINE_CONTENT_MANAGE.value in ROLE_PERMISSIONS[
         UserRole.REVIEWER.value
     ]
     assert Permission.VACCINE_CONTENT_READ.value in ROLE_PERMISSIONS[
@@ -300,7 +304,7 @@ def test_question_owner_isolation_and_source_grounded_analysis(supervisor_api_co
     assert payload["question"]["status"] == "awaiting_review"
     assert payload["latest_analysis"]["status"] == "ready"
     assert payload["latest_analysis"]["answer"]
-    assert payload["latest_analysis"]["dataset_version"] == "vaxinfo-qa-v1"
+    assert payload["latest_analysis"]["dataset_version"] == "vaxinfo-qa-v2"
 
     assert len(client.get("/api/v1/questions").json()) == 1
     assert client.get(f"/api/v1/questions/{question_id}").status_code == 200
@@ -329,6 +333,35 @@ def test_chw_cannot_access_question_review_queue(supervisor_api_context):
     act_as(other_owner)
 
     assert client.get("/api/v1/review/questions").status_code == 403
+
+
+def test_health_expert_queue_excludes_courtesy_messages(
+    supervisor_api_context,
+):
+    client, act_as, owner, _other_owner, reviewer, _administrator = (
+        supervisor_api_context
+    )
+    act_as(owner)
+    greeting = client.post(
+        "/api/v1/questions",
+        json={"content": "Hello!", "language": "en"},
+    )
+    vaccine_question = client.post(
+        "/api/v1/questions",
+        json={
+            "content": "What should I do if I miss a vaccine dose?",
+            "language": "en",
+        },
+    )
+    assert greeting.status_code == 201
+    assert vaccine_question.status_code == 201
+
+    act_as(reviewer)
+    queue = client.get("/api/v1/review/questions")
+    assert queue.status_code == 200
+    assert [item["question"]["content"] for item in queue.json()] == [
+        "What should I do if I miss a vaccine dose?"
+    ]
 
 
 def test_question_writes_use_rate_limit_infrastructure(
@@ -375,7 +408,10 @@ def test_reviewer_response_is_public_and_supersedes_prior_response(
 
     first = client.post(
         f"/api/v1/review/questions/{question_id}/response",
-        json={"response": "First professional answer."},
+        json={
+            "response": "First professional answer.",
+            "review_notes": "The AI answer was directionally correct; clarify the next step.",
+        },
     )
     second = client.post(
         f"/api/v1/review/questions/{question_id}/response",
@@ -395,10 +431,20 @@ def test_reviewer_response_is_public_and_supersedes_prior_response(
             )
         )
         question = db.get(VaccineQuestion, question_id)
+        notes = list(
+            db.scalars(
+                select(QuestionReviewNote).where(
+                    QuestionReviewNote.question_id == question_id
+                )
+            )
+        )
     finally:
         db.close()
     assert len(responses) == 2
     assert [item.status for item in responses] == ["superseded", "published"]
+    assert [item.note for item in notes] == [
+        "The AI answer was directionally correct; clarify the next step."
+    ]
     assert question.status == "responded"
 
     act_as(owner)
@@ -407,6 +453,9 @@ def test_reviewer_response_is_public_and_supersedes_prior_response(
     assert detail.json()["latest_professional_response"]["response"] == (
         "Updated professional answer."
     )
+    assert [item["note"] for item in detail.json()["review_notes"]] == [
+        "The AI answer was directionally correct; clarify the next step."
+    ]
 
 
 def test_hard_delete_removes_owned_questions_and_analysis_runs(supervisor_api_context):
@@ -430,12 +479,12 @@ def test_hard_delete_removes_owned_questions_and_analysis_runs(supervisor_api_co
 
     db = SessionLocal()
     try:
-        delete_account(db, reviewer)
+        delete_account(db, reviewer, "StrongPassword123!")
         retained_response = db.get(ProfessionalResponse, response_id)
         assert retained_response is not None
         assert retained_response.professional_user_id is None
 
-        delete_account(db, owner)
+        delete_account(db, owner, "StrongPassword123!")
         assert db.get(User, owner.id) is None
         assert db.get(VaccineQuestion, question_id) is None
         assert db.scalar(

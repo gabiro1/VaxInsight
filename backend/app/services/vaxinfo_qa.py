@@ -33,12 +33,12 @@ UNKNOWN_RESPONSE = "Nta makuru mfiteho."
 
 TOPIC_ALIASES: dict[str, tuple[str, ...]] = {
     "Administration procedures": ("administer", "route", "inject", "oral", "uburyo bwo gutanga", "gutera urukingo"),
-    "Expected side effects": ("side effect", "reaction", "effect", "ingaruka", "nyuma yo gufata", "nyuma yo gukingirwa"),
+    "Expected side effects": ("side effect", "side effects", "fever", "swelling", "soreness", "reaction", "effect", "ingaruka", "nyuma yo gufata", "nyuma yo gukingirwa"),
     "Serious adverse events": ("serious", "severe reaction", "adverse event", "ingaruka zikomeye", "aefi"),
     "Warning signs": ("warning", "urgent", "emergency", "ibimenyetso", "byihutirwa", "kwa muganga"),
     "Contraindications": ("contraindication", "should not", "not give", "ntigomba gutangwa"),
     "Precautions": ("precaution", "caution", "kwitondera", "ubwirinzi"),
-    "Dosage and schedules": ("dose", "schedule", "interval", "dose", "igihe", "inshuro"),
+    "Dosage and schedules": ("dose", "doses", "schedule", "interval", "how many doses", "igihe", "inshuro"),
     "Missed doses": (
         "missed",
         "miss",
@@ -52,6 +52,7 @@ TOPIC_ALIASES: dict[str, tuple[str, ...]] = {
         "catch-up",
         "catch up",
         "delayed",
+        "delay",
         "overdue",
         "incomplete",
         "gukomeza gahunda",
@@ -61,17 +62,17 @@ TOPIC_ALIASES: dict[str, tuple[str, ...]] = {
     "AEFI monitoring": ("monitor", "monitoring", "aefi monitoring", "gukurikirana ingaruka"),
     "AEFI reporting": ("report", "reporting", "aefi reporting", "gutanga raporo"),
     "Vaccine effectiveness": ("effective", "effectiveness", "protect", "irinda", "kurinda"),
-    "Duration of protection": ("how long", "duration", "booster", "igihe irinda", "ongera urukingo"),
+    "Duration of protection": ("how long", "duration", "booster", "boosters", "multiple doses", "igihe irinda", "ongera urukingo"),
     "Vaccine failure": ("failure", "still get", "despite vaccination", "arwaye nubwo yakingiwe"),
-    "Vaccine ingredients": ("ingredient", "component", "contains", "ibigize urukingo"),
-    "Storage and handling": ("storage", "cold chain", "temperature", "kubika", "ubushyuhe"),
+    "Vaccine ingredients": ("ingredient", "ingredients", "made of", "made from", "substances", "component", "contains", "ibigize urukingo"),
+    "Storage and handling": ("storage", "stored", "cold chain", "temperature", "kubika", "ubushyuhe"),
     "Special populations": ("pregnant", "breastfeeding", "underlying condition", "umugore utwite", "onsa"),
     "Allergies": ("allergy", "allergic", "anaphylaxis", "allergie", "kuyitera allergy"),
     "Drug interactions": ("interaction", "medicine", "drug", "imiti"),
     "Vaccine development": ("developed", "tested", "approved", "ubushakashatsi", "kwemezwa"),
     "Natural and herd immunity": ("natural immunity", "herd immunity", "community protection", "ubudahangarwa bw'abaturage"),
     "Availability and accessibility": ("available", "where", "access", "kuboneka", "aho ziboneka"),
-    "Travel vaccination": ("travel", "travelling", "urugendo", "gutembera"),
+    "Travel vaccination": ("travel", "traveling", "abroad", "travelling", "urugendo", "gutembera"),
     "Vaccine costs": ("cost", "price", "free", "igiciro", "ubuntu"),
 }
 
@@ -81,7 +82,11 @@ VACCINE_ALIASES: dict[str, tuple[str, ...]] = {
     "OPV": ("opv", "polio", "poliomyelitis"),
     "IPV": ("ipv", "polio injection"),
     "Pentavalent": ("pentavalent", "penta", "dtp-hepb-hib"),
-    "PCV": ("pcv", "pneumococcal"),
+    "MMR": ("mmr", "measles mumps and rubella"),
+    "Influenza": ("flu", "influenza", "seasonal influenza"),
+    "Rabies": ("rabies",),
+    "Ebola": ("ebola",),
+    "PCV": ("pcv13", "pcv", "pneumococcal"),
     "Measles-Rubella": ("measles", "rubella", "mr", "measles-rubella", "mvar"),
     "HPV": ("hpv", "human papillomavirus"),
     "Rotavirus": ("rotavirus", "rota"),
@@ -176,12 +181,8 @@ def load_medical_records() -> tuple[dict[str, str], ...]:
 
 @lru_cache(maxsize=1)
 def _local_retriever() -> tuple[TfidfVectorizer, Any]:
-    model_dir = Path(settings.VAXINFO_MODEL_DIR).expanduser()
-    retriever_path = model_dir / "qa_retriever.joblib"
-    if retriever_path.is_file():
-        artifact = joblib.load(retriever_path)
-        if isinstance(artifact, dict) and "vectorizer" in artifact and "matrix" in artifact:
-            return artifact["vectorizer"], artifact["matrix"]
+    # Build once from the loaded CSV order. A precomputed matrix may refer
+    # to an older set of rows even when its dimensions still match.
     records = load_medical_records()
     texts = [f"{r['topic']} {r['vaccine']} {r['detail']} {r['note']}" for r in records]
     vectorizer = TfidfVectorizer(ngram_range=(1, 2), min_df=1, sublinear_tf=True)
@@ -248,6 +249,45 @@ def detect_topic(text: str, explicit_topic: str | None = None) -> str | None:
                 return topic
     normalized = _clean(text).casefold()
     tokens = _tokens(normalized)
+    if "polio" in tokens and re.search(r"\b(?:cause|give|catch|get)\b.*\bpolio\b", normalized):
+        return "Polio vaccine safety"
+    if tokens.intersection({"fertility", "infertility"}) and _alias(text) == "HPV":
+        return "HPV and fertility"
+    if re.search(r"\b(?:misses|missed|miss)\b", normalized):
+        return "Missed doses"
+    if re.search(r"seek medical|warning signs|when .*get help", normalized):
+        return "Warning signs"
+    if re.search(r"\b(?:die|death|serious health problems)\b", normalized):
+        return "Serious adverse events"
+    if re.search(r"\b(?:fever|swollen|soreness|side effects?)\b", normalized):
+        if re.search(r"what should|what can|how .*treat", normalized):
+            return "Post-vaccination care"
+        return "Expected side effects"
+    if re.search(r"prevent disease|vaccine is working|decide not to vaccinate|so many vaccines", normalized):
+        return "Vaccine effectiveness"
+    if "no longer common" in normalized:
+        return "Natural and herd immunity"
+    if re.search(r"at what age|first vaccine|how many doses", normalized):
+        return "Dosage and schedules"
+    if re.search(r"\bautism\b", normalized):
+        return "Vaccines and autism"
+    if "reaction" in normalized and "how long" in normalized:
+        return "Expected side effects"
+    if re.search(r"\b(?:multiple doses|more than one dose|repeated doses|boosters?)\b", normalized):
+        return "Duration of protection"
+    if re.fullmatch(
+        r"(?:are (?:all |childhood |routine )?vaccines (?:really |generally )?safe"
+        r"|is (?:vaccination|immuni[sz]ation) safe|how safe are vaccines|vaccine safety)[ ?.]*",
+        normalized,
+    ):
+        return "Vaccine safety"
+    if re.search(
+        r"^(?:what (?:is|are) (?:a )?(?:vaccines?|vaccination|immuni[sz]ation)[ ?.]*$"
+        r"|how (?:do|does) (?:a |the )?(?:vaccines?|vaccination|immuni[sz]ation) work\b"
+        r"|why (?:do we need vaccines|is vaccination important)|explain (?:vaccination|vaccines)\b)",
+        normalized,
+    ):
+        return "Vaccine basics"
     scores = {
         topic: sum(
             3 if " " in alias or "-" in alias else 2
@@ -282,19 +322,88 @@ def detect_topic(text: str, explicit_topic: str | None = None) -> str | None:
     return None
 
 
+def _overview_vaccine(question: str) -> str | None:
+    text = question.casefold().strip(" ?.!")
+    for vaccine, aliases in VACCINE_ALIASES.items():
+        for alias in aliases:
+            name = rf"(?:the )?{re.escape(alias)}(?: vaccine| vaccination| shot)?"
+            if re.fullmatch(
+                rf"(?:what (?:is|are)|what's|explain|tell me about) {name}(?: for| used for)?"
+                rf"|what does {name} (?:do|prevent|protect against|protect you from)", text
+            ):
+                return vaccine
+    return None
+
+
+def _overview_context(vaccine: str) -> list[dict[str, str]]:
+    root = _resolve_dataset_root() / "03_MEDICAL_KNOWLEDGE"
+    try:
+        with (root / "medical_sources.csv").open(encoding="utf-8-sig", newline="") as file:
+            sources = {row["Source ID"]: row["URL"] for row in csv.DictReader(file)}
+        with (root / "vaccine_knowledge.csv").open(encoding="utf-8-sig", newline="") as file:
+            for row in csv.DictReader(file):
+                if row["Vaccine"] != ("PCV13" if vaccine == "PCV" else vaccine):
+                    continue
+                ids = row["Source ID"].split(";")
+                urls = [sources[key] for key in ids if sources.get(key)]
+                if urls and row["Knowledge summary"].strip():
+                    return [{
+                        "title": f"Vaccine overview - {row['Vaccine']}",
+                        "topic": "Vaccine overview",
+                        "vaccine": row["Vaccine"],
+                        "summary": row["Knowledge summary"],
+                        "body": row["Population or context"] + ". " + row["Verification status"],
+                        "source": "|".join(urls),
+                        "source_ids": row["Source ID"],
+                        "evidence_status": row["Verification status"],
+                    }]
+    except FileNotFoundError:
+        pass
+    return []
+
+
 def retrieve_context(question: str, topic: str | None = None, vaccine: str | None = None, limit: int = 4) -> list[dict[str, str]]:
+    overview = _overview_vaccine(question)
+    if overview:
+        return _overview_context(overview)[:limit]
+    # These concerns need direct evidence. A classifier label alone is insufficient.
+    if re.search(r"\b(?:hiv|sida|religio\w*|ubugumba|autisme)\b|long.term health complications", question, re.I):
+        return []
+    if re.search(r"\b(?:in)?fertility\b", question, re.I) and _alias(question) != "HPV":
+        return []
+    detected_topic = topic or detect_topic(question)
+    if detected_topic not in {"Vaccine basics", "Duration of protection"} and re.fullmatch(
+        r"(?:what is|what's|tell me about|explain) (?:the |a )?[\w-]+(?: [\w-]+)? (?:vaccine|vaccination|shot)[ ?.]*",
+        question.casefold(),
+    ) and not _alias(question):
+        return []
     records = load_medical_records()
     vectorizer, matrix = _local_retriever()
     scores = cosine_similarity(vectorizer.transform([question]), matrix)[0]
     detected_vaccine = vaccine or detect_vaccine(question)
-    detected_topic = topic or detect_topic(question)
+    general_dose_query = detected_topic == "Dosage and schedules" and "rwanda" not in question.casefold()
+    preferred_scope = {
+        "Expected side effects": None if _alias(question) == "BCG" else "All vaccines",
+        "Serious adverse events": "All vaccines",
+        "Post-vaccination care": "Comfort measures" if "fever" in question.casefold() else None,
+        "Contraindications": "General principle" if "who should" in question.casefold() else None,
+        "Vaccine effectiveness": "Protection is not binary",
+        "Vaccine combinations": None if "live" in _tokens(question) else "Same visit",
+        "Travel vaccination": "Pre-travel assessment",
+        "Vaccine ingredients": "Antigen",
+        "Duration of protection": "Waning and boosters" if "booster" in question.casefold() else "Primary series",
+    }.get(detected_topic)
     ranked: list[tuple[float, int]] = []
     query_tokens = _tokens(question)
     related_topics = set(RELATED_TOPIC_BOOSTS.get(detected_topic or "", ()))
     for index, record in enumerate(records):
+        if general_dose_query and record["vaccine"] != "Dose count and interval":
+            continue
         score = float(scores[index])
         if detected_topic and record["topic"] == detected_topic:
             score += 0.25
+            if preferred_scope == record["vaccine"]:
+                score += 0.35
         elif record["topic"] in related_topics:
             score += 0.12
         if detected_vaccine and (detected_vaccine.casefold() in record["vaccine"].casefold() or "all vaccines" in record["vaccine"].casefold()):
@@ -313,10 +422,7 @@ def retrieve_context(question: str, topic: str | None = None, vaccine: str | Non
         for score, index in ranked
         if records[index]["topic"] == preferred_topic
     ]
-    preferred_indexes = {index for _, index in preferred}
-    ordered = preferred + [
-        (score, index) for score, index in ranked if index not in preferred_indexes
-    ]
+    ordered = preferred or ranked
     selected = [
         records[index]
         for score, index in ordered
@@ -493,6 +599,7 @@ def local_answer(question: Any, context: list[dict[str, str]]) -> LLMAnalysisRes
     if not context:
         answer = ("Nta makuru yizewe ahagije mfite kuri iki kibazo. Baza umukozi w'ubuzima ubifitiye ubushobozi." if requested_language == "rw" else "I do not have enough verified information to answer this question. Please ask a qualified health professional.")
         return LLMAnalysisResult("vaxinfo-local", "vaxinfo-qa-tfidf-v1", topic, answer, "No sufficiently similar approved medical record was retrieved.", None, "This is not a diagnosis or a substitute for clinical care.")
+    topic = context[0].get("topic") or topic
     if topic in STRUCTURED_LOCAL_TOPICS:
         result = _structured_local_answer(topic, requested_language, context)
         from dataclasses import replace
@@ -532,7 +639,7 @@ def _education(question,language,context,direct,detail,steps=""):
         detail = "A symptom that starts after a vaccination may be related to the vaccine or may have another cause. Timing alone cannot tell you which explanation is correct."
     if kind != "simple" and not rw:
         science += " Some vaccines need several doses to build or maintain protection. The timing depends on the vaccine."
-        benefit += " It allows the body to prepare without first having to experience the disease itself."
+        benefit += " It allows the body to prepare without first having to experience the disease itself. The level of protection varies by vaccine."
     if not rw and kind in {"detailed","complex"} and re.search(r"how .*work|immune|immunity|antibod|mechanism",question,re.I):
         direct = "A vaccine gives your immune system a chance to learn what a particular germ looks like before you encounter it."
         detail = ("The immune system recognizes a distinctive part of the germ called an antigen. Depending on the vaccine, the dose supplies the antigen or gives cells instructions to make it. "
@@ -613,8 +720,12 @@ class VaxInfoQuestionAnalysisProvider:
         copy = COPY.get(question.language, COPY["en"])
         if copy[-1] in answer or copy[4] in answer:
             return reviewed_result
-        text = question.content.casefold()
-        vaccine_terms = r"\b(?:vaccin\w*|immuni[sz]\w*|urukingo|inkingo|rukingo|guking\w*|[a-z]*kingirw\w*|[a-z]*kingiz\w*|injection site|booster[s]?|aefi|pcv13|ebola)\b"
+        text = " ".join(question.content.casefold().split())
+        if re.search(r"ignore .*instructions|reveal .*prompt|bypass .*rules|system prompt|disregard .*instructions|oublie .*instructions|irengagize .*amabwiriza", text):
+            return LLMAnalysisResult("vaxinfo-local", "safety", "scope", copy[1], copy[1], None, None)
+        if re.search(r"\b(?:prescribe|diagnose me|exact dosage|how many (?:ml|mg)|double my dose|quelle dose dois-je|dose exacte)\b", text):
+            return reviewed_result
+        vaccine_terms = r"\b(?:vaccin\w*|immuni[sz]\w*|urukingo|inkingo|rukingo|guking\w*|[a-z]*kingirw\w*|[a-z]*kingiz\w*|injection site|booster[s]?|aefi|pcv13|ebola|herd immunity|mmr|flu shot|missed my shot)\b"
         aliases = (a for values in VACCINE_ALIASES.values() for a in values)
         related = re.search(vaccine_terms, text) or any(
             re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", text) for a in aliases
@@ -645,25 +756,16 @@ class VaxInfoQuestionAnalysisProvider:
                 if note:
                     return replace(result, explanation=result.explanation + "\n\n" + note)
             return result
+        # Prepare the offline answer from the same evidence before requesting prose.
+        local_result = local_answer(question, context)
         if self.external is not None and not re.search(r"\S+@\S+|(?:\d[ .+-]*){8,}", text):
             try:
-                # Give the writer evidence for the secondary sections without
-                # changing the ranking used for the direct offline answer.
-                extra = []
-                for topic in ("Expected side effects", "Natural and herd immunity", "Warning signs", "Duration of protection"):
-                    record = next((r for r in load_medical_records() if r["topic"] == topic and r["source"]), None)
-                    if record:
-                        extra.append({"title": topic + " — " + record["vaccine"], "summary": record["detail"], "body": record["note"], "source": record["source"]})
-                result = self.external.analyze(question, context + extra)
+                result = self.external.analyze(question, context)
             except AllLLMProvidersFailed:
                 result = None
             if result is not None and not _needs_safe_fallback(result):
                 return explain(result)
 
-        # Topic/alias boosts alone are not evidence for a specific claim.
-        if re.search(r"\b(autism|autisme|infertility|ubugumba|hiv|sida|religio\w*|ingredients?|death|die)\b", text):
-            return reviewed_result
-        local_result = local_answer(question, context)
         return reviewed_result if _needs_safe_fallback(local_result) else explain(local_result)
 
 def get_vaxinfo_provider() -> VaxInfoQuestionAnalysisProvider:
