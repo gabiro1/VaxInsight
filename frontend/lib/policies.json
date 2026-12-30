@@ -16,7 +16,7 @@
       ],
       [
         "Device and security data",
-        "Sign-in sessions, device tokens for notifications, access records and rate limits help prevent misuse and deliver requested features. Optional web analytics count public page visits by day. They do not include your message, account identifier or page URL in the counter. Technical network requests can still expose your IP address to service providers."
+        "Sign-in sessions, device tokens for notifications, access records and rate limits help prevent misuse and deliver requested features. Optional mobile analytics count first actions, return days, failures and fixed survey choices by day without account or device identifiers. Turn them off in Settings to clear local tracking. Anonymous totals cannot be linked back to you. Optional web analytics count public page visits by day. They do not include your message, account identifier or page URL in the counter. Technical network requests can still expose your IP address to service providers."
       ],
       [
         "Retention and your choices",

@@ -62,3 +62,9 @@ Windows, Node 26.15.1, Python 3.15.3, PostgreSQL 19. Backend ran in a temporary 
 - Isolated pytest 492 passed, 7 skipped. Mobile 128/128. npm audit reported zero on both revised lockfiles after overrides and Expo clipboard alignment. Major transitive upgrades need clean build and native validation. Final reruns below supersede interim checks.
 - Commits include local edits already present in touched files to keep dependent implementations together. Other edits remain in place. No remote changes.
 
+
+## Phase 3 • launch/03-analytics
+
+Opt-in first-use milestones, day 1/7/30 return counters and skippable fixed-choice survey after seven days away. Settings shows admins 30-day totals. No user identifier or raw answer in event storage. Best-effort counters can miss offline events. Return days and first milestones are tracked per consenting installation, not per account. No crash payload collection.
+Evidence: node usage test 1 passed, isolated feature and OpenAPI tests 7 passed. Confirm consent copy and local translations before launch. Apply the Alembic migrations on an isolated environment first.
+

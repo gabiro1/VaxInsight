@@ -1,3 +1,5 @@
+import { ReturnSurvey } from "./src/components/Usage";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
 import { useState } from "react";
@@ -14,6 +16,7 @@ import {
   SpaceGrotesk_700Bold,
 } from "@expo-google-fonts/space-grotesk";
 
+import { ChatConsentProvider } from "./src/context/ChatConsentContext";
 import { AuthProvider } from "./src/context/AuthContext";
 import { FontSizeProvider } from "./src/context/FontSizeContext";
 import { LanguageProvider, useLanguage } from "./src/context/LanguageContext";
@@ -46,7 +49,10 @@ function FontBootstrap({ onRetry }) {
 
   return (
     <AuthProvider>
-      <RootNavigator />
+      <ChatConsentProvider>
+        <RootNavigator />
+        <ReturnSurvey />
+      </ChatConsentProvider>
     </AuthProvider>
   );
 }
@@ -55,6 +61,7 @@ export default function App() {
   const [fontAttempt, setFontAttempt] = useState(0);
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
       <LanguageProvider>
         <ThemeProvider>
@@ -67,5 +74,6 @@ export default function App() {
         </ThemeProvider>
       </LanguageProvider>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

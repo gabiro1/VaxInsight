@@ -1,3 +1,8 @@
+import { UsageSettings } from "../components/Usage";
+import { useMotionDisabled } from "../components/Motion";
+import { ChatPreferences } from "../components/ChatPreferences";
+import { FingerprintSetting } from "../components/FingerprintSetting";
+import { SettingsGroup, SettingsRow } from "../components/SettingsGroup";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -27,55 +32,23 @@ const textSizeOptions = [
   { key: "large", label: "textSizeLarge", icon: "add-outline" },
 ];
 
-function SettingsRow({ icon, label, value, onPress, disabled = false }) {
-  const { colors } = useTheme();
-  const styles = createStyles(colors);
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={value ? `${label}, ${value}` : label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, disabled && styles.disabledRow, pressed && styles.pressed]}
-    >
-      <View style={styles.rowIcon}>
-        <Ionicons color={disabled ? colors.mutedText : colors.icon} name={icon} size={17} />
-      </View>
-      <AppText style={styles.rowLabel}>{label}</AppText>
-      {value ? <AppText style={styles.rowValue} numberOfLines={1}>{value}</AppText> : null}
-      <Ionicons color={colors.mutedText} name="chevron-forward" size={17} />
-    </Pressable>
-  );
-}
-
-function SettingsGroup({ label, children }) {
-  const { colors } = useTheme();
-  const styles = createStyles(colors);
-  return (
-    <View style={styles.groupWrapper}>
-      <AppText style={styles.groupLabel}>{(label || "").toUpperCase()}</AppText>
-      <View style={styles.group}>{children}</View>
-    </View>
-  );
-}
-
 function SettingsPicker({ visible, title, options, selected, onClose, onSelect }) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
+  const reduced = useMotionDisabled();
+  const { t } = useLanguage();
   return (
-    <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose}>
+    <Modal animationType={reduced ? "none" : "fade"} transparent visible={visible} onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View accessibilityViewIsModal style={styles.pickerCard}>
           <View style={styles.pickerHeader}>
             <AppText variant="section" style={styles.pickerTitle}>{title}</AppText>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={8}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t.close} style={styles.close} onPress={onClose} hitSlop={8}>
               <Ionicons color={colors.icon} name="close" size={22} />
             </Pressable>
           </View>
-          <View style={styles.pickerOptions}>
+          <ScrollView contentContainerStyle={styles.pickerOptions}>
             {options.map((option) => {
               const isSelected = option.key === selected;
               return (
@@ -87,13 +60,13 @@ function SettingsPicker({ visible, title, options, selected, onClose, onSelect }
                   onPress={() => onSelect(option.key)}
                   style={({ pressed }) => [styles.pickerOption, isSelected && styles.selectedPickerOption, pressed && styles.pressed]}
                 >
-                  <Ionicons color={isSelected ? colors.primaryAccent : colors.icon} name={option.icon} size={20} />
+                  <Ionicons color={colors.icon} name={option.icon} size={20} />
                   <AppText style={styles.pickerOptionLabel}>{option.label}</AppText>
-                  <Ionicons color={isSelected ? colors.primaryAccent : colors.mutedText} name={isSelected ? "checkmark-circle" : "ellipse-outline"} size={21} />
+                  <Ionicons color={isSelected ? colors.accentText : colors.mutedText} name={isSelected ? "checkmark-circle" : "ellipse-outline"} size={21} />
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -104,40 +77,57 @@ export function SettingsScreen({ navigation }) {
   const { language, setLanguage, t } = useLanguage();
   const { colors, preference: appearancePreference, setPreference: setAppearancePreference } = useTheme();
   const { preference: textSizePreference, setPreference: setTextSizePreference } = useFontSize();
-  const { deleteAccount } = useAuth();
+  const { user, deleteAccount } = useAuth();
   const styles = createStyles(colors);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const [picker, setPicker] = useState(null);
   const [notice, setNotice] = useState("");
 
+  const closeDeleteDialog = () => {
+    if (busy) return;
+    setConfirmDelete(false);
+    setDeletePassword("");
+    setDeleteError("");
+  };
+
   const deleteMyAccount = async () => {
-    setError("");
+    if (!deletePassword || busy) return;
+    setDeleteError("");
     setBusy(true);
     try {
-      await deleteAccount();
+      await deleteAccount(deletePassword);
+      setDeletePassword("");
+      setConfirmDelete(false);
     } catch (requestError) {
+      setDeleteError(getErrorMessage(requestError, t));
+    } finally {
       setBusy(false);
-      setError(getErrorMessage(requestError, t));
     }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <ScreenHeader navigation={navigation} title={t.accountSettings} />
+        <ScreenHeader navigation={navigation} title={user ? t.accountSettings : t.settingsPreferencesSection} />
 
         <AppText style={styles.description}>{t.settingsDescription}</AppText>
         {error ? <InlineNotice message={error} /> : null}
         {notice ? <InlineNotice message={notice} tone="success" /> : null}
 
-        <SettingsGroup label={t.settingsAccountSection}>
+        {user && <SettingsGroup label={t.settingsAccountSection}>
           <SettingsRow icon="person-outline" label={t.profile} onPress={() => navigation.navigate("Account")} />
-        </SettingsGroup>
+          <FingerprintSetting busy={busy} setBusy={setBusy} setError={setError} />
+        </SettingsGroup>}
 
-        <SettingsGroup label={t.settingsPreferencesSection}>
-          <SettingsRow icon="notifications-outline" label={t.notifications} onPress={() => navigation.navigate("NotificationSettings")} />
+        {user && <ChatPreferences />}
+        <UsageSettings />
+
+        <SettingsGroup label={user ? t.settingsPreferencesSection : undefined}>
+          <SettingsRow icon="notifications-outline" label={t.notifications} onPress={() => user ? navigation.navigate("NotificationSettings") : navigation.navigate("GuestNotifications")} />
           <SettingsRow
             icon="language-outline"
             label={t.languageSwitchLabel}
@@ -160,31 +150,43 @@ export function SettingsScreen({ navigation }) {
 
         <SettingsGroup label={t.settingsSupportSection}>
           <SettingsRow icon="help-circle-outline" label={t.helpSupportTitle} onPress={() => navigation.navigate("HelpSupport")} />
-          <SettingsRow icon="shield-checkmark-outline" label={t.privacyPolicy} onPress={() => setNotice(t.settingsUnavailable)} />
+          <SettingsRow icon="shield-checkmark-outline" label={t.privacyPolicy} onPress={() => navigation.navigate("Policy", { section: "privacy" })} />
+          <SettingsRow icon="document-text-outline" label="Terms and conditions" onPress={() => navigation.navigate("Policy", { section: "terms" })} />
+          <SettingsRow icon="phone-portrait-outline" label="Cookie and storage policy" onPress={() => navigation.navigate("Policy", { section: "cookies" })} />
+          <SettingsRow icon="business-outline" label="Business details" onPress={() => navigation.navigate("Policy", { section: "business" })} />
         </SettingsGroup>
 
-        <Pressable
+        {user && <Pressable
           accessibilityRole="button"
           accessibilityLabel={t.deleteAccount}
-          onPress={() => setConfirmDelete(true)}
+          onPress={() => {
+            setDeletePassword("");
+            setDeleteError("");
+            setConfirmDelete(true);
+          }}
           style={({ pressed }) => [styles.deleteRow, pressed && styles.pressed]}
         >
           <AppText style={styles.deleteLabel}>{t.deleteAccount}</AppText>
-        </Pressable>
+        </Pressable>}
       </ScrollView>
-      <ConfirmDialog
+      {user && <ConfirmDialog
         cancelLabel={t.cancel}
         confirmLabel={t.deleteAccount}
         description={t.confirmDeleteAccountDescription}
         destructive
-        onCancel={() => setConfirmDelete(false)}
-        onConfirm={async () => {
-          setConfirmDelete(false);
-          await deleteMyAccount();
+        loading={busy}
+        onCancel={closeDeleteDialog}
+        onConfirm={deleteMyAccount}
+        onPasswordChange={(value) => {
+          setDeletePassword(value);
+          setDeleteError("");
         }}
+        passwordError={deleteError}
+        passwordLabel={t.currentPassword}
+        passwordValue={deletePassword}
         title={t.confirmDeleteAccountTitle}
         visible={confirmDelete}
-      />
+      />}
       <SettingsPicker
         onClose={() => setPicker(null)}
         onSelect={(key) => {
@@ -216,23 +218,16 @@ const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.huge + 84, gap: spacing.md },
   description: { color: colors.secondaryText, fontSize: 14, lineHeight: 20, marginBottom: spacing.xs },
-  groupWrapper: { gap: spacing.xs },
-  groupLabel: { color: colors.mutedText, fontFamily: typography.family.bodySemibold, fontSize: 11, letterSpacing: 0.7, marginLeft: spacing.sm },
-  group: { overflow: "hidden", borderRadius: radii.md, backgroundColor: colors.surface, ...getShadows(colors).card },
-  row: { minHeight: 58, paddingHorizontal: spacing.sm, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  rowIcon: { width: 30, height: 30, alignItems: "center", justifyContent: "center" },
-  rowLabel: { flex: 1, color: colors.primaryText, fontFamily: typography.family.bodySemibold, fontSize: 14, lineHeight: 20 },
-  rowValue: { maxWidth: 128, color: colors.mutedText, fontSize: 14, lineHeight: 20 },
-  disabledRow: { opacity: 0.48 },
   deleteRow: { minHeight: 58, alignItems: "center", justifyContent: "center", borderRadius: radii.md, backgroundColor: colors.surface, ...getShadows(colors).card },
   deleteLabel: { color: colors.error, fontFamily: typography.family.bodySemibold, fontSize: 14, lineHeight: 20 },
   pressed: { opacity: 0.68 },
   modalOverlay: { flex: 1, padding: spacing.lg, justifyContent: "center", backgroundColor: colors.overlay },
-  pickerCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.elevatedSurface, ...getShadows(colors).floating },
+  close: { width: layout.touchTarget, height: layout.touchTarget, alignItems: "center", justifyContent: "center" },
+  pickerCard: { maxHeight: "100%", width: "100%", maxWidth: layout.dialogWidth, alignSelf: "center", padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.elevatedSurface, ...getShadows(colors).floating },
   pickerHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.md },
-  pickerTitle: { color: colors.primaryText },
+  pickerTitle: { flex: 1, color: colors.primaryText },
   pickerOptions: { gap: spacing.xs },
   pickerOption: { minHeight: 52, paddingHorizontal: spacing.sm, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.border, flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  selectedPickerOption: { borderColor: colors.primaryAccent, backgroundColor: colors.accentBackground },
+  selectedPickerOption: { borderColor: colors.inputBorder, backgroundColor: colors.surfaceSecondary },
   pickerOptionLabel: { flex: 1, color: colors.primaryText, fontFamily: typography.family.bodySemibold, fontSize: 14, lineHeight: 20 },
 });

@@ -1,3 +1,10 @@
+import { track } from "../utils/usage";
+import { ThinkingIcon } from "../components/RiveFeedback";
+import { useChatConsent } from "../context/ChatConsentContext";
+import { Reveal } from "../components/FeedbackMotion";
+import { Skeleton } from "../components/Skeleton";
+import { guestAlertHeaders } from "../utils/guestAlertProfile";
+import { SettingsGroup, SettingsRow } from "../components/SettingsGroup";
 import { AnswerReview } from "./AnswerReview";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +18,8 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useMotionDisabled } from "../components/Motion";
+import Animated, { FadeInUp } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
@@ -144,7 +153,12 @@ function createConversationalAssistantMessage(question, t) {
     return {
       id: `assistant-${Date.now()}`,
       role: "assistant",
-      structuredAnswer: socialAnswer(t.assistantGreetingAnswer, t.assistantGreetingExplanation, t.assistantGreetingConsiderations, t.questionTitle),
+      structuredAnswer: socialAnswer(
+        t.assistantGreetingAnswer,
+        t.assistantGreetingExplanation,
+        t.assistantGreetingConsiderations,
+        t.questionTitle,
+      ),
       directAnswer: t.assistantGreetingAnswer,
       explanation: t.assistantGreetingExplanation,
       considerations: t.assistantGreetingConsiderations,
@@ -156,7 +170,12 @@ function createConversationalAssistantMessage(question, t) {
     return {
       id: `assistant-${Date.now()}`,
       role: "assistant",
-      structuredAnswer: socialAnswer(t.assistantCourtesyAnswer, t.assistantCourtesyExplanation, t.assistantCourtesyConsiderations, t.questionTitle),
+      structuredAnswer: socialAnswer(
+        t.assistantCourtesyAnswer,
+        t.assistantCourtesyExplanation,
+        t.assistantCourtesyConsiderations,
+        t.questionTitle,
+      ),
       directAnswer: t.assistantCourtesyAnswer,
       explanation: t.assistantCourtesyExplanation,
       considerations: t.assistantCourtesyConsiderations,
@@ -168,11 +187,21 @@ function createConversationalAssistantMessage(question, t) {
 }
 
 import { AssistantSections } from "./AssistantSections";
-import { assistantSections, hideSourceReferences } from "../utils/assistantSections";
+import {
+  assistantSections,
+  hideSourceReferences,
+} from "../utils/assistantSections";
 
 function createAssistantMessage(detail, t, question) {
-  if (detail?.latest_analysis?.status === "ready" && assistantSections(detail.latest_analysis.answer)) {
-    return { id: `assistant-${Date.now()}`, role: "assistant", structuredAnswer: detail.latest_analysis.answer };
+  if (
+    detail?.latest_analysis?.status === "ready" &&
+    assistantSections(detail.latest_analysis.answer)
+  ) {
+    return {
+      id: `assistant-${Date.now()}`,
+      role: "assistant",
+      structuredAnswer: detail.latest_analysis.answer,
+    };
   }
   const conversationalMessage = createConversationalAssistantMessage(
     question,
@@ -187,9 +216,15 @@ function createAssistantMessage(detail, t, question) {
     return {
       id: `assistant-${Date.now()}`,
       role: "assistant",
-      directAnswer: hideSourceReferences(analysis.answer || t.aiUnavailableDescription),
-      explanation: hideSourceReferences(analysis.explanation || t.aiUnavailableDescription),
-      considerations: hideSourceReferences(analysis.limitations || t.professionalAnswerDescription),
+      directAnswer: hideSourceReferences(
+        analysis.answer || t.aiUnavailableDescription,
+      ),
+      explanation: hideSourceReferences(
+        analysis.explanation || t.aiUnavailableDescription,
+      ),
+      considerations: hideSourceReferences(
+        analysis.limitations || t.professionalAnswerDescription,
+      ),
       sources: [],
     };
   }
@@ -208,39 +243,39 @@ function createAssistantMessage(detail, t, question) {
 }
 
 function AssistantBubble({ message, styles, colors, t }) {
-  if (message.structuredAnswer) return <View style={styles.aiBubble}><AssistantSections answer={message.structuredAnswer} style={styles.bodyText} /></View>;
+  if (message.structuredAnswer)
+    return (
+      <Reveal style={styles.aiBubble}>
+        <AssistantSections
+          answer={message.structuredAnswer}
+          style={styles.bodyText}
+        />
+      </Reveal>
+    );
   if (message.pending) {
     return (
       <View style={styles.messageRow}>
-        <View style={styles.aiAvatar}>
-          <Ionicons color={colors.orange} name="sparkles-outline" size={17} />
-        </View>
+        <ThinkingIcon><View style={styles.aiAvatar}><Ionicons name="chatbubble-ellipses-outline" size={19} color={colors.secondaryText} /></View></ThinkingIcon>
         <View style={styles.aiBubble}>
           <View style={styles.identityRow}>
             <AppText style={styles.identityLabel}>
               {CHAT_LABELS.assistant}
             </AppText>
           </View>
-          <View style={styles.pendingRow}>
-            <ActivityIndicator color={colors.orange} size="small" />
-            <AppText style={styles.pendingText}>{t.aiThinking}</AppText>
-          </View>
+          <Skeleton label={t.aiThinking} variant="lines" />
         </View>
       </View>
     );
   }
 
   return (
-    <View style={styles.messageRow}>
-      <View style={styles.aiAvatar}>
-        <Ionicons color={colors.orange} name="sparkles-outline" size={17} />
-      </View>
+    <Reveal style={styles.messageRow}>
+      <View style={styles.aiAvatar}><Ionicons name="chatbubble-ellipses-outline" size={19} color={colors.secondaryText} /></View>
       <View style={styles.aiBubble}>
         <View style={styles.identityRow}>
           <AppText style={styles.identityLabel}>
             {CHAT_LABELS.assistant}
           </AppText>
-          <View style={styles.identityDot} />
         </View>
         <View style={styles.answerSection}>
           <AppText style={styles.sectionLabel}>
@@ -261,7 +296,7 @@ function AssistantBubble({ message, styles, colors, t }) {
           <AppText style={styles.bodyText}>{message.considerations}</AppText>
         </View>
       </View>
-    </View>
+    </Reveal>
   );
 }
 
@@ -272,8 +307,10 @@ export function QuestionComposerScreen({ navigation }) {
   const styles = createStyles(colors);
   const inputRef = useRef(null);
   const scrollRef = useRef(null);
+  const reduced = useMotionDisabled();
   const [content, setContent] = useState("");
   const [messages, setMessages] = useState([]);
+  const { externalAI } = useChatConsent();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [suggestionOffset, setSuggestionOffset] = useState(() =>
@@ -283,12 +320,13 @@ export function QuestionComposerScreen({ navigation }) {
   );
 
   useEffect(() => {
+    if (!messages.length) return;
     const timeout = setTimeout(
-      () => scrollRef.current?.scrollToEnd({ animated: true }),
+      () => scrollRef.current?.scrollToEnd({ animated: !reduced }),
       60,
     );
     return () => clearTimeout(timeout);
-  }, [messages.length]);
+  }, [messages.length, reduced]);
 
   const submit = async () => {
     const trimmed = content.trim();
@@ -308,7 +346,7 @@ export function QuestionComposerScreen({ navigation }) {
     const pendingId = `pending-${Date.now()}`;
     setMessages((current) => [
       ...current,
-      { id: `user-${Date.now()}`, role: "user", text: trimmed },
+      { id: `user-${pendingId}`, role: "user", text: trimmed },
       { id: pendingId, role: "assistant", pending: true },
     ]);
 
@@ -328,25 +366,41 @@ export function QuestionComposerScreen({ navigation }) {
     }
 
     try {
+      const alertHeaders = user ? undefined : await guestAlertHeaders();
       const request = user
         ? authenticatedRequest
         : (operation) => operation(undefined);
+      track("core_action_started");
       const detail = await request((token) =>
-        api.createQuestion(token, {
-          content: trimmed,
-          language: ["en", "rw", "fr"].includes(language) ? language : "rw",
-        }),
+        api.createQuestion(
+          token,
+          {
+            content: trimmed,
+            external_ai: externalAI,
+            language: ["en", "rw", "fr"].includes(language) ? language : "rw",
+          },
+          alertHeaders,
+        ),
       );
-      const assistantMessage = { ...createAssistantMessage(detail, t, trimmed), detail };
+      track("core_action_completed");
+      const assistantMessage = {
+        ...createAssistantMessage(detail, t, trimmed),
+        detail,
+      };
       setMessages((current) =>
         current.map((message) =>
           message.id === pendingId ? assistantMessage : message,
         ),
       );
     } catch (requestError) {
+      track("core_action_failed");
       setMessages((current) =>
-        current.filter((message) => message.id !== pendingId),
+        current.filter(
+          (message) =>
+            message.id !== pendingId && message.id !== `user-${pendingId}`,
+        ),
       );
+      setContent(trimmed);
       setError(getErrorMessage(requestError, t));
     } finally {
       setSuggestionOffset((current) => current + 3);
@@ -354,11 +408,17 @@ export function QuestionComposerScreen({ navigation }) {
     }
   };
 
-  const suggestions = getSuggestedQuestions(
-    content,
-    language,
-    suggestionOffset,
+  const [suggestions, setSuggestions] = useState(() =>
+    getSuggestedQuestions(content, language, suggestionOffset),
   );
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSuggestions(
+        getSuggestedQuestions(content, language, suggestionOffset),
+      );
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [content, language, suggestionOffset]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -366,12 +426,13 @@ export function QuestionComposerScreen({ navigation }) {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.flex}
       >
-        <View style={styles.headerWrap}>
-          <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.questionTitle} />
-          <View style={styles.intro}>
-            <AppText style={styles.description}>{t.questionIntro}</AppText>
-          </View>
-        </View>
+        <Animated.View entering={reduced ? undefined : FadeInUp.duration(220)} style={styles.headerWrap}>
+          <ScreenHeader
+            navigation={navigation}
+            right={<LanguageSelector />}
+            title={t.questionTitle}
+          />
+        </Animated.View>
 
         <ScrollView
           ref={scrollRef}
@@ -380,21 +441,15 @@ export function QuestionComposerScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.messageRow}>
-            <View style={styles.aiAvatar}>
-              <Ionicons
-                color={colors.orange}
-                name="sparkles-outline"
-                size={17}
-              />
-            </View>
+            <View style={styles.aiAvatar}><Ionicons name="chatbubble-ellipses-outline" size={19} color={colors.secondaryText} /></View>
             <View style={styles.aiBubble}>
               <View style={styles.identityRow}>
                 <AppText style={styles.identityLabel}>
                   {CHAT_LABELS.assistant}
                 </AppText>
-                <View style={styles.identityDot} />
               </View>
               <AppText style={styles.welcomeText}>{t.questionIntro}</AppText>
+              <AppText style={styles.privacyNotice}>{t.chatPrivacyNotice}</AppText>
             </View>
           </View>
 
@@ -406,48 +461,34 @@ export function QuestionComposerScreen({ navigation }) {
                 </View>
               </View>
             ) : (
-              <View key={message.id}><AssistantBubble
-                colors={colors}
-                key={message.id}
-                message={message}
-                styles={styles}
-                t={t}
-              /><AnswerReview detail={message.detail}/></View>
+              <View key={message.id}>
+                <AssistantBubble
+                  colors={colors}
+                  key={message.id}
+                  message={message}
+                  styles={styles}
+                  t={t}
+                />
+                <AnswerReview detail={message.detail} />
+              </View>
             ),
           )}
 
-          <View style={styles.suggestionsSection}>
-            <AppText style={styles.suggestionsLabel}>
-              {CHAT_LABELS.suggestions}
-            </AppText>
-            <View style={styles.suggestionsList}>
-              {suggestions.map((suggestion) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={suggestion.text}
-                  key={suggestion.text}
-                  onPress={() => {
-                    setContent(suggestion.text);
-                    setError("");
-                    inputRef.current?.focus();
-                  }}
-                  style={({ pressed }) => [
-                    styles.suggestion,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <AppText style={styles.suggestionText}>
-                    {suggestion.text}
-                  </AppText>
-                  <Ionicons
-                    color={colors.orange}
-                    name="arrow-forward"
-                    size={15}
-                  />
-                </Pressable>
-              ))}
-            </View>
-          </View>
+          <SettingsGroup label={CHAT_LABELS.suggestions}>
+            {suggestions.map((suggestion) => (
+              <SettingsRow
+                key={suggestion.text}
+                icon="help-circle-outline"
+                label={suggestion.text}
+                trailing="create-outline"
+                onPress={() => {
+                  setContent(suggestion.text);
+                  setError("");
+                  inputRef.current?.focus();
+                }}
+              />
+            ))}
+          </SettingsGroup>
         </ScrollView>
 
         <View style={[styles.composerDock, !user && styles.guestComposerDock]}>
@@ -474,11 +515,14 @@ export function QuestionComposerScreen({ navigation }) {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t.submitQuestion}
-              disabled={saving || !content.trim()}
+              disabled={
+                saving || !content.trim()
+              }
               onPress={submit}
               style={({ pressed }) => [
                 styles.sendButton,
-                (!content.trim() || saving) && styles.sendButtonDisabled,
+                (!content.trim() || saving) &&
+                  styles.sendButtonDisabled,
                 pressed && styles.pressed,
               ]}
             >
@@ -512,8 +556,6 @@ const createStyles = (colors) =>
       alignItems: "center",
       justifyContent: "space-between",
     },
-    intro: { marginTop: spacing.xl, gap: spacing.sm },
-    description: { maxWidth: 370 },
     messages: {
       flexGrow: 1,
       paddingHorizontal: layout.gutter,
@@ -533,9 +575,7 @@ const createStyles = (colors) =>
       borderRadius: 16,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.orangeLight,
-      borderWidth: 1,
-      borderColor: colors.orange,
+      backgroundColor: colors.surface,
     },
     aiBubble: {
       flex: 1,
@@ -552,16 +592,11 @@ const createStyles = (colors) =>
       gap: spacing.xs,
     },
     identityLabel: {
-      color: colors.orange,
+      color: colors.primaryText,
       fontFamily: typography.family.bodySemibold,
       fontSize: 12,
     },
-    identityDot: {
-      width: 5,
-      height: 5,
-      borderRadius: 3,
-      backgroundColor: colors.success,
-    },
+    privacyNotice: { color: colors.secondaryText, fontSize: 13, lineHeight: 19, marginTop: spacing.xs },
     welcomeText: { color: colors.ink, lineHeight: 23 },
     userRow: { alignItems: "flex-end", paddingLeft: spacing.xxl },
     userBubble: {
@@ -587,8 +622,6 @@ const createStyles = (colors) =>
       paddingLeft: spacing.sm,
       borderTopWidth: 1,
       borderTopColor: colors.border,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.orange,
     },
     sourceHeading: {
       flexDirection: "row",
@@ -596,36 +629,6 @@ const createStyles = (colors) =>
       gap: spacing.xs,
     },
     sourceText: { color: colors.inkSecondary, fontSize: 12, lineHeight: 18 },
-    pendingRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-    pendingText: { color: colors.inkSecondary, fontSize: 13 },
-    suggestionsSection: { gap: spacing.sm, marginTop: spacing.xs },
-    suggestionsLabel: {
-      color: colors.muted,
-      fontFamily: typography.family.bodySemibold,
-      fontSize: 12,
-      letterSpacing: 0.4,
-      textTransform: "uppercase",
-    },
-    suggestionsList: { gap: spacing.xs },
-    suggestion: {
-      minHeight: 44,
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.surfaceSecondary,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: spacing.sm,
-    },
-    suggestionText: {
-      flex: 1,
-      color: colors.inkSecondary,
-      fontSize: 13,
-      lineHeight: 19,
-    },
     composerDock: {
       paddingHorizontal: layout.gutter,
       paddingTop: spacing.sm,
@@ -659,10 +662,10 @@ const createStyles = (colors) =>
       lineHeight: 21,
     },
     sendButton: {
-      width: 42,
-      height: 42,
+      width: 48,
+      height: 48,
       marginBottom: spacing.xs,
-      borderRadius: 21,
+      borderRadius: 24,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.orange,

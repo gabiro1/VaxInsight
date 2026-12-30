@@ -26,7 +26,24 @@ function withQuery(path, params = {}) {
   return query ? `${path}?${query}` : path;
 }
 
-async function request(path, options = {}) {
+const inFlight = new Map();
+
+function request(path, options = {}) {
+  if ((options.method || "GET") !== "GET" || options.body) {
+    inFlight.clear();
+    return executeRequest(path, options);
+  }
+  const key = JSON.stringify([path, options.token, options.headers, options.timeout]);
+  if (!inFlight.has(key)) {
+    const pending = executeRequest(path, options).finally(() => {
+      if (inFlight.get(key) === pending) inFlight.delete(key);
+    });
+    inFlight.set(key, pending);
+  }
+  return inFlight.get(key);
+}
+
+async function executeRequest(path, options = {}) {
   const multipart = Boolean(options.multipart);
   const controller = typeof AbortController === "undefined" ? null : new AbortController();
   const timeout = controller
@@ -80,7 +97,48 @@ async function request(path, options = {}) {
 
 }
 
+// Only one signed-in session can own the short-lived preferences cache.
+let preferences;
+export function clearPreferences() {
+  preferences = undefined;
+}
+
+function readPreferences(token) {
+  if (preferences && preferences.token === token && preferences.expires > Date.now()) return preferences.value;
+  const value = request("/notifications/preferences", { token }).catch(error => {
+    if (preferences?.value === value) clearPreferences();
+    throw error;
+  });
+  preferences = { token, value, expires: Date.now() + 60000 };
+  return value;
+}
+
+async function writePreferences(token, body) {
+  clearPreferences();
+  try {
+    return await request("/notifications/preferences", { method: "PATCH", body, token });
+  } finally {
+    clearPreferences();
+  }
+}
+
+// Public knowledge only. Never store questions or responses in this cache.
+const knowledgeCache = new Map();
+function knowledge(path) {
+  const cached = knowledgeCache.get(path);
+  if (cached && cached.expires > Date.now()) return cached.value;
+  const value = request(path).catch(error => {
+    if (knowledgeCache.get(path)?.value === value) knowledgeCache.delete(path);
+    throw error;
+  });
+  if (knowledgeCache.size >= 24) knowledgeCache.delete(knowledgeCache.keys().next().value);
+  knowledgeCache.set(path, { value, expires: Date.now() + 300000 });
+  return value;
+}
+
 export const api = {
+  countUsage: event => request("/metrics/events", {method:"POST", body:{consent:true,event}}),
+  usageSummary: token => request("/metrics/events", {token}),
   faqList: (locale, scope="public", token) => request((scope==="public" ? "/faqs" : scope==="review" ? "/review/faqs" : "/admin/faqs")+"?locale="+encodeURIComponent(locale),{token}),
   faqSave: (token, id, body) => request(id ? `/admin/faqs/${id}` : "/admin/faqs",{token,method:id?"PUT":"POST",body}),
   faqDecision: (token,id,version,action) => request(`/${action==="approve"?"review":"admin"}/faqs/${id}/${action}`,{token,method:"POST",body:{version}}),
@@ -103,16 +161,20 @@ export const api = {
   factCheckAction: (token, id, action, body) => request(`/narratives/${id}/private-fact-check/${action}`, {
     method: ["draft", "assignment"].includes(action) ? "PUT" : "POST", token, body,
   }),
-  login: (body) => request("/auth/login", { method: "POST", body }),
+  login: (body, headers) => request("/auth/login", { method: "POST", body, headers }),
+  requestLoginCode: (email) =>
+    request("/auth/login-code/request", { method: "POST", body: { email } }),
+  loginWithCode: (body, headers) =>
+    request("/auth/login-code/verify", { method: "POST", body, headers }),
   register: (body) => request("/auth/register", { method: "POST", body }),
-  acceptInvitation: (body) =>
-    request("/auth/invitations/accept", { method: "POST", body }),
+  acceptInvitation: (body, headers) =>
+    request("/auth/invitations/accept", { method: "POST", body, headers }),
   requestPasswordReset: (body) =>
     request("/auth/password-reset/request", { method: "POST", body }),
   confirmPasswordReset: (body) =>
     request("/auth/password-reset/confirm", { method: "POST", body }),
-  verifyEmail: (body) =>
-    request("/auth/email/verify", { method: "POST", body }),
+  verifyEmail: (body, headers) =>
+    request("/auth/email/verify", { method: "POST", body, headers }),
   resendEmailVerification: (email) =>
     request("/auth/email/verify/resend", {
       method: "POST",
@@ -122,12 +184,26 @@ export const api = {
     request("/auth/password/change", { method: "POST", body, token }),
   updateProfile: (token, body) =>
     request("/auth/me", { method: "PATCH", body, token }),
-  deleteAccount: (token) => request("/auth/me", { method: "DELETE", token }),
+  deleteAccount: (token, currentPassword) =>
+    request("/auth/me", {
+      method: "DELETE",
+      token,
+      body: { current_password: currentPassword },
+    }),
   refresh: (refreshToken) =>
     request("/auth/refresh", {
       method: "POST",
       body: { refresh_token: refreshToken },
     }),
+  listSessions: token => request("/auth/sessions", { token }),
+  revokeSession: (token, id) =>
+    request(`/auth/sessions/${encodeURIComponent(id)}`, { method: "DELETE", token }),
+  biometricLogout: (refreshToken, token) =>
+    request("/auth/biometric/logout", {
+      method: "POST", token, body: { refresh_token: refreshToken },
+    }),
+  biometricLogin: (grant, headers) =>
+    request("/auth/biometric/login", { method: "POST", headers, body: { grant } }),
   logoutAll: token => request("/auth/logout-all", { method: "POST", token }),
   logout: (refreshToken, token) =>
     request("/auth/logout", {
@@ -136,10 +212,8 @@ export const api = {
       token,
     }),
   getMe: (token) => request("/auth/me", { token }),
-  getNotificationPreferences: (token) =>
-    request("/notifications/preferences", { token }),
-  updateNotificationPreferences: (token, body) =>
-    request("/notifications/preferences", { method: "PATCH", body, token }),
+  getNotificationPreferences: readPreferences,
+  updateNotificationPreferences: writePreferences,
   registerNotificationDevice: (token, body) =>
     request("/notifications/devices", { method: "POST", body, token }),
   deleteNotificationDevice: (token, deviceId) =>
@@ -198,26 +272,26 @@ export const api = {
   listVaccineContent: (params) =>
     request(withQuery("/vaccine-content", params)),
   listVaxInfoKnowledge: (params) =>
-    request(withQuery("/vaxinfo/knowledge", params)),
+    knowledge(withQuery("/vaxinfo/knowledge", params)),
   getVaccineContent: (contentId) =>
     request(`/vaccine-content/${contentId}`),
-  createQuestion: (token, body) =>
-    request("/questions", { method: "POST", body, token }),
+  createQuestion: (token, body, headers) =>
+    request("/questions", { method: "POST", body, token, headers }),
   askHuman: (token, body) => request("/human-questions", {method:"POST", token, body}),
   humanQueue: token => request("/review/human-questions", {token}),
   answerHuman: (token, id, body) => request(`/review/human-questions/${id}/answer`, {method:"POST", token, body}),
-  listQuestions: (token) => request("/questions", { token }),
+  listQuestions: (token, params) => request(withQuery("/questions", params), { token }),
   getQuestion: (token, questionId) =>
     request(`/questions/${questionId}`, { token }),
   getPublicQuestion: (questionId) =>
     request(`/questions/${questionId}/public`),
-  requestQuestionAnalysis: (token, questionId) =>
+  requestQuestionAnalysis: (token, questionId, external_ai = false) =>
     request(`/questions/${questionId}/analysis`, {
+      body: { external_ai },
       method: "POST",
       token,
     }),
-  listQuestionReviewQueue: (token) =>
-    request("/review/questions", { token }),
+  listQuestionReviewQueue: (token, params) => request(withQuery("/review/questions", params), { token }),
   getQuestionForReview: (token, questionId) =>
     request(`/review/questions/${questionId}`, { token }),
   guestReviewStatus: (receipt) =>
@@ -240,8 +314,8 @@ export const api = {
     request(`/narratives/${narrativeId}`, { token }),
   getNarrativeHistory: (token, narrativeId, params) =>
     request(withQuery(`/narratives/${narrativeId}/history`, params), { token }),
-  createNarrative: (token, body) =>
-    request("/narratives", { method: "POST", body, token }),
+  createNarrative: (token, body, headers) =>
+    request("/narratives", { method: "POST", body, token, headers }),
   trackNarrative: (body) =>
     request("/narratives/track", { method: "POST", body }),
   getNarrativeTracking: (token, narrativeId) =>

@@ -1,6 +1,13 @@
+import { track } from "../utils/usage";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
@@ -17,7 +24,11 @@ import { AppText } from "../components/AppText";
 import { InlineNotice } from "../components/InlineNotice";
 import { InputField } from "../components/InputField";
 import { LanguageSelector } from "../components/LanguageSelector";
-import { PrimaryButton, SecondaryButton, TextButton } from "../components/PrimaryButton";
+import {
+  PrimaryButton,
+  SecondaryButton,
+  TextButton,
+} from "../components/PrimaryButton";
 import { ErrorState } from "../components/StateView";
 import { ScreenHeader } from "../components/ScreenPrimitives";
 
@@ -37,7 +48,8 @@ export function VerifyEmailScreen({ navigation, route }) {
   const [touched, setTouched] = useState({});
 
   const validationErrors = validateVerificationForm({ email, otp }, t);
-  const fieldError = (field) => (submitted || touched[field] ? validationErrors[field] : "");
+  const fieldError = (field) =>
+    submitted || touched[field] ? validationErrors[field] : "";
 
   const markTouched = (field) => {
     setTouched((current) => ({ ...current, [field]: true }));
@@ -54,6 +66,7 @@ export function VerifyEmailScreen({ navigation, route }) {
     try {
       const hadSession = Boolean(session);
       await verifyEmail({ email: email.trim(), otp: otp.trim() });
+      track("signup_completed");
       if (hadSession) {
         clearPendingAuthentication();
         navigation.reset({ index: 0, routes: [{ name: "Home" }] });
@@ -91,8 +104,14 @@ export function VerifyEmailScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.flex}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+        >
           <ScreenHeader
             navigation={navigation}
             onBack={() => {
@@ -131,7 +150,18 @@ export function VerifyEmailScreen({ navigation, route }) {
                 placeholder="123456"
                 value={otp}
               />
-              <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="checkmark" size={18} />} label={t.verifyEmail} loading={loading} onPress={verify} />
+              <PrimaryButton
+                icon={
+                  <Ionicons
+                    color={colors.primaryButtonText}
+                    name="checkmark"
+                    size={18}
+                  />
+                }
+                label={t.verifyEmail}
+                loading={loading}
+                onPress={verify}
+              />
               <View style={styles.divider} />
               <InputField
                 autoCapitalize="none"
@@ -143,10 +173,14 @@ export function VerifyEmailScreen({ navigation, route }) {
                   setEmail(value);
                   setError("");
                 }}
-                placeholder="you@example.com"
+                placeholder="Enter your email"
                 value={email}
               />
-              <SecondaryButton label={t.resendVerification} loading={resending} onPress={resend} />
+              <SecondaryButton
+                label={t.resendVerification}
+                loading={resending}
+                onPress={resend}
+              />
             </View>
           )}
         </ScrollView>
@@ -155,12 +189,17 @@ export function VerifyEmailScreen({ navigation, route }) {
   );
 }
 
-const createStyles = (colors) => StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.creamLight },
-  flex: { flex: 1 },
-  scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
-  intro: { marginTop: spacing.md },
-  description: { marginTop: spacing.sm, maxWidth: 360 },
-  form: { gap: spacing.md, marginTop: spacing.xxl },
-  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.xs },
-});
+const createStyles = (colors) =>
+  StyleSheet.create({
+    safeArea: { flex: 1, backgroundColor: colors.creamLight },
+    flex: { flex: 1 },
+    scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
+    intro: { marginTop: spacing.md },
+    description: { marginTop: spacing.sm, maxWidth: 360 },
+    form: { gap: spacing.md, marginTop: spacing.xxl },
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
+      marginVertical: spacing.xs,
+    },
+  });
