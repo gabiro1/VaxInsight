@@ -137,6 +137,8 @@ function knowledge(path) {
 }
 
 export const api = {
+  emailChoice: token => request("/lifecycle", {token}),
+  setEmailChoice: (token,enabled) => request("/lifecycle", {method:"PUT",token,body:{enabled}}),
   ideas: token => request("/feedback", {token}),
   submitIdea: (token,body) => request("/feedback", {token,body,method:"POST"}),
   vote: (token,id) => request("/feedback/" + id + "/vote", {token,method:"POST"}),

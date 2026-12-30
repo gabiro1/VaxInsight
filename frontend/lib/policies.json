@@ -12,7 +12,7 @@
       ],
       [
         "AI and service providers",
-        "Only if you opt in, AI questions may be sent with relevant reference material to a configured external AI provider for an explanation. Use the expert question option if you prefer human review. Hosting and database providers process service data. Email and notification providers handle delivery details when you request alerts or account messages. These providers may operate in other countries."
+        "Only if you opt in, AI questions may be sent with relevant reference material to a configured external AI provider for an explanation. Use the expert question option if you prefer human review. Hosting and database providers process service data. Email and notification providers handle delivery details when you request alerts or account messages. If you opt into product emails, we record last activity and send your email address and a signup or inactivity event to Loops. Turn these emails off in Settings or unsubscribe in the email. These providers may operate in other countries."
       ],
       [
         "Device and security data",

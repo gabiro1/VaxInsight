@@ -24,6 +24,8 @@ StaffRoleValue = Literal["chw", "reviewer", "administrator"]
 class UserRegister(BaseModel):
     """Validate public community registration data."""
 
+    product_emails: bool = Field(default=False, strict=True)
+
     full_name: str = Field(
         min_length=1,
         max_length=255,
@@ -33,7 +35,7 @@ class UserRegister(BaseModel):
 
     email: EmailStr = Field(
         description="Account email address.",
-        examples=["person@example.com"],
+        examples=["nshutijohn@gmail.com"],
     )
     password: str = Field(
         min_length=PASSWORD_MIN_LENGTH,
@@ -80,7 +82,7 @@ class UserLogin(BaseModel):
 
     email: EmailStr = Field(
         description="Account email address.",
-        examples=["person@example.com"],
+        examples=["nshutijohn@gmail.com"],
     )
     password: str = Field(
         min_length=1,
@@ -198,12 +200,26 @@ class RefreshTokenRequest(BaseModel):
     )
 
 
+class BiometricGrant(BaseModel):
+    grant: str = Field(min_length=64, max_length=64, repr=False)
+
+
 class LogoutRequest(BaseModel):
     refresh_token: str = Field(
         min_length=32,
         max_length=512,
         description="Refresh token for the session to revoke.",
     )
+
+
+class AccountDeleteRequest(BaseModel):
+    current_password: str = Field(
+        min_length=1,
+        max_length=PASSWORD_MAX_LENGTH,
+        description="Current account password, required to confirm permanent deletion.",
+    )
+
+    model_config = ConfigDict(extra="forbid")
 
 
 class PasswordChange(BaseModel):
@@ -230,7 +246,7 @@ class PasswordChange(BaseModel):
 class PasswordResetRequest(BaseModel):
     email: EmailStr = Field(
         description="Email address associated with the account.",
-        examples=["person@example.com"],
+        examples=["nshutijohn@gmail.com"],
     )
 
     @field_validator("email")
@@ -244,7 +260,7 @@ class EmailVerificationResendRequest(BaseModel):
 
     email: EmailStr = Field(
         description="Email address that should receive verification instructions.",
-        examples=["person@example.com"],
+        examples=["nshutijohn@gmail.com"],
     )
 
     @field_validator("email")
@@ -277,7 +293,7 @@ class PasswordResetConfirm(BaseModel):
 class EmailVerificationRequest(BaseModel):
     email: EmailStr = Field(
         description="Email address associated with the verification code.",
-        examples=["person@example.com"],
+        examples=["nshutijohn@gmail.com"],
     )
     otp: str = Field(
         min_length=6,
@@ -294,9 +310,61 @@ class EmailVerificationRequest(BaseModel):
         return str(value).strip().lower()
 
 
+class LoginCodeRequest(BaseModel):
+    """Validate an email address for a sign-in code request."""
+
+    email: EmailStr = Field(
+        description="Email address that should receive the sign-in code.",
+        examples=["nshutijohn@gmail.com"],
+    )
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
+
+
+class LoginCodeVerify(BaseModel):
+    """Validate an email address and six-digit sign-in code."""
+
+    email: EmailStr = Field(
+        description="Email address associated with the sign-in code.",
+        examples=["nshutijohn@gmail.com"],
+    )
+    code: str = Field(
+        min_length=6,
+        max_length=6,
+        pattern=r"^\d{6}$",
+        description="Six-digit, single-use sign-in code.",
+    )
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def strip_code_whitespace(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+
 class AccountStatusUpdate(BaseModel):
     status: Literal["active", "suspended", "deactivated", "deleted"] = Field(
         description="New lifecycle status for the account."
+    )
+    current_password: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=PASSWORD_MAX_LENGTH,
+        description=(
+            "The acting administrator's current password. Required when permanently "
+            "removing an account (status=deleted)."
+        ),
     )
 
     model_config = ConfigDict(extra="forbid")
@@ -335,3 +403,16 @@ class ProfileUpdate(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr | None) -> str | None:
         return str(value).strip().lower() if value is not None else None
+
+
+class DeviceSession(BaseModel):
+    id: UUID = Field(description="Stable identifier of this login family.")
+    device_type: str | None = Field(description="Coarse device class, when known.")
+    operating_system: str | None = Field(description="Reported operating system.")
+    client_name: str | None = Field(
+        description="Reported browser or native application."
+    )
+    last_active: datetime = Field(
+        description="Last observed activity, rounded in frequency to one minute."
+    )
+    current: bool = Field(description="Whether the request belongs to this session.")

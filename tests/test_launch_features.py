@@ -35,3 +35,35 @@ def test_feedback_board(supervisor_api_context):
     act(admin)
     assert client.patch(path, json={"status": "rejected"}).status_code == 200
     assert client.get(url).json() == []
+
+
+def test_lifecycle(supervisor_api_context):
+    from sqlalchemy import text
+
+    from app.database.database import SessionLocal
+    from app.services.lifecycle import dispatch
+
+    client, _, owner, *_ = supervisor_api_context
+    sent = []
+    def fake(email, event, key):
+        assert email == owner.email and len(key) == 64
+        sent.append(event)
+
+    uid = {"id": owner.id}
+    assert client.get("/api/v1/lifecycle").json() == {"enabled": False}
+    assert client.put("/api/v1/lifecycle", json={"enabled": True}).status_code == 200
+    with SessionLocal() as db:
+        db.execute(text("UPDATE lifecycle SET welcome_pending=true WHERE user_id=:id"), uid)
+        db.commit()
+        assert dispatch(db, fake) == 0
+        db.execute(text("UPDATE users SET email_verified_at=now() WHERE id=:id"), uid)
+        db.commit()
+        assert dispatch(db, fake) == 1
+        assert dispatch(db, fake) == 0
+        db.execute(text("UPDATE lifecycle SET last_active=now()-interval '8 days' WHERE user_id=:id"), uid)
+        db.commit()
+        assert dispatch(db, fake) == 1
+        assert dispatch(db, fake) == 0
+        assert client.put("/api/v1/lifecycle", json={"enabled": False}).status_code == 200
+        assert dispatch(db, fake) == 0
+        assert sent == ["signup", "inactive_7d"]

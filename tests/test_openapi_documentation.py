@@ -5,6 +5,7 @@ client = TestClient(app)
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "options", "head"}
 
 EXPECTED_OPERATIONS = {
+    "/api/v1/lifecycle": {"get", "put"},
     "/api/v1/feedback/{idea_id}": {"patch"},
     "/api/v1/feedback/{idea_id}/vote": {"post"},
     "/api/v1/feedback": {"get", "post"},
@@ -124,6 +125,7 @@ EXPECTED_OPERATIONS = {
 }
 
 EXPECTED_TAGS = {
+    "/api/v1/lifecycle": "Dashboard",
     "/api/v1/feedback/{idea_id}": "Dashboard",
     "/api/v1/feedback/{idea_id}/vote": "Dashboard",
     "/api/v1/feedback": "Dashboard",
@@ -243,6 +245,8 @@ EXPECTED_TAGS = {
 }
 
 EXPECTED_RESPONSES = {
+    ("/api/v1/lifecycle", "put"): {"200", "422"},
+    ("/api/v1/lifecycle", "get"): {"200"},
     ("/api/v1/feedback/{idea_id}", "patch"): {"200", "422"},
     ("/api/v1/feedback/{idea_id}/vote", "post"): {"200", "422"},
     ("/api/v1/feedback", "post"): {"201", "422"},
@@ -647,6 +651,8 @@ EXPECTED_RESPONSES = {
 }
 
 PROTECTED_OPERATIONS = {
+    ("/api/v1/lifecycle", "put"),
+    ("/api/v1/lifecycle", "get"),
     ("/api/v1/feedback/{idea_id}", "patch"),
     ("/api/v1/feedback/{idea_id}/vote", "post"),
     ("/api/v1/feedback", "post"),

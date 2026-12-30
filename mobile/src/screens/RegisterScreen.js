@@ -1,6 +1,12 @@
-import { Ionicons } from "@expo/vector-icons";
+import { ConsentField } from "./PolicyScreen";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { getErrorMessage } from "../utils/errors";
@@ -16,11 +22,17 @@ import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, TextButton } from "../components/PrimaryButton";
 import { ScreenHeader } from "../components/ScreenPrimitives";
 
-export function RegisterScreen({ navigation }) {
-  const { t } = useLanguage();
+import { adminCopy } from "../utils/adminCopy";
+
+export function RegisterScreen({ navigation, route }) {
+  const adding = route?.name === "AdminAddUser";
+  const { t, language } = useLanguage();
+  const c = adminCopy(language);
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const { clearPendingAuthentication, register } = useAuth();
+  const [emails,setEmails] = useState(false);
+  const [consented, setConsented] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,26 +46,42 @@ export function RegisterScreen({ navigation }) {
     { fullName, email, password, confirmPassword },
     t,
   );
-  const fieldError = (field) => (submitted || touched[field] ? validationErrors[field] : "");
+  const fieldError = (field) =>
+    submitted || touched[field] ? validationErrors[field] : "";
 
   const markTouched = (field) => {
     setTouched((current) => ({ ...current, [field]: true }));
   };
 
   const submit = async () => {
+    if (!adding && !consented) return;
     setSubmitted(true);
-    setTouched({ fullName: true, email: true, password: true, confirmPassword: true });
+    setTouched({
+      fullName: true,
+      email: true,
+      password: true,
+      confirmPassword: true,
+    });
     setError("");
     if (Object.keys(validationErrors).length > 0) return;
 
     setLoading(true);
     try {
-      await register({
+      const details = {
         full_name: fullName.trim(),
         email: email.trim(),
         password,
         confirm_password: confirmPassword,
-      });
+        ...(!adding && emails ? {product_emails:true} : {}),
+      };
+      const created = await register(details);
+      if (adding) {
+        navigation.replace("AdminUserDetail", {
+          userId: created.id,
+          created: true,
+        });
+        return;
+      }
       navigation.navigate("VerifyEmail", { email: email.trim() });
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
@@ -64,19 +92,28 @@ export function RegisterScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.flex}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <ScreenHeader
             navigation={navigation}
             onBack={() => {
-              clearPendingAuthentication();
+              if (!adding) clearPendingAuthentication();
               navigation.goBack();
             }}
             right={<LanguageSelector />}
-            title={t.createAccountTitle}
+            title={adding ? c.add : t.createAccountTitle}
           />
           <View style={styles.intro}>
-            <AppText style={styles.description}>{t.registerIntro}</AppText>
+            <AppText style={styles.description}>
+              {adding ? c.hint : t.registerIntro}
+            </AppText>
           </View>
 
           <View style={styles.form}>
@@ -103,7 +140,7 @@ export function RegisterScreen({ navigation }) {
                 setEmail(value);
                 setError("");
               }}
-              placeholder="you@example.com"
+              placeholder="Enter your email"
               textContentType="emailAddress"
               value={email}
             />
@@ -134,27 +171,47 @@ export function RegisterScreen({ navigation }) {
               textContentType="newPassword"
               value={confirmPassword}
             />
-            <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="arrow-forward" size={18} />} label={t.createAccountAction} loading={loading} onPress={submit} />
+            {!adding && (
+              <ConsentField
+                navigation={navigation}
+                kind="account"
+                checked={consented}
+                onChange={setConsented}
+              />
+            )}
+            {!adding && <TextButton label={(emails ? "✓ " : "○ ") + "Optional: email a welcome and one reminder after seven days away. Turn off in Settings."} onPress={() => setEmails(!emails)} />}
+            <PrimaryButton
+              disabled={!adding && !consented}
+              label={adding ? c.add : t.createAccountAction}
+              loading={loading}
+              onPress={submit}
+            />
           </View>
 
-          <View style={styles.footer}>
-            <AppText style={styles.footerText}>{t.hasAccount}</AppText>
-            <TextButton label={t.signIn} onPress={() => navigation.navigate("Login")} />
-          </View>
+          {!adding && (
+            <View style={styles.footer}>
+              <AppText style={styles.footerText}>{t.hasAccount}</AppText>
+              <TextButton
+                label={t.signIn}
+                onPress={() => navigation.navigate("Login")}
+              />
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-const createStyles = (colors) => StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.creamLight },
-  flex: { flex: 1 },
-  scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
-  intro: { marginTop: spacing.md },
-  description: { marginTop: spacing.sm, maxWidth: 360 },
-  form: { gap: spacing.md, marginTop: spacing.xxl },
-  hint: { marginTop: -spacing.xs, fontSize: 12 },
-  footer: { alignItems: "center", marginTop: spacing.xxl, gap: spacing.xs },
-  footerText: { fontSize: 13 },
-});
+const createStyles = (colors) =>
+  StyleSheet.create({
+    safeArea: { flex: 1, backgroundColor: colors.creamLight },
+    flex: { flex: 1 },
+    scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
+    intro: { marginTop: spacing.md },
+    description: { marginTop: spacing.sm, maxWidth: 360 },
+    form: { gap: spacing.md, marginTop: spacing.xxl },
+    hint: { marginTop: -spacing.xs, fontSize: 12 },
+    footer: { alignItems: "center", marginTop: spacing.xxl, gap: spacing.xs },
+    footerText: { fontSize: 13 },
+  });

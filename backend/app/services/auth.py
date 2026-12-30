@@ -1,4 +1,7 @@
+import hashlib
+import hmac
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 from sqlalchemy import delete, func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
@@ -16,11 +19,11 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
-from app.core.tokens import create_access_token
 from app.models.auth import (
     AuditEvent,
     EmailVerificationToken,
     Invitation,
+    LoginCodeToken,
     PasswordResetToken,
     RefreshSession,
 )
@@ -38,9 +41,10 @@ from app.services.email import (
     EmailDeliveryError,
     send_email_verification_email,
     send_invitation_email,
+    send_login_code_email,
     send_password_reset_email,
 )
-from app.services.sessions import lock_user_session_state, revoke_all_sessions
+from app.services.sessions import issue_tokens, lock_user_session_state, revoke_all_sessions
 
 
 class EmailAlreadyRegistered(Exception):
@@ -61,6 +65,14 @@ class InvalidPasswordResetToken(Exception):
 
 class InvalidEmailVerificationToken(Exception):
     """Raised when an email verification code cannot be used."""
+
+
+class InvalidLoginCode(Exception):
+    """Raised when a sign-in code is wrong, expired, or already used."""
+
+
+class LoginCodeAttemptsExceeded(InvalidLoginCode):
+    """Raised when a sign-in code is invalidated after too many wrong tries."""
 
 
 class InvitationNotRevocable(Exception):
@@ -186,6 +198,10 @@ def register_user(db: Session, user_data: UserRegister) -> User:
     db.add(user)
 
     try:
+        if user_data.product_emails:
+            db.flush()
+            db.execute(text("INSERT INTO lifecycle(user_id,enabled,welcome_pending) VALUES (:id,true,true)"),
+                       {"id": user.id})
         db.commit()
     except IntegrityError as error:
         db.rollback()
@@ -453,7 +469,7 @@ def authenticate_user(
     """Authenticate a user and return an access token."""
 
     user = authenticate_user_account(db, login_data)
-    return create_access_token(subject=str(user.id))
+    return issue_tokens(db, user).access_token
 
 
 def change_password(
@@ -633,6 +649,7 @@ def verify_email(
         raise InvalidEmailVerificationToken
 
     user.email_verified_at = now
+    db.execute(text("UPDATE lifecycle SET last_active=now() WHERE user_id=:id"), {"id": user.id})
 
     if user.status == AccountStatus.PENDING.value:
         user.status = AccountStatus.ACTIVE.value
@@ -653,6 +670,121 @@ def verify_email(
     return user
 
 
+def _login_code_digest(token_id, user_id, code: str) -> str:
+    """Keyed digest so six-digit codes cannot be rainbow-tabled from the DB."""
+
+    material = f"login-code:{token_id}:{user_id}:{code}".encode("utf-8")
+    return hmac.new(settings.SECRET_KEY.encode("utf-8"), material, hashlib.sha256).hexdigest()
+
+
+def _as_utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value
+
+
+def request_login_code(db: Session, email: str) -> bool:
+    """Email a one-time sign-in code to an active account without disclosing it."""
+
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None or not is_active_account(user):
+        return False
+
+    now = datetime.now(UTC)
+    db.execute(
+        update(LoginCodeToken)
+        .where(
+            LoginCodeToken.user_id == user.id,
+            LoginCodeToken.used_at.is_(None),
+        )
+        .values(used_at=now)
+    )
+
+    code = generate_email_verification_otp()
+    token_id = uuid4()
+    token = LoginCodeToken(
+        id=token_id,
+        user_id=user.id,
+        code_hash=_login_code_digest(token_id, user.id, code),
+        expires_at=now + timedelta(minutes=settings.LOGIN_CODE_EXPIRE_MINUTES),
+    )
+    db.add(token)
+    db.flush()
+
+    try:
+        send_login_code_email(
+            user.email,
+            code,
+            token.expires_at,
+            settings.LOGIN_CODE_EXPIRE_MINUTES,
+        )
+        add_audit_event(
+            db,
+            action="login_code_requested",
+            outcome="success",
+            target_user_id=user.id,
+        )
+        db.commit()
+    except EmailDeliveryError:
+        db.rollback()
+        raise
+
+    return True
+
+
+def verify_login_code(db: Session, email: str, code: str) -> User:
+    """Consume a valid sign-in code and return its active user.
+
+    Marks the code used without committing so the caller's issue_tokens call
+    commits code consumption and session creation atomically. Failed attempts
+    commit their counter immediately so wrong guesses cannot be replayed.
+    """
+
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None or not is_active_account(user):
+        raise InvalidLoginCode
+
+    locked_user = lock_user_session_state(db, user.id)
+    if locked_user is None or not is_active_account(locked_user):
+        db.rollback()
+        raise InvalidLoginCode
+
+    token = db.scalar(
+        select(LoginCodeToken)
+        .where(
+            LoginCodeToken.user_id == locked_user.id,
+            LoginCodeToken.used_at.is_(None),
+        )
+        .order_by(LoginCodeToken.created_at.desc(), LoginCodeToken.id.desc())
+        .limit(1)
+        .with_for_update()
+    )
+    now = datetime.now(UTC)
+
+    if token is None or _as_utc(token.expires_at) <= now:
+        db.rollback()
+        raise InvalidLoginCode
+
+    if token.attempts >= settings.LOGIN_CODE_MAX_ATTEMPTS:
+        token.used_at = now
+        db.commit()
+        raise LoginCodeAttemptsExceeded
+
+    expected = _login_code_digest(token.id, locked_user.id, code)
+    if not hmac.compare_digest(token.code_hash, expected):
+        token.attempts += 1
+        exceeded = token.attempts >= settings.LOGIN_CODE_MAX_ATTEMPTS
+        db.commit()
+        if exceeded:
+            raise LoginCodeAttemptsExceeded
+        raise InvalidLoginCode
+
+    token.used_at = now
+    if locked_user.email_verified_at is None:
+        locked_user.email_verified_at = now
+    db.flush()
+
+    return locked_user
+
+
 def request_email_change(
     db: Session,
     user: User,
@@ -668,6 +800,7 @@ def request_email_change(
     now = datetime.now(UTC)
 
     user.email = new_email
+    db.execute(text("DELETE FROM lifecycle WHERE user_id=:id"), {"id": user.id})
     user.email_verified_at = None
     user.status = AccountStatus.PENDING.value
     user.is_active = False
@@ -721,6 +854,7 @@ def change_account_status(
     actor: User,
     target: User,
     new_status: str,
+    current_password: str | None = None,
 ) -> None:
     """Update account status while preserving administrator availability."""
 
@@ -733,6 +867,16 @@ def change_account_status(
 
     if new_status not in allowed_statuses:
         raise InvalidAccountStatus
+
+    # Permanent removal is destructive: require the acting admin's own password.
+    if new_status == AccountStatus.DELETED.value:
+        if not current_password:
+            raise InvalidCredentials
+        actor_account = lock_user_session_state(db, actor.id)
+        if actor_account is None or not verify_password(
+            current_password, actor_account.hashed_password
+        ):
+            raise InvalidCredentials
 
     # Serialize administrator status changes before reading current state.
     _lock_administrator_management(db, target)
@@ -814,14 +958,15 @@ def change_user_role(
     db.commit()
 
 
-def delete_account(db: Session, user: User) -> None:
+def delete_account(db: Session, user: User, current_password: str) -> None:
     """Permanently remove an account and every row that references it."""
 
-    locked_user = db.scalar(
-        select(User).where(User.id == user.id).with_for_update()
-    )
+    locked_user = lock_user_session_state(db, user.id)
     if locked_user is None:
         return
+
+    if not verify_password(current_password, locked_user.hashed_password):
+        raise InvalidCredentials
 
     if (
         locked_user.role == UserRole.ADMINISTRATOR.value

@@ -73,3 +73,9 @@ Evidence: node usage test 1 passed, isolated feature and OpenAPI tests 7 passed.
 
 Settings → Idea board. Signed-in submissions stay pending. A separate administrator can publish, plan, complete or discard ideas. No author identifiers in listings. Per-account rate limits and a unique vote key apply. Disposable PostgreSQL feature + OpenAPI suite 8 passed after correcting a migration ID collision, including non-admin denial, pending visibility and duplicate vote rejection. Assign a moderator to reject personal or sensitive submissions.
 
+
+## Phase 5 • launch/05-loops
+
+Explicit opt-in at mobile registration, preference in Settings, verified accounts only. Authenticated activity resets the reminder. Worker is off by default. Mock sender verified signup and inactive_7d exactly once across repeated runs, including suppressed unverified and opted-out accounts. Isolated suite 495 passed, 7 skipped. Revised Android export 4,002 modules, website 55/55 pages using updated dependency copies. No email delivered.
+Owner: see [Loops setup and copy](docs/loops-launch.md). Configure sender domain, event workflows, unsubscribe suppression, secure credentials and scheduler after approval. Provider and inbox delivery untested. [Loops send event](https://loops.so/docs/api-reference/send-event).
+

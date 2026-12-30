@@ -1,9 +1,9 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
+from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session
 
 from app.core.account import is_active_account
@@ -14,6 +14,7 @@ from app.core.permissions import (
 )
 from app.core.tokens import verify_access_token
 from app.database.dependencies import get_db
+from app.models.auth import RefreshSession
 from app.models.user import User
 
 bearer_scheme = HTTPBearer(
@@ -28,6 +29,7 @@ bearer_scheme = HTTPBearer(
 
 
 def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User | None:
@@ -47,6 +49,7 @@ def get_current_user(
 
     try:
         user_id = UUID(payload["sub"])
+        sid = UUID(str(payload.get("sid")))
     except (ValueError, TypeError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -54,7 +57,18 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         ) from None
 
-    user = db.scalar(select(User).where(User.id == user_id))
+    now = datetime.now(UTC)
+    active = (
+        RefreshSession.user_id == user_id,
+        RefreshSession.family_id == sid,
+        RefreshSession.revoked_at.is_(None),
+        RefreshSession.expires_at > now,
+    )
+    user = db.scalar(
+        select(User).where(
+            User.id == user_id, select(RefreshSession.id).where(*active).exists()
+        )
+    )
 
     if user is None or not is_active_account(user):
         raise HTTPException(
@@ -81,6 +95,26 @@ def get_current_user(
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
+    request.state.session_id = sid
+    # Record activity on read-only requests too. Release the row lock before
+    # handlers acquire the per-user lock for rotation or revocation.
+    touched = db.execute(
+        update(RefreshSession)
+        .where(
+            *active,
+            (
+                RefreshSession.last_used_at.is_(None)
+                | (RefreshSession.last_used_at < now - timedelta(minutes=1))
+            ),
+        )
+        .values(last_used_at=now)
+    )
+    if touched.rowcount == 1:
+        db.execute(text("""
+            UPDATE lifecycle SET last_active=now(), reminded=false
+            WHERE user_id=:id AND enabled
+        """), {"id": user.id})
+        db.commit()
     return user
 
 

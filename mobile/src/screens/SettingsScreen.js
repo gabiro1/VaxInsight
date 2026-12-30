@@ -1,3 +1,4 @@
+import { EmailChoice } from "../components/EmailChoice";
 import { UsageSettings } from "../components/Usage";
 import { useMotionDisabled } from "../components/Motion";
 import { ChatPreferences } from "../components/ChatPreferences";
@@ -125,6 +126,7 @@ export function SettingsScreen({ navigation }) {
         </SettingsGroup>}
 
         {user && <ChatPreferences />}
+        {user && <EmailChoice />}
         <UsageSettings />
 
         <SettingsGroup label={user ? t.settingsPreferencesSection : undefined}>
