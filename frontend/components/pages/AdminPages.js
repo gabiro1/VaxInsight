@@ -4,7 +4,7 @@ import { FaqSection } from "./FaqSection";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, FileText, Grid2X2, Plus, ShieldCheck, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../auth/AuthProvider";
 import { api, getApiErrorMessage } from "../../lib/api";
