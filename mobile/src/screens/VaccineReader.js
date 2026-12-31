@@ -42,7 +42,7 @@ export function VaccineReader({ navigation, slug }) {
       <ScreenHeader navigation={navigation} title={slug.toUpperCase()} right={<LanguageSelector />} />
     </View>
     {state.key !== key ? <FullScreenLoader label={t.loading} /> : state.article ?
-      <Document key={key} {...state} navigation={navigation} reload={reload} /> :
+      <Document key={key} article={state.article} list={state.list} navigation={navigation} reload={reload} /> :
       <ErrorState title={t.notFound} description={state.error} actionLabel={t.retry} onRetry={reload} />}
   </SafeAreaView>;
 }
