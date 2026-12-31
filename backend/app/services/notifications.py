@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.models.auth import RefreshSession
 from app.models.notifications import (
     NotificationDevice,
     NotificationFrequency,
@@ -301,6 +302,7 @@ def register_notification_device(
     user_id: UUID,
     token: str,
     platform: str | None = None,
+    session_family_id: UUID | None = None,
 ) -> NotificationDevice:
     normalized_token = validate_expo_push_token(token)
     now = datetime.now(UTC)
@@ -325,6 +327,7 @@ def register_notification_device(
             if platform is not None:
                 device.platform = platform
             device.last_seen_at = now
+        device.session_family_id = session_family_id
 
         preference = db.scalar(
             select(NotificationPreference).where(
@@ -373,10 +376,39 @@ def unregister_notification_device(
         raise NotificationPersistenceError from error
 
 
-@dataclass
-class _NotificationRecipient:
-    preference: NotificationPreference | None
-    devices: list[NotificationDevice]
+def _recipients(db: Session, active_account, *, reminders=False):
+    devices = (
+        select(NotificationDevice)
+        .join(User, User.id == NotificationDevice.user_id)
+        .where(active_account, or_(
+            NotificationDevice.session_family_id.is_(None),
+            select(RefreshSession.id).where(
+                RefreshSession.user_id == NotificationDevice.user_id,
+                RefreshSession.family_id == NotificationDevice.session_family_id,
+                RefreshSession.revoked_at.is_(None),
+                RefreshSession.expires_at > datetime.now(UTC),
+            ).exists(),
+        ))
+        .order_by(NotificationDevice.user_id, NotificationDevice.created_at)
+    )
+    if reminders:
+        devices = devices.join(
+            NotificationPreference, NotificationPreference.user_id == NotificationDevice.user_id
+        ).where(NotificationPreference.last_analysis_completed_at.is_not(None))
+    recipients: dict[UUID, list[NotificationDevice]] = {}
+    for device in db.scalars(devices):
+        recipients.setdefault(device.user_id, []).append(device)
+    if not recipients:
+        return recipients, {}
+    # Lock in a stable order and refresh existing ORM objects before checking cooldowns.
+    statement = (
+        select(NotificationPreference)
+        .where(NotificationPreference.user_id.in_(recipients))
+        .order_by(NotificationPreference.user_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    return recipients, {pref.user_id: pref for pref in db.scalars(statement)}
 
 
 @dataclass(frozen=True)
@@ -480,41 +512,17 @@ def dispatch_new_vaccine_content_notification(
                 ),
             )
         )
-        rows = db.execute(
-            select(NotificationDevice, NotificationPreference)
-            .join(User, User.id == NotificationDevice.user_id)
-            .outerjoin(
-                NotificationPreference,
-                NotificationPreference.user_id == NotificationDevice.user_id,
-            )
-            .where(active_account)
-            .order_by(NotificationDevice.user_id, NotificationDevice.created_at)
-        ).all()
-
-        recipients: dict[UUID, _NotificationRecipient] = {}
-        for device, preference in rows:
-            recipient = recipients.setdefault(
-                device.user_id,
-                _NotificationRecipient(preference=preference, devices=[]),
-            )
-            recipient.devices.append(device)
-
+        recipients, locked = _recipients(db, active_account)
         users_notified = 0
         devices_removed = 0
-        for user_id, recipient in recipients.items():
-            preference = db.scalar(
-                select(NotificationPreference)
-                .where(NotificationPreference.user_id == user_id)
-                .with_for_update()
-            )
+        for user_id, devices in recipients.items():
+            preference = locked.get(user_id)
             if preference is None:
                 preference = NotificationPreference(
                     user_id=user_id,
                     frequency=NotificationFrequency.DAILY.value,
                 )
                 db.add(preference)
-                db.flush()
-                recipient.preference = preference
 
             if not is_notification_due(
                 preference.last_notified_at,
@@ -526,7 +534,7 @@ def dispatch_new_vaccine_content_notification(
             accepted, removed = _send_notification_batches(
                 db,
                 user_id=user_id,
-                devices=recipient.devices,
+                devices=devices,
                 sender=push_sender,
                 message_factory=lambda device: _vaccine_content_message(content, device),
             )
@@ -576,36 +584,11 @@ def dispatch_daily_analysis_reminders(
                 User.status == AccountStatus.ACTIVE.value,
             ),
         )
-        rows = db.execute(
-            select(NotificationDevice, NotificationPreference)
-            .join(User, User.id == NotificationDevice.user_id)
-            .join(
-                NotificationPreference,
-                NotificationPreference.user_id == NotificationDevice.user_id,
-            )
-            .where(
-                active_account,
-                NotificationPreference.last_analysis_completed_at.is_not(None),
-            )
-            .order_by(NotificationDevice.user_id, NotificationDevice.created_at)
-        ).all()
-
-        recipients: dict[UUID, _NotificationRecipient] = {}
-        for device, preference in rows:
-            recipient = recipients.setdefault(
-                device.user_id,
-                _NotificationRecipient(preference=preference, devices=[]),
-            )
-            recipient.devices.append(device)
-
+        recipients, locked = _recipients(db, active_account, reminders=True)
         users_notified = 0
         devices_removed = 0
-        for user_id, recipient in recipients.items():
-            preference = db.scalar(
-                select(NotificationPreference)
-                .where(NotificationPreference.user_id == user_id)
-                .with_for_update()
-            )
+        for user_id, devices in recipients.items():
+            preference = locked.get(user_id)
             if preference is None or preference.last_analysis_completed_at is None:
                 continue
 
@@ -623,7 +606,7 @@ def dispatch_daily_analysis_reminders(
             accepted, removed = _send_notification_batches(
                 db,
                 user_id=user_id,
-                devices=recipient.devices,
+                devices=devices,
                 sender=push_sender,
                 message_factory=_analysis_reminder_message,
             )
@@ -646,3 +629,34 @@ def dispatch_daily_analysis_reminders(
             type(error).__name__,
         )
         return NotificationDispatchResult(enabled=True)
+
+
+def deliver_pending_content():
+    from app.database.database import SessionLocal
+
+    with SessionLocal() as db:
+        content = db.scalar(
+            select(VaccineContent)
+            .where(VaccineContent.push_pending_at.is_not(None))
+            .order_by(VaccineContent.push_pending_at).limit(1)
+            .with_for_update(skip_locked=True)
+        )
+        if content is None:
+            return False
+        # The dispatcher commits this acknowledgement with the recipient updates.
+        # A database rollback leaves the job available for another attempt.
+        content.push_pending_at = None
+        dispatch_new_vaccine_content_notification(db, content=content)
+        return True
+
+
+async def process_content_jobs():
+    import asyncio
+
+    while True:
+        try:
+            worked = await asyncio.to_thread(deliver_pending_content)
+        except Exception:
+            logger.warning("Publication notification worker failed")
+            worked = False
+        await asyncio.sleep(1 if worked else 10)

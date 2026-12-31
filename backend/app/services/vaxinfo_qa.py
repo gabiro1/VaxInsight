@@ -77,10 +77,10 @@ TOPIC_ALIASES: dict[str, tuple[str, ...]] = {
 }
 
 VACCINE_ALIASES: dict[str, tuple[str, ...]] = {
-    "TT": ("tt", "tetanus", "tetanusi", "tetanus toxoid", "urukingo rwa tetanusi"),
+    "TT": ("tt", "td", "tetanus", "tetanusi", "tetanus toxoid", "urukingo rwa tetanusi"),
     "BCG": ("bcg", "tuberculosis", "igituntu"),
-    "OPV": ("opv", "polio", "poliomyelitis"),
-    "IPV": ("ipv", "polio injection"),
+    "IPV": ("ipv", "polio injection", "injected polio", "inactivated polio", "inactivated poliovirus"),
+    "OPV": ("opv", "bopv", "oral polio", "polio", "poliomyelitis"),
     "Pentavalent": ("pentavalent", "penta", "dtp-hepb-hib"),
     "MMR": ("mmr", "measles mumps and rubella"),
     "Influenza": ("flu", "influenza", "seasonal influenza"),
@@ -89,7 +89,7 @@ VACCINE_ALIASES: dict[str, tuple[str, ...]] = {
     "PCV": ("pcv13", "pcv", "pneumococcal"),
     "Measles-Rubella": ("measles", "rubella", "mr", "measles-rubella", "mvar"),
     "HPV": ("hpv", "human papillomavirus"),
-    "Rotavirus": ("rotavirus", "rota"),
+    "Rotavirus": ("rotavirus", "rotarix", "rota"),
     "Yellow fever": ("yellow fever", "umuhondo"),
     "COVID-19": ("covid", "covid-19", "corona"),
 }
@@ -393,12 +393,18 @@ def retrieve_context(question: str, topic: str | None = None, vaccine: str | Non
         "Vaccine ingredients": "Antigen",
         "Duration of protection": "Waning and boosters" if "booster" in question.casefold() else "Primary series",
     }.get(detected_topic)
+    # Keep product-specific records out of answers about a different vaccine.
+    explicit_vaccine = vaccine or _alias(question)
     ranked: list[tuple[float, int]] = []
     query_tokens = _tokens(question)
     related_topics = set(RELATED_TOPIC_BOOSTS.get(detected_topic or "", ()))
     for index, record in enumerate(records):
         if general_dose_query and record["vaccine"] != "Dose count and interval":
             continue
+        if explicit_vaccine and record["topic"] in {"Administration procedures", "Polio vaccine safety"}:
+            product = _alias(record["vaccine"])
+            if product and product != (_alias(explicit_vaccine) or explicit_vaccine):
+                continue
         score = float(scores[index])
         if detected_topic and record["topic"] == detected_topic:
             score += 0.25

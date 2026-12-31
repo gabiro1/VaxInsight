@@ -100,9 +100,9 @@ def test_account_emails_include_mobile_action_links(monkeypatch):
     )
     expires_at = datetime.now(UTC)
 
-    email_service.send_invitation_email("person@example.com", "invite-token", expires_at, "chw")
-    email_service.send_password_reset_email("person@example.com", "reset-token", expires_at)
-    email_service.send_email_verification_email("person@example.com", "123456", expires_at)
+    email_service.send_invitation_email("nshutijohn@gmail.com", "invite-token", expires_at, "chw")
+    email_service.send_password_reset_email("nshutijohn@gmail.com", "reset-token", expires_at)
+    email_service.send_email_verification_email("nshutijohn@gmail.com", "123456", expires_at)
 
     assert "VaxInfo://invite/invite-token" in messages[0]
     assert 'href="VaxInfo://invite/invite-token"' in html_messages[0]
@@ -122,7 +122,7 @@ def test_invitation_email_accepts_a_callers_browser_base_url(monkeypatch):
     )
 
     email_service.send_invitation_email(
-        "person@example.com",
+        "nshutijohn@gmail.com",
         "invite-token",
         datetime.now(UTC),
         "reviewer",
@@ -151,7 +151,7 @@ def test_account_emails_do_not_emit_an_unconfigured_browser_placeholder(monkeypa
     )
 
     email_service.send_invitation_email(
-        "person@example.com",
+        "nshutijohn@gmail.com",
         "invite-token",
         datetime.now(UTC),
         "reviewer",

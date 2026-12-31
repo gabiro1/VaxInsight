@@ -18,6 +18,7 @@ from app.schemas.questions import ExpertCitation, PrivateAnswerCreate, QuestionC
 from app.services.question_routing import RULE_VERSION, classify
 from app.services.narratives import _hash_tracking_code
 from app.services.guest_alerts import enqueue
+from app.services.guest_question_tracking import find_guest_question
 from app.services.audit import add_audit_event
 from app.services.rate_limit import enforce_rate_limit
 
@@ -40,6 +41,7 @@ Expert = Annotated[User, Depends(require_permissions(Permission.QUESTION_REVIEW)
 
 @router.post("/human-questions", status_code=201)
 def ask(body: QuestionCreate, request: Request, actor: Asker, db: Database):
+    """Send a private question to a human expert."""
     enforce_rate_limit(db, request, scope="question_write", limit=settings.QUESTION_RATE_LIMIT, identity=str(actor.id))
     question = VaccineQuestion(asked_by_user_id=actor.id, mode="private_human", is_guest=False,
                                content=body.content, language=body.language.value, topic=body.topic,
@@ -60,7 +62,7 @@ class GuestReceipt(BaseModel):
 
 class GuestLookup(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    reference: UUID
+    reference: UUID | None = None
     tracking_code: SecretStr = Field(min_length=32, max_length=128)
 
 
@@ -76,13 +78,15 @@ def guest_questions_enabled():
 
 def protect_guest(db, request, response, scope, limit):
     response.headers["Cache-Control"] = "no-store"
-    if not guest_questions_enabled():
+    tracking_only = scope == "guest_question_track" and settings.GUEST_QUESTION_TRACKING_ENABLED
+    if not settings.RATE_LIMIT_ENABLED or not (guest_questions_enabled() or tracking_only):
         raise HTTPException(503, "Guest expert questions unavailable")
     enforce_rate_limit(db, request, scope=scope, limit=limit)
 
 
 @router.post("/guest-human-questions", response_model=GuestReceipt, status_code=201)
 def guest_ask(body: QuestionCreate, request: Request, response: Response, db: Database):
+    """Send a private guest question to a human expert."""
     protect_guest(db, request, response, "guest_question_write", settings.QUESTION_RATE_LIMIT)
     code = secrets.token_urlsafe(32)
     question = VaccineQuestion(mode="private_guest", is_guest=True, guest_tracking_hash=_hash_tracking_code(code),
@@ -98,12 +102,10 @@ def guest_ask(body: QuestionCreate, request: Request, response: Response, db: Da
 
 @router.post("/guest-human-questions/track", response_model=GuestAnswer)
 def guest_track(body: GuestLookup, request: Request, response: Response, db: Database):
+    """Look up a private guest question using its tracking credentials."""
     protect_guest(db, request, response, "guest_question_track", settings.NARRATIVE_TRACK_RATE_LIMIT)
-    row = db.scalar(select(VaccineQuestion).where(VaccineQuestion.id == body.reference,
-                    VaccineQuestion.mode == "private_guest", VaccineQuestion.is_guest.is_(True),
-                    VaccineQuestion.asked_by_user_id.is_(None)))
-    digest = _hash_tracking_code(body.tracking_code.get_secret_value())
-    if not row or not row.guest_tracking_hash or not secrets.compare_digest(row.guest_tracking_hash, digest):
+    row = find_guest_question(db, body.tracking_code.get_secret_value(), body.reference)
+    if row is None:
         raise HTTPException(404, "Invalid tracking details")
     if row.status == "responded":
         return GuestAnswer(status="responded", answer=row.private_answer,
@@ -123,6 +125,7 @@ def pending(actor):
 
 @router.get("/review/human-questions")
 def queue(actor: Expert, db: Database):
+    """List private questions available to the expert."""
     rows = db.execute(select(VaccineQuestion.id, VaccineQuestion.content, VaccineQuestion.language,
                              VaccineQuestion.routing_category, VaccineQuestion.routing_rule_version, VaccineQuestion.is_guest)
                       .where(*pending(actor)).order_by(VaccineQuestion.created_at, VaccineQuestion.id))
@@ -138,6 +141,7 @@ def queue(actor: Expert, db: Database):
 @router.post("/review/human-questions/{question_id}/answer")
 def answer(question_id: UUID, body: PrivateAnswerCreate, actor: Expert, db: Database):
     # Questions cannot be edited. The single pending-to-answered transition claims this exact question.
+    """Respond privately to a question as an expert."""
     fields = {"private_answer": body.response, "status": "responded",
               "private_citations": [s.model_dump(mode="json") for s in body.citations] or None}
     statement = update(VaccineQuestion).where(VaccineQuestion.id == question_id, *pending(actor))

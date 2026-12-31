@@ -44,7 +44,7 @@ export function FontSizeSelector() {
               </View>
               <AppText style={styles.label}>{t[option.label]}</AppText>
               <Ionicons
-                color={selected ? colors.primaryAccent : colors.mutedText}
+                color={selected ? colors.secondaryText : colors.mutedText}
                 name={selected ? "checkmark-circle" : "ellipse-outline"}
                 size={21}
               />
@@ -80,7 +80,7 @@ function createStyles(colors) {
       justifyContent: "center",
       gap: spacing.xxs,
     },
-    selected: { borderColor: colors.primaryAccent, backgroundColor: colors.accentBackground },
+    selected: { borderColor: colors.border, backgroundColor: colors.surfaceSecondary },
     preview: {
       width: 38,
       height: 38,

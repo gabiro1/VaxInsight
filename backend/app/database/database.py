@@ -34,7 +34,7 @@ if "sslmode" not in DATABASE_URL.query:
 # Create database engine
 engine = create_engine(
     DATABASE_URL,
-    echo=settings.DEBUG,
+    echo=settings.DEBUG and settings.SQL_ECHO,
     hide_parameters=True,
     pool_pre_ping=True,
     connect_args=connect_args,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FileText, Library, Sparkles } from "lucide-react";
+import { ArrowRight, FileText, Library } from "lucide-react";
 
 import { Icon } from "../icons/Icon";
 import { formatDate, humanize, statusTone } from "../../lib/format";
@@ -32,7 +32,6 @@ export function ResourceShortcut() {
     <section className="workspacePanel dark">
       <div className="panelHeader">
         <div><h2>Next useful step</h2><p>Keep the conversation moving.</p></div>
-        <Sparkles size={20} color="#f4c1a5" />
       </div>
       <p className="bodyCopy" style={{ color: "var(--workspace-secondary)" }}>
         Browse approved information and learning materials before your next community conversation.

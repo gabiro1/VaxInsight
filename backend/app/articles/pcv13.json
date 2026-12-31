@@ -1,0 +1,486 @@
+{
+  "category": "article/pcv13",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "Pneumococcal conjugate vaccine (PCV13)",
+  "summary": "PCV13 helps protect infants from 13 types of pneumococcus, a bacterium that can cause pneumonia, meningitis and serious bloodstream infections.",
+  "source": {
+    "authority": "WHO prequalification / Pfizer",
+    "name": "Prevenar 13 product information (example)",
+    "url": "https://extranet.who.int/prequal/sites/default/files/vwa_vaccine/FVP-P-221_Prevenar13_1dose_Pfizer_PI-2025.pdf",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "PCV13"
+      ],
+      [
+        "Protection",
+        "Disease from 13 pneumococcal types"
+      ],
+      [
+        "Route",
+        "Into muscle"
+      ],
+      [
+        "Programme",
+        "Routine childhood"
+      ],
+      [
+        "Routine timing",
+        "6 weeks · 10 weeks · 14 weeks"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "PCV stands for pneumococcal conjugate vaccine. The word conjugate describes how the vaccine is made. A small part of the outer coat of each selected bacterial type is linked to a protein so that a young child’s immune system can respond more effectively.",
+          "A pneumonia diagnosis does not identify the germ responsible. Several different bacteria and viruses can cause similar symptoms. A child who has completed PCV13 can therefore still need care for a cough, fever or difficulty breathing. The vaccination record helps the clinician understand which risks have been reduced. It cannot determine the cause of a particular episode.",
+          "Pneumococcal vaccines come in several formulations. A number after PCV helps identify the range of bacterial types included. A record from another country may carry a different number. Keep the original name and date because the clinic may need both to determine which doses the child has received and how to complete the local course."
+        ],
+        "sources": [
+          "C01",
+          "P05",
+          "RWA1",
+          "RWA4",
+          "W01",
+          "W03",
+          "pneumococcal"
+        ],
+        "figure": "protection",
+        "caption": "PCV13 • Into muscle • Protection against disease from 13 pneumococcal types"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "Pneumococci are bacteria that can live in the nose and throat without causing symptoms. Respiratory secretions can carry them between people. Ear infection can cause pain and fever. Pneumonia can cause cough, fever and difficult breathing. When bacteria enter the blood or the tissues around the brain, illness may progress rapidly. Infants, older adults and people with impaired immune defences are particularly vulnerable to severe illness.",
+          "Carriage and invasive disease describe two different situations. A child carrying pneumococci in the throat may look and feel well. When bacteria reach a place such as the blood or the fluid surrounding the brain, the infection is called invasive. A history of ordinary ear infections alone cannot tell a family which type of pneumococcus is present or whether a new illness is invasive.",
+          "The likely symptoms depend on where the bacteria are causing trouble. A child with an ear infection may be restless and have pain in one ear. A child with pneumonia may breathe rapidly or struggle to feed because breathing takes so much effort. Meningitis can cause fever and stiffness, although very young babies may show less specific changes such as poor feeding or unusual drowsiness. Symptoms cannot reliably identify the organism at home."
+        ],
+        "sources": [
+          "P05",
+          "PCV-SIGNS",
+          "W03",
+          "pneumococcal"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "Different pneumococci have different sugar coats. A conjugate vaccine links sugars from selected coats to a carrier protein. This lets helper immune cells support antibody production in young infants and helps develop memory. Thirteen describes the selected bacterial types.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "The sugar coat is called a capsule. Two pneumococci can have different capsules even though both belong to the same bacterial species. Antibodies that recognise one capsule may not recognise another well. A vaccine designer therefore has to select several types. The designation serotype refers to one of these recognisable patterns. It helps explain why research reports often distinguish disease caused by vaccine serotypes from all pneumococcal disease."
+        ],
+        "sources": [
+          "IMM",
+          "P05",
+          "W03",
+          "pneumococcal"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "Reducing carriage of covered types can mean fewer opportunities for transmission to other people. For an infant the immediate value lies in lowering the risk of severe infections such as meningitis and bloodstream infection.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "In a household, the person carrying pneumococci may be well enough to play, attend school and share meals. Waiting for obvious symptoms before taking preventive action misses that period of carriage. Immunisation can reduce carriage of some covered types and help limit their circulation. The indirect benefit depends on which types are common locally and how many people have protection. It cannot guarantee that a vulnerable relative will avoid infection."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "P05",
+          "RWA1",
+          "W03",
+          "pneumococcal"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Routine infants. Some older children and adults with elevated risk may need pneumococcal vaccination based on separate clinical guidance.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "Tell the clinician if the child has a condition that affects immune function, has no functioning spleen or has received a transplant. These circumstances can change the risk from pneumococcal disease and the need for additional assessment. A routine infant table alone does not specify a schedule for every high-risk child. Bring any specialist’s letter and the full list of previous pneumococcal products to the visit."
+        ],
+        "sources": [
+          "C01",
+          "P05",
+          "PCV-RISK",
+          "RWA1",
+          "W01",
+          "W03"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "Rwanda Biomedical Centre lists the following routine timing in Table 4 of its FY 2025–26 report. Ask the clinic about more recent changes and individual eligibility.",
+          "Three infant doses at 6, 10 and 14 weeks (Rwanda).",
+          "Product information for professional review. 0.5 mL per PCV13 dose, according to the authorised product.",
+          "Age at vaccination and time since a previous dose are different checks. A routine calendar describes planned visits. Once a visit is delayed, ask the clinic to write down the next eligible date based on the actual record.",
+          "In Rwanda the three routine PCV13 visits coincide with the infant pentavalent series. A busy card may show both products on each line. Count the PCV13 entries separately. If one visit has only pentavalent vaccine recorded, ask about the missing pneumococcal entry before assuming that the series is complete. Foreign product information may describe a later booster under another programme. It does not add a visit to the Rwanda calendar by itself."
+        ],
+        "sources": [
+          "P05",
+          "RWA1",
+          "W01",
+          "W03"
+        ],
+        "table": [
+          [
+            "Visit",
+            "Rwanda · FY 2025–26"
+          ],
+          [
+            "Dose 1",
+            "6 weeks"
+          ],
+          [
+            "Dose 2",
+            "10 weeks"
+          ],
+          [
+            "Dose 3",
+            "14 weeks"
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. The vaccinator gives PCV13 into muscle, usually on the front and outer side of the infant’s thigh. A separate site is used for each additional injection at that visit.",
+          "If vomiting occurs, the route and timing matter. Vomiting does not invalidate an injected PCV13 dose. Repeated vomiting or inability to feed should be assessed.",
+          "The Prevenar 13 example is supplied as a suspension for injection. The health worker checks the exact presentation and whether it has been kept under the required conditions. The manufacturer specifies refrigeration and warns against freezing. A vial that has frozen cannot be made suitable by letting it warm again. If a storage concern arises, clinic staff should resolve it before vaccination. Parents do not need to obtain or transport a replacement themselves.",
+          "Health workers should confirm the vaccine product, dose, expiry date, and cold-chain condition before giving it. The vaccination should be recorded on the child or adult immunization card so future doses and follow-up are easy to track."
+        ],
+        "sources": [
+          "C01",
+          "P05",
+          "RWA1",
+          "RWA4"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Injection-site tenderness, redness/swelling, fever, irritability, drowsiness and reduced appetite. Vomiting or diarrhoea may occur. Severe allergy is rare.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "A short account can help the clinician judge whether the person is improving. Compare how they are now with how they were before vaccination. Describe the first change you noticed, the most severe point and what has happened since. Mention any symptoms that began before the visit and any medicines taken afterwards, including the time they were given.",
+          "A baby with a tender injection site may protest when clothing rubs against the thigh. Compare movement and comfort when the baby is settled with how the baby responds when that area is touched. A child who is becoming increasingly unwell, is not feeding or has difficult breathing needs assessment regardless of what the injection site looks like. Several infant vaccines can produce similar short-lived symptoms."
+        ],
+        "sources": [
+          "P05",
+          "PCV-SIGNS",
+          "RWA4",
+          "RWA5",
+          "W02"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "Severe allergy, breathing trouble, collapse or very sick infant: seek urgent care.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem."
+        ],
+        "sources": [
+          "P05",
+          "RWA4",
+          "RWA5",
+          "W02"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "The carrier in Prevenar 13 is a protein related to diphtheria toxin called CRM197. It helps the immune system respond to the pneumococcal sugars. Mention a history of severe allergy to diphtheria-containing preparations so the clinician can review the relevant ingredients. The presence of this carrier does not mean the child has received a scheduled diphtheria vaccination."
+        ],
+        "sources": [
+          "C01",
+          "P05",
+          "PRECAUTIONS",
+          "RWA4",
+          "W03"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Previous severe allergy to the vaccine or constituent (including relevant carrier protein) is a contraindication. Moderate/severe acute illness may warrant postponement. Immunocompromised children may need tailored schedules.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "People who are severely ill at the time of vaccination may need to postpone the visit until they are stable. A health worker should assess allergies, previous reactions, pregnancy, and immune conditions before giving the vaccine.",
+          "A health worker should review the child's age, previous pneumococcal doses, and any severe allergy history before vaccination."
+        ],
+        "sources": [
+          "C01",
+          "P05",
+          "PCV-RISK",
+          "PRECAUTIONS",
+          "W03"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "Return to clinic. Resume previous valid series. Number and interval of catch-up doses depend on age, risk and previously received doses.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Bring the immunization card to the nearest health facility so a health worker can check which doses were already given and plan the next safe visit. Catch-up decisions should follow the national schedule and the person's age and health status."
+        ],
+        "sources": [
+          "P05",
+          "RWA1",
+          "W01"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "Reduces risk of disease caused by included pneumococcal types, and can reduce carriage and transmission. Protection is not instantaneous.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "Consider two studies of pneumonia. One counts only cases in which a laboratory identifies a pneumococcal type included in the vaccine. The other counts every child admitted with pneumonia, including illness caused by viruses. Even a strong effect on covered bacteria can produce a smaller change in the second study. Both results can be useful, but only if the reader knows which illnesses were counted.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person."
+        ],
+        "sources": [
+          "IMM",
+          "P05",
+          "W03",
+          "pneumococcal"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nPCV13 prevents every case of pneumonia.",
+          "EVIDENCE-BASED EXPLANATION\nPneumonia describes an illness in the lungs. Many viruses and bacteria can cause it, including pneumococcal types outside the vaccine. Protection is specific to the targets included.",
+          "WHY IT MATTERS\nFast or difficult breathing still needs prompt attention in a vaccinated child. Tell the clinician about the symptoms as well as the vaccination history.",
+          "MISCONCEPTION\nTwo injections at the same infant visit mean one is unnecessary.",
+          "EVIDENCE-BASED EXPLANATION\nPCV13 targets pneumococci. The pentavalent vaccine includes a component against Haemophilus influenzae type b, another cause of meningitis and pneumonia. Similar illnesses can be caused by different bacteria, and the immune system needs to recognise each target separately.",
+          "WHY IT MATTERS\nLook for the two product names on the record. Receiving one does not complete the appointment for the other.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "P05",
+          "RWA1",
+          "RWA4",
+          "W01",
+          "W03",
+          "pneumococcal"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "Severe allergy, breathing trouble, collapse or very sick infant: seek urgent care.",
+          "For other concerns, contact the vaccinating health centre in Rwanda. Explain when the vaccine was given and how the person is now. If the condition deteriorates while waiting, seek urgent help.",
+          "If you are unsure whether a symptom is serious, contact a health worker or health facility for advice."
+        ],
+        "sources": [
+          "PCV-SIGNS",
+          "RWA4",
+          "RWA5"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "C01",
+          "P05",
+          "PCV-SIGNS",
+          "RWA1",
+          "RWA4",
+          "RWA5",
+          "W01",
+          "W02",
+          "W03",
+          "pneumococcal"
+        ],
+        "faq": [
+          [
+            "What does the number 13 mean?",
+            "It counts the pneumococcal types targeted by this preparation. It does not tell you how many injections are needed or mean that every cause of pneumonia is covered."
+          ],
+          [
+            "Who should ask about PCV13?",
+            "Routine infants. Some older children and adults with elevated risk may need pneumococcal vaccination based on separate clinical guidance."
+          ],
+          [
+            "How is PCV13 given?",
+            "The vaccinator gives PCV13 into muscle, usually on the front and outer side of the infant’s thigh. A separate site is used for each additional injection at that visit."
+          ],
+          [
+            "What if someone vomits after PCV13?",
+            "Vomiting does not invalidate an injected PCV13 dose. Repeated vomiting or inability to feed should be assessed."
+          ],
+          [
+            "What reactions can follow PCV13?",
+            "Injection-site tenderness, redness/swelling, fever, irritability, drowsiness and reduced appetite. Vomiting or diarrhoea may occur. Severe allergy is rare."
+          ],
+          [
+            "What if a PCV13 visit was missed?",
+            "Return to clinic. Resume previous valid series. Number and interval of catch-up doses depend on age, risk and previously received doses."
+          ],
+          [
+            "What protection can I expect from PCV13?",
+            "Reduces risk of disease caused by included pneumococcal types, and can reduce carriage and transmission. Protection is not instantaneous."
+          ],
+          [
+            "When should I get help after PCV13?",
+            "Severe allergy, breathing trouble, collapse or very sick infant: seek urgent care."
+          ],
+          [
+            "Can the clinic interpret a card that only says PCV?",
+            "It can start by checking the date, country and facility. A photograph of the original label or a register entry may help identify the specific preparation."
+          ],
+          [
+            "Should I wait for a cough before seeking help for difficult breathing?",
+            "No. Difficulty breathing itself needs urgent assessment. A young baby may show feeding problems or unusual effort with breathing before a caregiver notices a cough."
+          ],
+          [
+            "Can PCV13 be given at the same visit as pentavalent vaccine?",
+            "PCV13 is scheduled at the same 6, 10, and 14 week visits as other routine infant vaccines in Rwanda. The health worker will administer vaccines according to national guidance."
+          ],
+          [
+            "Where can my child receive PCV13 in Rwanda?",
+            "PCV13 is offered at health facilities providing routine child immunization services. Bring the child's immunization card to each visit."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "P05": {
+        "organization": "WHO prequalification / Pfizer",
+        "title": "Prevenar 13 product information (example)",
+        "url": "https://extranet.who.int/prequal/sites/default/files/vwa_vaccine/FVP-P-221_Prevenar13_1dose_Pfizer_PI-2025.pdf",
+        "evidence": "PCV13 indication, 0.5 mL and safety.",
+        "kind": "Product information",
+        "published": "2025-08"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W03": {
+        "organization": "WHO",
+        "title": "Table 1. WHO recommendations for routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-1.pdf",
+        "evidence": "WHO vaccine indications, schedules and precautions; not a replacement for Rwanda policy.",
+        "kind": "Public health guidance",
+        "published": "2026-12"
+      },
+      "pneumococcal": {
+        "organization": "CDC",
+        "title": "Pneumococcal",
+        "kind": "Disease overview",
+        "url": "https://www.cdc.gov/pneumococcal/about/",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2026-10-27"
+      },
+      "PCV-RISK": {
+        "organization": "CDC",
+        "title": "Summary of risk-based pneumococcal vaccination recommendations",
+        "url": "https://www.cdc.gov/pneumococcal/hcp/vaccine-recommendations/risk-indications.html",
+        "kind": "US clinical reference",
+        "published": "2026-05-08",
+        "evidence": "Risk conditions including splenic dysfunction. US schedules do not establish Rwanda policy."
+      },
+      "PCV-SIGNS": {
+        "organization": "CDC",
+        "title": "Pneumococcal disease symptoms and complications",
+        "url": "https://www.cdc.gov/pneumococcal/signs-symptoms/index.html",
+        "kind": "US clinical reference",
+        "published": "2026-02-25",
+        "evidence": "Signs of pneumonia, meningitis and middle-ear infection."
+      },
+      "PRECAUTIONS": {
+        "organization": "CDC",
+        "title": "Contraindications and precautions",
+        "url": "https://www.cdc.gov/vaccines/hcp/imz-best-practices/contraindications-precautions.html",
+        "kind": "US clinical reference",
+        "published": "2024-07-25",
+        "evidence": "General clinical screening principles. Use local guidance for the actual product."
+      }
+    }
+  }
+}

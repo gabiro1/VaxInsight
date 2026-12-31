@@ -1,3 +1,4 @@
+import { Skeleton } from "../components/Skeleton";
 import { useCallback, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -76,10 +77,10 @@ export function ArticleReportsScreen({navigation}) {
   return <SafeAreaView style={{flex:1,backgroundColor:colors.background}}><ScrollView contentContainerStyle={{padding:20,paddingBottom:84,gap:14}}>
     {allowed && <><ScreenHeader navigation={navigation} right={<LanguageSelector />} title={c.queue} />
       {error ? <><AppText>{error}</AppText><SecondaryButton label={t.retry} onPress={() => reload(n=>n+1)} /></> :
-        !page ? <AppText>{t.loading}</AppText> : <>
+        !page ? <Skeleton label={t.loading} /> : <>
           {!page.items.length && <AppText>{c.empty}</AppText>}
           {page.items.map(row => <View key={row.id} style={{gap:6}}>
-            <AppText variant="card">{row.title} Â· {t.version} {row.article_version}</AppText>
+            <AppText variant="card">{row.title}, {t.version} {row.article_version}</AppText>
             {row.current_public_revision ? <SecondaryButton label={t.articleDetails} onPress={() => navigation.navigate("VaccineArticleDetail",{contentId:row.article_id})} /> : <AppText>{c.old}</AppText>}
             <AppText>{c[row.category]}</AppText>{row.note && <AppText>{row.note}</AppText>}
             {["dismissed","resolved"].map(action => <SecondaryButton key={action} label={c[action]} disabled={busy} onPress={() => decide(row,action)} />)}

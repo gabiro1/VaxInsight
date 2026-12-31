@@ -1,8 +1,9 @@
+import { RevealScreen } from "../components/FeedbackMotion";
+import { Disclosure, ReviewOutcome } from "../components/ReviewOutcome";
 import { AnswerReview, reviewLabels } from "./AnswerReview";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -17,9 +18,9 @@ import { MultilineField } from "../components/InputField";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, TextButton } from "../components/PrimaryButton";
 import { ScreenHeader } from "../components/ScreenPrimitives";
-import { getErrorMessage } from "../utils/errors";
+import { getErrorMessage, outcomeLabel } from "../utils/errors";
 
-import { hideSourceReferences } from "../utils/assistantSections";
+import { assistantSections, hideSourceReferences } from "../utils/assistantSections";
 import { AssistantSections } from "./AssistantSections";
 
 export function QuestionReviewDetailScreen({ navigation, route }) {
@@ -31,6 +32,9 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
   const questionId = route?.params?.questionId;
   const [detail, setDetail] = useState(null);
   const [response, setResponse] = useState("");
+  const [outcome, setOutcome] = useState("");
+  const [evidence, setEvidence] = useState("");
+  const [showEvidence, setShowEvidence] = useState(false);
   const [reviewNotes, setReviewNotes] = useState("");
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
@@ -45,6 +49,9 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
       );
       setDetail(result);
       setReviewNotes("");
+      setOutcome("");
+      setEvidence("");
+      setShowEvidence(false);
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
     } finally {
@@ -56,16 +63,26 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
     load();
   }, [load]);
 
+  const note = [
+    outcome && outcomeLabel(outcome, t),
+    reviewNotes.trim(),
+    evidence.trim() && `${t.evidence}: ${evidence.trim()}`,
+  ].filter(Boolean).join("\n\n");
+  const canSave = Boolean(outcome && reviewNotes.trim() && note.length <= 10000);
+
   const saveNote = async () => {
-    if (!reviewNotes.trim() || publishing) return;
+    if (!canSave || publishing) return;
     setPublishing(true);
     setError("");
     try {
       const entry = await authenticatedRequest(token =>
-        api.addAnswerNote(token, questionId, detail.latest_analysis.id, reviewNotes.trim()));
+        api.addAnswerNote(token, questionId, detail.latest_analysis.id, note));
       setDetail(prev => ({ ...prev, reviewed_at: entry.created_at,
         answer_notes: [...(prev.answer_notes || []), entry] }));
       setReviewNotes("");
+      setOutcome("");
+      setEvidence("");
+      setShowEvidence(false);
     } catch (err) {
       setError(getErrorMessage(err, t));
     } finally { setPublishing(false); }
@@ -94,11 +111,11 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
   };
 
   if (!questionId) return <InvalidRouteState navigation={navigation} title={t.aiReviewDetails} />;
-  if (loading) return <FullScreenLoader label={t.loading} />;
+  if (loading) return <FullScreenLoader variant="detail" label={t.loading} />;
 
   if (error && !detail) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ErrorState
           actionLabel={t.retry}
           description={error}
@@ -108,14 +125,16 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
         <View style={styles.backRow}>
           <TextButton label={t.back} onPress={() => navigation.goBack()} />
         </View>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   const analysis = detail?.latest_analysis;
+  const sections = assistantSections(analysis?.answer);
+  const references = sections?.[sections.length - 1]?.body;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.flex}
@@ -126,23 +145,20 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
           showsVerticalScrollIndicator={false}
         >
           <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.aiReviewDetails} />
-          <View style={styles.intro}>
-            <AppText style={styles.description}>{t.aiReviewQueueIntro}</AppText>
-          </View>
           {error ? <InlineNotice message={error} /> : null}
           <View style={styles.questionCard}>
             <View style={styles.cardHeading}>
-              <Ionicons color={colors.orange} name="help-circle-outline" size={22} />
+              <Ionicons color={colors.secondaryText} name="help-circle-outline" size={22} />
               <AppText variant="card">{t.questionContent}</AppText>
             </View>
             <AppText style={styles.question}>{detail.question.content}</AppText>
           </View>
           <View style={styles.analysisCard}>
-            <AppText variant="card">{t.aiAnalysis}</AppText>
+            <AppText variant="card">{t.aiAnswer}</AppText>
             {analysis?.status === "ready" ? (
               <>
                 <AssistantSections style={styles.answer} answer={analysis.answer} />
-                {analysis.explanation ? (
+                {!sections && analysis.explanation ? (
                   <AppText style={styles.body}>{hideSourceReferences(analysis.explanation)}</AppText>
                 ) : null}
               </>
@@ -152,17 +168,23 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
           </View>
           {analysis?.status === "ready" && <View style={styles.notesCard}>
             <AnswerReview detail={detail} expert/>
+            <ReviewOutcome value={outcome} onChange={setOutcome} />
             <AppText style={styles.notesDescription}>{labels[4]}</AppText>
             <MultilineField
               label={labels[6]}
               onChangeText={setReviewNotes}
-              placeholder={labels[6]}
+              placeholder={t.reviewNotesPlaceholder}
               value={reviewNotes}
               maxLength={10000}
             />
-            <PrimaryButton label={labels[3]} loading={publishing} disabled={!reviewNotes.trim()} onPress={saveNote}/>
+            <Disclosure label={t.evidence} open={showEvidence} onPress={() => setShowEvidence(!showEvidence)} />
+            {showEvidence && references && <AppText style={styles.body}>{references}</AppText>}
+            {showEvidence && <MultilineField label={t.sourceTitle} placeholder={t.sourceUrl}
+              value={evidence} onChangeText={setEvidence} maxLength={10000} />}
+            {note.length > 9500 && <AppText>{note.length} / 10000</AppText>}
+            <PrimaryButton label={t.submitReview} loading={publishing} disabled={!canSave} onPress={saveNote}/>
           </View>}
-          <View style={styles.formCard}>
+          {analysis?.status !== "ready" && <View style={styles.formCard}>
             <AppText variant="section">{labels[7]}</AppText>
             <MultilineField
               label={t.professionalResponse}
@@ -175,10 +197,10 @@ export function QuestionReviewDetailScreen({ navigation, route }) {
               loading={publishing}
               onPress={publish}
             />
-          </View>
+          </View>}
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 

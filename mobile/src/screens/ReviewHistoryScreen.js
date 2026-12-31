@@ -1,6 +1,6 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { formatDate, getErrorMessage, outcomeLabel } from "../utils/errors";
@@ -71,7 +71,7 @@ export function ReviewHistoryScreen({ navigation, route }) {
   if (loading && !items.length) return <FullScreenLoader label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl onRefresh={() => load({ isRefresh: true })} refreshing={refreshing} tintColor={colors.orange} />}
@@ -88,6 +88,7 @@ export function ReviewHistoryScreen({ navigation, route }) {
             <View key={review.id} style={styles.card}>
               <StatusPill label={outcomeLabel(review.outcome, t)} tone="success" />
               <AppText style={styles.meta}>{formatDate(review.reviewed_at, language)}</AppText>
+              {review.public_message ? <AppText style={styles.notes}>{review.public_message}</AppText> : null}
               {review.notes ? <AppText style={styles.notes}>{review.notes}</AppText> : null}
               {review.evidence?.length ? (
                 <View style={styles.evidence}>
@@ -116,7 +117,7 @@ export function ReviewHistoryScreen({ navigation, route }) {
           />
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -132,5 +133,5 @@ const createStyles = (colors) => StyleSheet.create({
   notes: { color: colors.ink, fontSize: 15, lineHeight: 23 },
   evidence: { gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md },
   evidenceRow: { gap: spacing.xxs },
-  link: { color: colors.primaryAccent, fontSize: 13 },
+  link: { color: colors.accentText, fontSize: 13 },
 });

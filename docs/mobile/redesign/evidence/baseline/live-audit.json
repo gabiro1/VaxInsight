@@ -1,0 +1,82 @@
+{
+  "tabFrames": [],
+  "vaxInfo": {
+    "sample": [
+      "",
+      "",
+      "🇬🇧 EN",
+      "",
+      "Read approved, source-backed information about vaccines used in Rwanda.",
+      "",
+      "BCG",
+      "Topic: Administration procedures",
+      "BCG is administered intradermally, into the top layer of the skin. Use trained staff, sterile single-use equipment, the correct diluent, and the product insert.",
+      "Do not substitute an intramuscular or subcutaneous route; follow the current national job aid and product label.",
+      "Source: Official-source summary; verify current national and product-specific guidance.",
+      "",
+      "Open original source",
+      "",
+      "",
+      "OPV and rotavirus",
+      "Topic: Administration procedures",
+      "OPV and rotavirus vaccines are oral products. Confirm the correct vaccine, expiry, dose, and oral administration instructions before giving the dose.",
+      "Do not inject an oral product. Document the dose and manage spitting or vomiting according to the product or national protocol.",
+      "Source: Official-source summary; verify current national and product-specific guidance.",
+      "",
+      "Open original source",
+      "",
+      "",
+      "DTP-HepB-Hib, PCV and IPV",
+      "Topic: Administration procedures",
+      "These programme vaccines are commonly injectable and intramuscular, but the exact route, site, needle, age-specific technique, and product presentation must be confirmed from the current Rwanda procedure and product label.",
+      "Use safe injection practice: one sterile needle and syringe per injection, no recapping, sharps disposal, and separate sites for multiple injections.",
+      "Source: Official-source summary; verify current national and product-specific guidance.",
+      "",
+      "Open original source",
+      "",
+      "",
+      "Measles-rubella, HPV and other vaccines",
+      "Topic: Administration procedures",
+      "Route and site are product-specific. Administer only by trained staff following current national and product instructions.",
+      "Record vaccine name, date, dose, batch or lot and vaccinator; keep the recipient under observation after vaccination.",
+      "Source: Official-source summary; verify current national and product-specific guidance.",
+      "",
+      "Open original source",
+      "",
+      "",
+      "All vaccines",
+      "Topic: Expected side effects",
+      "Most expected reactions are mild and short-lived, such as pain, redness or swelling at the injection site, tiredness, irritability, or mild fever."
+    ],
+    "buttons": [
+      {
+        "label": "BCG",
+        "r": [
+          40,
+          172,
+          310,
+          234
+        ]
+      },
+      {
+        "label": "Open original source",
+        "r": [
+          40,
+          503,
+          310,
+          58
+        ]
+      },
+      {
+        "label": "OPV and rotavirus",
+        "r": [
+          40,
+          609,
+          310,
+          234
+        ]
+      }
+    ]
+  }
+}
+{"detFrames":[],"detText":["","","🇬🇧 EN","","Administration procedures","Administration procedures: BCG","","VaxInfo authoritative knowledge","","Detailed, source-backed vaccine information for this topic.","BCG","BCG is administered intradermally, into the top layer of the skin. Use trained staff, sterile single-use equipment, the correct diluent, and the product insert.","Do not substitute an intramuscular or subcutaneous route; follow the current national job aid and product label.","","Source attribution","Official-source summary; verify current national and product-specific guidance.","VaxInfo knowledge library","Open original source"]}

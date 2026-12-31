@@ -37,7 +37,7 @@ export function AdminMetric({ icon, label, value, onPress }) {
   const content = (
     <>
       <View style={styles.metricIcon}>
-        <Ionicons color={colors.orange} name={icon} size={21} />
+        <Ionicons color={colors.secondaryText} name={icon} size={21} />
       </View>
       <AppText style={styles.metricValue}>{String(value ?? 0)}</AppText>
       <AppText style={styles.metricLabel}>{label}</AppText>
@@ -69,7 +69,7 @@ export function AdminActionRow({ icon, title, description, onPress }) {
       style={({ pressed }) => [styles.actionRow, pressed && styles.pressed]}
     >
       <View style={styles.actionIcon}>
-        <Ionicons color={colors.orange} name={icon} size={21} />
+        <Ionicons color={colors.secondaryText} name={icon} size={21} />
       </View>
       <View style={styles.actionCopy}>
         <AppText variant="card">{title}</AppText>
@@ -171,7 +171,7 @@ const createStyles = (colors) => StyleSheet.create({
     borderRadius: 21,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.orangeLight,
+    backgroundColor: colors.surfaceSecondary,
   },
   metricValue: {
     marginTop: spacing.xs,
@@ -196,7 +196,7 @@ const createStyles = (colors) => StyleSheet.create({
     borderRadius: 21,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.orangeLight,
+    backgroundColor: colors.surfaceSecondary,
   },
   actionCopy: { flex: 1, gap: spacing.xxs },
   actionDescription: { color: colors.secondaryText, fontSize: 12, lineHeight: 17 },
@@ -214,7 +214,7 @@ const createStyles = (colors) => StyleSheet.create({
   disabledChip: { opacity: 0.42 },
   pressedChip: { opacity: 0.72 },
   chipLabel: { color: colors.secondaryText, fontSize: 13, fontFamily: typography.family.bodyMedium },
-  selectedChipLabel: { color: colors.orange, fontFamily: typography.family.bodySemibold },
+  selectedChipLabel: { color: colors.accentText, fontFamily: typography.family.bodySemibold },
   pagination: { alignItems: "center", gap: spacing.sm },
   pageLabel: { color: colors.secondaryText, fontSize: 13 },
 });

@@ -1,6 +1,6 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { AdminAccessDenied, AdminCard, AdminHeader } from "../components/AdminComponents";
@@ -11,10 +11,10 @@ import { InlineNotice } from "../components/InlineNotice";
 import { InvalidRouteState } from "../components/InvalidRouteState";
 import { DangerButton, SecondaryButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
-import { Toast } from "../components/Toast";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
+import { useToast } from "../context/ToastContext";
 import { formatDate, getErrorMessage, invitationStatusLabel, roleLabel } from "../utils/errors";
 import { layout, radii, spacing } from "../theme/tokens";
 
@@ -103,20 +103,20 @@ export function AdminInvitationDetailScreen({ navigation, route }) {
 
   if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
   if (!invitationId) return <InvalidRouteState navigation={navigation} title={t.adminInvitationDetails} />;
-  if (loading && !invitation) return <FullScreenLoader label={t.loading} />;
+  if (loading && !invitation) return <FullScreenLoader variant="detail" label={t.loading} />;
   if (error && !invitation) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <View style={styles.content}>
           <AdminHeader navigation={navigation} title={t.adminInvitationDetails} />
           <ErrorState actionLabel={t.retry} description={error} onRetry={load} title={t.genericError} />
         </View>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <AdminHeader description={t.adminInvitationDetails} navigation={navigation} title={invitation?.email || t.adminInvitations} />
         {error ? <InlineNotice message={error} /> : null}
@@ -172,7 +172,7 @@ export function AdminInvitationDetailScreen({ navigation, route }) {
         visible={Boolean(confirmingAction)}
       />
       {busyAction ? <View style={styles.busyOverlay}><ActivityIndicator color={colors.orange} /></View> : null}
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -192,8 +192,8 @@ const createStyles = (colors) => StyleSheet.create({
   content: { flex: 1, padding: layout.gutter },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   heading: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  iconCircle: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
-  iconText: { color: colors.orange, fontSize: 22, fontFamily: "SpaceGrotesk_700Bold" },
+  iconCircle: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
+  iconText: { color: colors.secondaryText, fontSize: 22, fontFamily: "SpaceGrotesk_700Bold" },
   copy: { flex: 1, gap: spacing.xxs },
   meta: { color: colors.muted, fontSize: 12 },
   details: { marginTop: spacing.lg, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.divider, gap: spacing.sm },

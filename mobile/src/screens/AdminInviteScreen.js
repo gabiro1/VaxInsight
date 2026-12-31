@@ -73,7 +73,7 @@ export function AdminInviteScreen({ navigation }) {
 
           <AdminCard>
             <View style={styles.formHeader}>
-              <View style={styles.iconCircle}><Ionicons color={colors.orange} name="mail-open-outline" size={23} /></View>
+              <View style={styles.iconCircle}><Ionicons color={colors.secondaryText} name="mail-open-outline" size={23} /></View>
               <View style={styles.headerCopy}>
                 <AppText variant="card">{t.inviteStaff}</AppText>
                 <AppText style={styles.helper}>{t.inviteStaffDescription}</AppText>
@@ -108,7 +108,7 @@ const createStyles = (colors) => StyleSheet.create({
   flex: { flex: 1 },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   formHeader: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start", marginBottom: spacing.md },
-  iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
+  iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   headerCopy: { flex: 1, gap: spacing.xs },
   helper: { color: colors.secondaryText, lineHeight: 20 },
   label: { fontFamily: "DMSans_600SemiBold", fontSize: 13, color: colors.primaryText },

@@ -1,31 +1,33 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import require_permissions
 from app.api.docs import documented_responses
+from app.core.config import settings
 from app.core.permissions import Permission
 from app.database.dependencies import get_db
 from app.models.user import User
-from app.models.vaccine_content import ContentLanguage, VaccineContentStatus
+from app.models.vaccine_content import ContentLanguage
 from app.schemas.vaccine_content import (
     VaccineContentCreate,
     VaccineContentResponse,
     VaccineContentUpdate,
     VaxInfoKnowledgeResponse,
 )
-from app.services.notifications import dispatch_new_vaccine_content_notification
 from app.services.vaccine_content import (
     VaccineContentConflict,
     create_vaccine_content,
     delete_vaccine_content,
     get_published_content,
+    import_local_article_drafts,
     list_managed_content,
     list_published_content,
     update_vaccine_content,
 )
-from app.services.vaxinfo_qa import public_knowledge
+from app.services.vaccine_articles import articles
+from app.services.public_cache import cached_knowledge
 
 from app.api.routes import article_reports, faqs
 
@@ -33,6 +35,15 @@ router = APIRouter()
 router.include_router(article_reports.router)
 router.include_router(faqs.router)
 content_manage_dependency = require_permissions(Permission.VACCINE_CONTENT_MANAGE)
+
+
+if settings.APP_ENV == "development":
+    @router.post("/development/article-preview", include_in_schema=False)
+    def preview_local_articles(response: Response, x_preview_code: str = Header(default="")):
+        from app.services.article_preview import preview_bundle
+
+        response.headers["Cache-Control"] = "private, no-store"
+        return preview_bundle(x_preview_code)
 
 
 @router.get(
@@ -50,7 +61,7 @@ def list_authoritative_vaxinfo_knowledge(
     topic: str | None = Query(default=None, min_length=1, max_length=100),
     vaccine: str | None = Query(default=None, min_length=1, max_length=100),
 ):
-    return public_knowledge(topic=topic, vaccine=vaccine)
+    return cached_knowledge(topic=topic, vaccine=vaccine)
 
 
 @router.get(
@@ -72,7 +83,7 @@ def list_authoritative_vaxinfo_knowledge(
 def list_vaccine_content(
     language: ContentLanguage | None = Query(
         default=None,
-        description="Filter by supported content language: rw or en.",
+        description="Filter by supported content language: rw, fr or en.",
     ),
     category: str | None = Query(
         default=None,
@@ -110,6 +121,29 @@ def get_vaccine_content(
             detail="Vaccine content not found",
         )
     return content
+
+
+@router.post(
+    "/admin/vaccine-content/import-articles",
+    response_model=list[VaccineContentResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Import local article drafts",
+    description=(
+        "Import the on-disk English vaccine article drafts into the managed content "
+        "registry as draft records. Existing category/language/version editions are skipped."
+    ),
+    responses=documented_responses(
+        status.HTTP_401_UNAUTHORIZED,
+        status.HTTP_403_FORBIDDEN,
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+    ),
+    tags=["Vaccine Content"],
+)
+def import_article_drafts(
+    current_user: User = Depends(content_manage_dependency),
+    db: Session = Depends(get_db),
+):
+    return import_local_article_drafts(db, actor=current_user)
 
 
 @router.get(
@@ -183,14 +217,6 @@ def create_content(
             status_code=status.HTTP_409_CONFLICT,
             detail="This vaccine content version already exists",
         ) from None
-
-    if content.status == VaccineContentStatus.PUBLISHED.value:
-        try:
-            # create_vaccine_content commits before returning, so delivery cannot
-            # participate in or fail the content transaction.
-            dispatch_new_vaccine_content_notification(db, content=content)
-        except Exception:  # noqa: BLE001
-            db.rollback()
 
     return content
 
@@ -272,3 +298,23 @@ def delete_content(
             detail="Vaccine content not found",
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "/vaxinfo/articles", tags=["Vaccine Content"],
+    description="List the latest medically reviewed and published edition for each vaccine in the requested language.",
+)
+def list_articles(language: ContentLanguage = ContentLanguage.EN, db: Session = Depends(get_db)):
+    return articles(db, language.value)
+
+
+@router.get(
+    "/vaxinfo/articles/{slug}", tags=["Vaccine Content"],
+    description="Read a published vaccine article with ordered sections, source links and diagrams in the requested language.",
+    responses={404: {"description": "No approved edition available in this language."}},
+)
+def get_article(slug: str, language: ContentLanguage = ContentLanguage.EN, db: Session = Depends(get_db)):
+    matches = articles(db, language.value, slug)
+    if not matches:
+        raise HTTPException(status_code=404, detail="Article unavailable")
+    return matches[0]

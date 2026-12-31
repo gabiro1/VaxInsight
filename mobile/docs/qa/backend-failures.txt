@@ -1,0 +1,13 @@
+FAILED tests/test_answer_review.py::test_answer_review[False] - AssertionErro...
+FAILED tests/test_answer_review.py::test_answer_review[True] - AssertionError...
+FAILED tests/test_fact_check_concurrency.py::test_concurrent_decisions_or_resolution[False]
+FAILED tests/test_fact_check_concurrency.py::test_concurrent_decisions_or_resolution[True]
+FAILED tests/test_narrative_review_workflow.py::test_reassignment_and_revocation_preserve_history_and_remove_reviewer_access
+FAILED tests/test_openapi_documentation.py::test_openapi_contains_every_registered_endpoint_and_method
+FAILED tests/test_openapi_documentation.py::test_openapi_operations_have_tags_summaries_descriptions_and_statuses
+FAILED tests/test_openapi_documentation.py::test_openapi_documents_request_and_response_models
+FAILED tests/test_router_v2.py::test_scope_and_urgent - AssertionError: asser...
+FAILED tests/test_supervisor_workflow.py::test_question_owner_isolation_and_source_grounded_analysis
+FAILED tests/test_supervisor_workflow.py::test_health_expert_queue_excludes_courtesy_messages
+FAILED tests/test_supervisor_workflow.py::test_reviewer_response_is_public_and_supersedes_prior_response
+12 failed, 463 passed, 10 warnings in 63.38s (0:01:03)

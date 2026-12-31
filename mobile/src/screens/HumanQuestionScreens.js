@@ -1,3 +1,6 @@
+import { ConsentField } from "./PolicyScreen";
+import { InlineNotice } from "../components/InlineNotice";
+import { Skeleton } from "../components/Skeleton";
 import { useCallback, useRef, useState } from "react";
 import { ChoiceChip } from "../components/AdminComponents";
 import { translations } from "../i18n/translations";
@@ -31,13 +34,14 @@ export function AskHumanScreen({ navigation }) {
   const { authenticatedRequest } = useAuth();
   const { language, t } = useLanguage();
   const c = humanCopy(language);
+  const [consented, setConsented] = useState(false);
   const [questionLanguage, setQuestionLanguage] = useState(language === "rw" ? "rw" : "en");
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   async function submit() {
-    if (lock.current || !question.trim()) return;
+    if (lock.current || !consented || !question.trim()) return;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -53,8 +57,9 @@ export function AskHumanScreen({ navigation }) {
     {["rw", "en"].map(code => <ChoiceChip key={code} label={translations[code].languageName}
       selected={questionLanguage === code} onPress={() => setQuestionLanguage(code)} />)}
     <MultilineField label={t.questionContent} value={question} onChangeText={setQuestion} maxLength={10000} />
-    {error ? <AppText accessibilityRole="alert">{error}</AppText> : null}
-    <PrimaryButton label={t.submitQuestion} loading={busy} disabled={!question.trim()} onPress={submit} />
+    {error ? <InlineNotice message={error} /> : null}
+    <ConsentField navigation={navigation} kind="expert" checked={consented} onChange={setConsented} />
+    <PrimaryButton label={t.submitQuestion} loading={busy} disabled={!consented || !question.trim()} onPress={submit} />
     <SecondaryButton label={t.myQuestions} onPress={() => navigation.navigate("QuestionList")} />
   </Page>;
 }
@@ -105,8 +110,8 @@ function Queue({ navigation, request }) {
     } finally { lock.current = false; setBusy(false); }
   }
   return <Page navigation={navigation} title={c.queue}>
-    {error ? <><AppText accessibilityRole="alert">{error}</AppText><SecondaryButton label={t.retry} onPress={() => refresh(n => n + 1)} /></> :
-      !items ? <AppText>{t.loading}</AppText> : selected ? <>
+    {error ? <><InlineNotice message={error} /><SecondaryButton label={t.retry} onPress={() => refresh(n => n + 1)} /></> :
+      !items ? <Skeleton label={t.loading} /> : selected ? <>
         <AppText variant="card">{selected.content}</AppText><AppText>{selected.guest_code_delivery ? guestQuestionCopy(language).audience : c.audience}</AppText>
         <MultilineField label={t.professionalResponse} value={text} onChangeText={setText} maxLength={10000} />
         {selected.routing_rule_version != null && <>
@@ -124,10 +129,10 @@ function Queue({ navigation, request }) {
         </View>)}
         {citations.length < 5 && <SecondaryButton label={sourceCopy.add}
           onPress={() => setCitations(old => [...old,{title:"",publisher:"",url:""}])} />}
-        {formError && <AppText accessibilityRole="alert">{formError}</AppText>}
+        {formError && <InlineNotice message={formError} />}
         <PrimaryButton label={c.deliver} disabled={!text.trim()} loading={busy} onPress={send} />
         <SecondaryButton label={c.queue} disabled={busy} onPress={() => setSelected(null)} />
-      </> : items.length ? items.map(row => <SecondaryButton key={row.id} label={row.routing_category ? labels[row.routing_category] + " · " + row.content : row.content}
+      </> : items.length ? items.map(row => <SecondaryButton key={row.id} label={row.routing_category ? labels[row.routing_category] + ", " + row.content : row.content}
         onPress={() => { setText(""); setFormError(""); setCitations([]); setCorrection(null); setSelected(row); }} />) : <AppText>{c.empty}</AppText>}
   </Page>;
 }

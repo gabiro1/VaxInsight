@@ -20,22 +20,17 @@ from app.models.user import AccountStatus, User, UserRole
 
 
 def _user_statistics(db: Session) -> dict[str, Any]:
-    total = db.scalar(select(func.count(User.id))) or 0
-
     status_counts = {status.value: 0 for status in AccountStatus}
-    for status, count in db.execute(
-        select(User.status, func.count(User.id)).group_by(User.status)
-    ):
-        if status in status_counts:
-            status_counts[status] = count
-
     role_counts = {role.value: 0 for role in UserRole}
     role_counts["unassigned"] = 0
-    for role, count in db.execute(
-        select(User.role, func.count(User.id)).group_by(User.role)
+    total = 0
+    for status, role, count in db.execute(
+        select(User.status, User.role, func.count(User.id)).group_by(User.status, User.role)
     ):
-        role_key = role if role in role_counts else "unassigned"
-        role_counts[role_key] += count
+        total += count
+        if status in status_counts:
+            status_counts[status] += count
+        role_counts[role if role in role_counts else "unassigned"] += count
 
     return {
         "total": total,
@@ -270,21 +265,16 @@ def get_personal_dashboard_summary(
 
     today = datetime.now(UTC).date()
     week_start = today - timedelta(days=today.weekday())
+    start = datetime.combine(week_start, datetime.min.time(), tzinfo=UTC)
+    days = [start + timedelta(days=offset) for offset in range(7)]
+    counts = db.execute(select(*[
+        func.count(Narrative.id).filter(
+            Narrative.submitted_at >= day, Narrative.submitted_at < day + timedelta(days=1)
+        ) for day in days
+    ]).where(owner_filter, Narrative.submitted_at >= start,
+             Narrative.submitted_at < start + timedelta(days=7))).one()
     activity_by_day = []
-    for offset in range(7):
-        day = week_start + timedelta(days=offset)
-        day_start = datetime(day.year, day.month, day.day, tzinfo=UTC)
-        day_end = day_start + timedelta(days=1)
-        day_count = (
-            db.scalar(
-                select(func.count(Narrative.id)).where(
-                    owner_filter,
-                    Narrative.submitted_at >= day_start,
-                    Narrative.submitted_at < day_end,
-                )
-            )
-            or 0
-        )
+    for day, day_count in zip(days, counts):
         activity_by_day.append(
             {
                 "label": day.strftime("%a"),

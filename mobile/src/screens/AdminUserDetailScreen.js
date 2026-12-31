@@ -1,6 +1,8 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Disclosure } from "../components/ReviewOutcome";
+import { adminCopy } from "../utils/adminCopy";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { api } from "../api/client";
 import {
@@ -28,7 +30,7 @@ import {
 import { layout, spacing, typography } from "../theme/tokens";
 
 const roles = ["community_member", "chw", "reviewer", "administrator"];
-const statuses = ["active", "suspended", "deactivated", "deleted"];
+const statuses = ["active", "suspended", "deactivated"];
 
 export function AdminUserDetailScreen({ navigation, route }) {
   const { t, language } = useLanguage();
@@ -41,12 +43,20 @@ export function AdminUserDetailScreen({ navigation, route }) {
   const [permissionData, setPermissionData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const c = adminCopy(language);
+  const [notice, setNotice] = useState(route?.params?.created ? c.created : "");
+  const [section, setSection] = useState("");
+  const disclosure = (id, label) => (
+    <Disclosure label={label} open={section === id} onPress={() => setSection(section === id ? "" : id)} />
+  );
   const [busy, setBusy] = useState("");
   const [selectedRole, setSelectedRole] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
   const [pendingChange, setPendingChange] = useState(null);
+  const [removePassword, setRemovePassword] = useState("");
+  const [removeError, setRemoveError] = useState("");
 
+  const removing = pendingChange?.type === "remove";
   const load = useCallback(async () => {
     if (!isAdmin || !userId) return;
     setLoading(true);
@@ -91,33 +101,52 @@ export function AdminUserDetailScreen({ navigation, route }) {
   };
 
   const updateStatus = async () => {
+    if (busy) return;
+    const nextStatus = removing ? "deleted" : selectedStatus;
+    const requiresPassword = nextStatus === "deleted";
+    if (requiresPassword && !removePassword) {
+      setRemoveError(t.checkPassword);
+      return;
+    }
     setBusy("status");
     setError("");
+    setRemoveError("");
     try {
+      const body = { status: nextStatus };
+      if (requiresPassword) body.current_password = removePassword;
       await authenticatedRequest((token) =>
-        api.updateAdminUserStatus(token, userId, { status: selectedStatus }),
+        api.updateAdminUserStatus(token, userId, body),
       );
+      setRemovePassword("");
+      setRemoveError("");
+      setPendingChange(null);
+      if (removing) {
+        navigation.goBack();
+        return;
+      }
       setNotice(t.accountUpdated);
       await load();
     } catch (requestError) {
-      setError(getErrorMessage(requestError, t));
+      const message = getErrorMessage(requestError, t);
+      if (requiresPassword) setRemoveError(message);
+      else setError(message);
     } finally {
       setBusy("");
-      setPendingChange(null);
+      if (!requiresPassword) setPendingChange(null);
     }
   };
 
   if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
   if (!userId) return <InvalidRouteState navigation={navigation} title={t.adminUserDetails} />;
-  if (loading && !account) return <FullScreenLoader label={t.loading} />;
+  if (loading && !account) return <FullScreenLoader variant="detail" label={t.loading} />;
   if (error && !account) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <View style={styles.content}>
           <AdminHeader navigation={navigation} title={t.adminUserDetails} />
           <ErrorState actionLabel={t.retry} description={error} onRetry={load} title={t.genericError} />
         </View>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
@@ -127,9 +156,9 @@ export function AdminUserDetailScreen({ navigation, route }) {
   const permissions = permissionData?.permissions || [];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <AdminHeader description={t.adminUserDetails} navigation={navigation} title={account?.email || t.userDetails} />
+        <AdminHeader navigation={navigation} title={t.adminUserDetails} />
         {error ? <InlineNotice message={error} /> : null}
         {notice ? <InlineNotice message={notice} tone="success" /> : null}
 
@@ -150,13 +179,13 @@ export function AdminUserDetailScreen({ navigation, route }) {
           </View>
         </AdminCard>
 
-        <AdminCard>
-          <AppText variant="section">{t.changeRole}</AppText>
+        {!isSelf && account?.status !== "deleted" && <AdminCard>
+          {disclosure("role", t.changeRole)}
+          {section === "role" && <>
           <AppText style={styles.helper}>{t.chooseRole}</AppText>
           <View style={styles.chipWrap}>
             {roles.map((role) => (
               <ChoiceChip
-                disabled={isSelf && role !== "administrator"}
                 key={role}
                 label={roleLabel(role, t)}
                 onPress={() => setSelectedRole(role)}
@@ -164,17 +193,17 @@ export function AdminUserDetailScreen({ navigation, route }) {
               />
             ))}
           </View>
-          {isSelf ? <AppText style={styles.warning}>{t.confirmRoleChangeDescription}</AppText> : null}
           <SecondaryButton disabled={!roleChanged || Boolean(busy)} label={t.saveRole} loading={busy === "role"} onPress={() => setPendingChange({ type: "role" })} />
-        </AdminCard>
+          </>}
+        </AdminCard>}
 
-        <AdminCard>
-          <AppText variant="section">{t.changeStatus}</AppText>
+        {!isSelf && <AdminCard>
+          {disclosure("status", t.changeStatus)}
+          {section === "status" && <>
           <AppText style={styles.helper}>{t.chooseStatus}</AppText>
           <View style={styles.chipWrap}>
             {statuses.map((status) => (
               <ChoiceChip
-                disabled={isSelf && status !== "active"}
                 key={status}
                 label={accountStatusLabel(status, t)}
                 onPress={() => setSelectedStatus(status)}
@@ -182,15 +211,13 @@ export function AdminUserDetailScreen({ navigation, route }) {
               />
             ))}
           </View>
-          {isSelf ? <AppText style={styles.warning}>{t.confirmStatusChangeDescription}</AppText> : null}
           <PrimaryButton disabled={!statusChanged || Boolean(busy)} label={t.saveStatus} loading={busy === "status"} onPress={() => setPendingChange({ type: "status" })} />
-        </AdminCard>
+          </>}
+        </AdminCard>}
 
         <AdminCard>
-          <View style={styles.permissionHeading}>
-            <AppText variant="section">{t.effectivePermissions}</AppText>
-            <AppText style={styles.meta}>{roleLabel(permissionData?.role, t)}</AppText>
-          </View>
+          {disclosure("permissions", t.effectivePermissions)}
+          {section === "permissions" && <>
           {!permissions.length ? <AppText style={styles.helper}>{t.noPermissions}</AppText> : null}
           <View style={styles.permissionList}>
             {permissions.map((permission) => (
@@ -200,18 +227,30 @@ export function AdminUserDetailScreen({ navigation, route }) {
               </View>
             ))}
           </View>
+          </>}
         </AdminCard>
+        {!isSelf && account?.status !== "deleted" && (
+          <Pressable accessibilityRole="button" disabled={Boolean(busy)} style={{ padding: spacing.md, alignItems: "center" }} onPress={() => { setRemovePassword(""); setRemoveError(""); setError(""); setPendingChange({ type: "remove" }); }}>
+            <AppText style={{ color: colors.error }}>{c.remove}</AppText>
+          </Pressable>
+        )}
       </ScrollView>
       <ConfirmDialog
         cancelLabel={t.cancel}
-        confirmLabel={pendingChange?.type === "role" ? t.saveRole : t.saveStatus}
-        description={pendingChange?.type === "role" ? t.confirmRoleChangeDescription : t.confirmStatusChangeDescription}
-        onCancel={() => setPendingChange(null)}
-        onConfirm={pendingChange?.type === "role" ? updateRole : updateStatus}
-        title={pendingChange?.type === "role" ? t.confirmRoleChangeTitle : t.confirmStatusChangeTitle}
+        destructive={removing}
+        loading={Boolean(busy)}
+        confirmLabel={removing ? c.remove : pendingChange?.type === "role" ? t.saveRole : t.saveStatus}
+        description={removing ? account?.email + "\n" + c.removeHint + "\n\n" + c.passwordPrompt : pendingChange?.type === "role" ? t.confirmRoleChangeDescription : t.confirmStatusChangeDescription}
+        onCancel={() => { if (!busy) { setPendingChange(null); setRemovePassword(""); setRemoveError(""); } }}
+        onConfirm={busy ? () => {} : pendingChange?.type === "role" ? updateRole : updateStatus}
+        onPasswordChange={removing ? (value) => { setRemovePassword(value); setRemoveError(""); } : undefined}
+        passwordError={removing ? removeError : undefined}
+        passwordLabel={removing ? t.currentPassword : undefined}
+        passwordValue={removePassword}
+        title={removing ? c.remove : pendingChange?.type === "role" ? t.confirmRoleChangeTitle : t.confirmStatusChangeTitle}
         visible={Boolean(pendingChange)}
       />
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -231,8 +270,8 @@ const createStyles = (colors) => StyleSheet.create({
   content: { flex: 1, padding: layout.gutter },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   identityRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  avatar: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
-  avatarText: { color: colors.orange, fontFamily: typography.family.display, fontSize: 22 },
+  avatar: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
+  avatarText: { color: colors.primaryText, fontFamily: typography.family.display, fontSize: 22 },
   identityCopy: { flex: 1, gap: spacing.xxs },
   meta: { color: colors.muted, fontSize: 12 },
   detailGrid: { marginTop: spacing.lg, gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing.md },

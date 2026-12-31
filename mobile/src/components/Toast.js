@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
@@ -7,6 +8,7 @@ import { radii, spacing, typography } from "../theme/tokens";
 import { AppText } from "./AppText";
 
 export function Toast({ message, tone = "success", onDismiss, duration = 3200 }) {
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
@@ -20,12 +22,14 @@ export function Toast({ message, tone = "success", onDismiss, duration = 3200 })
 
   const palette = tone === "error"
     ? { background: colors.error, icon: "alert-circle-outline" }
-    : { background: colors.success, icon: "checkmark-circle-outline" };
+    : tone === "info"
+      ? { background: colors.information, icon: "information-circle-outline" }
+      : { background: colors.success, icon: "checkmark-circle-outline" };
 
   return (
-    <View pointerEvents="box-none" style={styles.container}>
+    <View pointerEvents="box-none" style={[styles.container, { top: insets.top + spacing.md }]}>
       <View accessibilityRole="alert" style={[styles.toast, { backgroundColor: palette.background }]}>
-        <Ionicons color={colors.primaryButtonText} name={palette.icon} size={19} />
+        <Ionicons color={colors.statusText} name={palette.icon} size={19} />
         <AppText style={styles.message}>{message}</AppText>
       </View>
     </View>
@@ -57,7 +61,7 @@ const createStyles = (colors) => StyleSheet.create({
     shadowOffset: { width: 0, height: 5 },
   },
   message: {
-    color: colors.primaryButtonText,
+    color: colors.statusText,
     fontFamily: typography.family.bodySemibold,
     fontSize: 13,
     lineHeight: 18,

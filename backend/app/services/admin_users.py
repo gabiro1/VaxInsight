@@ -92,6 +92,7 @@ def list_admin_users(
     role: str | None = None,
     status: str | None = None,
     email_verified: bool | None = None,
+    exclude_deleted: bool = False,
     sort_by: str = "created_at",
     sort_order: str = "desc",
 ) -> AdminUserPage:
@@ -103,6 +104,8 @@ def list_admin_users(
         status=status,
         email_verified=email_verified,
     )
+    if exclude_deleted and status is None:
+        filters.append(User.status.is_distinct_from("deleted"))
     sort_column = SORT_COLUMNS[sort_by]
     primary_order = sort_column.asc() if sort_order == "asc" else sort_column.desc()
     if sort_by in {"last_login_at", "role"}:

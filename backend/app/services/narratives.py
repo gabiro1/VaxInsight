@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.services.guest_alerts import attach_profile
 from app.models.narrative import (
     Narrative,
     NarrativeLanguage,
@@ -107,6 +108,8 @@ def _create_narrative_submission(
         )
         db.add(narrative)
         db.flush()
+        if actor is None:
+            attach_profile(db, request, "narrative", narrative.id)
 
         db.add(
             NarrativeRevision(
@@ -407,13 +410,22 @@ def matches_guest_credentials(narrative, tracking_code):
 def get_guest_narrative_tracking(
     db: Session,
     *,
-    reference: str,
     tracking_code: str,
+    reference: str | None = None,
 ) -> NarrativeTracking | None:
-    """Return a tracking view only when both guest credentials match."""
+    """Match existing guest receipts without changing their stored hashes."""
 
     try:
-        narrative = db.scalar(select(Narrative).where(Narrative.reference == reference))
+        query = select(Narrative).where(
+            Narrative.is_guest.is_(True),
+            Narrative.tracking_secret_hash == _hash_tracking_code(tracking_code),
+        )
+        if reference is not None:
+            query = query.where(Narrative.reference == reference)
+        matches = db.scalars(query.limit(2)).all()
+        if len(matches) != 1:
+            return None
+        narrative = matches[0]
         if not matches_guest_credentials(narrative, tracking_code):
             return None
         return _build_tracking(db, narrative)

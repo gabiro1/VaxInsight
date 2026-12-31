@@ -1,3 +1,4 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -10,7 +11,6 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -193,11 +193,11 @@ export function NotificationsScreen({ navigation }) {
     }
   };
 
-  if (loading) return <FullScreenLoader label={t.loading} />;
+  if (loading) return <FullScreenLoader variant="detail" label={t.loading} />;
 
   if (loadError) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <ScreenHeader navigation={navigation} title={t.notifications} />
           <ErrorState
@@ -207,12 +207,12 @@ export function NotificationsScreen({ navigation }) {
             title={t.genericError}
           />
         </ScrollView>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -228,7 +228,7 @@ export function NotificationsScreen({ navigation }) {
           <View style={styles.cardHeader}>
             <View style={styles.iconCircle}>
               <Ionicons
-                color={colors.primaryAccent}
+                color={colors.secondaryText}
                 name={enabled ? "notifications" : "notifications-off-outline"}
                 size={22}
               />
@@ -302,7 +302,7 @@ export function NotificationsScreen({ navigation }) {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -330,7 +330,7 @@ const createStyles = (colors) =>
       borderRadius: 24,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
     },
     cardCopy: { flex: 1, gap: spacing.xs },
     cardTitle: { color: colors.primaryText },

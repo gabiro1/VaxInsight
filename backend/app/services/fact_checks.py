@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.account import is_active_account
 from app.core.permissions import Permission, has_permission
+from app.services.guest_alerts import enqueue_review
 from app.models.fact_check import FactCheckRevision, FactCheckResolution
 from app.models.narrative import Narrative
 from app.models.user import User, UserRole
@@ -54,6 +55,8 @@ def append(db, actor, narrative, current, expected, state, *, chw_id, expert_id,
                             internal_reason=reason)
     db.add(row)
     receipt = Receipt(version=row.version, state=state)
+    if state == "approved":
+        enqueue_review(db, narrative)
     db.commit()
     return receipt
 

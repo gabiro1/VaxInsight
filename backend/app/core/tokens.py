@@ -7,7 +7,7 @@ from jwt.exceptions import InvalidTokenError
 from app.core.config import settings
 
 
-def create_access_token(subject: str) -> str:
+def create_access_token(subject: str, *, session_id: str | None = None) -> str:
     """Create a signed JWT access token."""
 
     now = datetime.now(UTC)
@@ -23,6 +23,9 @@ def create_access_token(subject: str) -> str:
         "aud": settings.JWT_AUDIENCE,
         "typ": "access",
     }
+
+    if session_id:
+        payload["sid"] = session_id
 
     return jwt.encode(
         payload,

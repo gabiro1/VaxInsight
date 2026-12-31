@@ -35,13 +35,16 @@ test("guest Home keeps the contribution actions public and minimal", () => {
   const account = read("src/screens/AccountScreen.js");
 
   assert.match(home, /if \(!user\)/);
-  assert.match(home, /api\.listVaccineContent/);
+  assert.match(home, /api\.listVaxInfoKnowledge/);
+  assert.match(home, /knowledge: vaccineContent\[0\]/);
   assert.match(home, /<EmptyState/);
-  assert.match(home, /<ProfileMenu/);
-  assert.match(home, /navigate\("QuestionComposer"\)/);
+  assert.doesNotMatch(home, /<ProfileMenu/);
+  assert.match(home, /onPress=\{\(\) => navigation\.navigate\("Account"\)\}/);
+  assert.match(guestHome, /<GuestProfileMenu/);
+  assert.match(guestHome, /navigate\("QuestionComposer",/);
   assert.match(home, /navigate\("NarrativeComposer"\)/);
   assert.match(home, /shareExperience/);
-  assert.doesNotMatch(home, /navigate\("TrackNarrative"\)/);
+  assert.match(guestHome, /t\.trackNarrativeAction, "TrackNarrative"/);
   assert.doesNotMatch(home, /guestVaccineLink/);
   assert.doesNotMatch(home, /AuthRequiredModal|beginAuthentication/);
   assert.match(account, /label=\{t\.trackNarrative\}/);
@@ -69,12 +72,13 @@ test("guest reads and submissions are public while personal reads remain protect
   assert.match(questionRoute, /question_read_dependency = require_permissions/);
 });
 
-test("primary navigation renders icon-only tabs with accessible labels", () => {
+test("primary navigation labels the active pill and keeps every icon accessible", () => {
   const tabs = read("src/components/BottomTabBar.js");
 
   assert.match(tabs, /accessibilityLabel=\{item\.label\}/);
   assert.match(tabs, /<Ionicons/);
-  assert.match(tabs, /iconCircle/);
+  assert.match(tabs, /selected && styles\.pill/);
+  assert.match(tabs, /selected && selectedWidth >= 86/);
   assert.match(tabs, /borderRadius: 24/);
-  assert.doesNotMatch(tabs, /<AppText/);
+  assert.match(tabs, /<AppText[^>]*>\s*\{item\.label\}/);
 });

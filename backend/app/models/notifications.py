@@ -97,6 +97,7 @@ class NotificationDevice(Base):
         nullable=False,
         index=True,
     )
+    session_family_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True))
     token: Mapped[str] = mapped_column(
         String(255),
         nullable=False,

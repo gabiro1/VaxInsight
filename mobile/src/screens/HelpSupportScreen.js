@@ -4,7 +4,6 @@ import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FaqPanel } from "./FaqScreens";
-import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { SUPPORT_EMAIL } from "../config";
@@ -35,7 +34,7 @@ function FaqItem({ icon, question, answer }) {
       style={({ pressed }) => [styles.faqItem, pressed && styles.pressed]}
     >
       <View style={styles.faqIcon}>
-        <Ionicons color={colors.primaryAccent} name={icon} size={18} />
+        <Ionicons color={colors.secondaryText} name={icon} size={18} />
       </View>
       <View style={styles.faqCopy}>
         <AppText style={styles.faqQuestion}>{question}</AppText>
@@ -53,7 +52,6 @@ function FaqItem({ icon, question, answer }) {
 export function HelpSupportScreen({ navigation }) {
   const { t } = useLanguage();
   const { colors } = useTheme();
-  const { user } = useAuth();
   const styles = createStyles(colors);
   const [notice, setNotice] = useState("");
 
@@ -65,7 +63,7 @@ export function HelpSupportScreen({ navigation }) {
 
     const subject = encodeURIComponent("VaxInfo support request");
     const body = encodeURIComponent(
-      `Hello VaxInfo support,\n\nAccount email: ${user?.email || ""}\n\nDescribe the issue:\n`,
+      `Hello VaxInfo support,\n\nDescribe the issue:\n`,
     );
 
     try {
@@ -94,7 +92,7 @@ export function HelpSupportScreen({ navigation }) {
         <View style={styles.contactCard}>
           <View style={styles.contactIcon}>
             <Ionicons
-              color={colors.primaryAccent}
+              color={colors.secondaryText}
               name="headset-outline"
               size={25}
             />
@@ -118,6 +116,7 @@ export function HelpSupportScreen({ navigation }) {
           />
         </View>
 
+        <PrimaryButton label="Privacy, terms and business details" onPress={() => navigation.navigate("Policy")} />
         <FaqPanel />
         <View style={styles.faqSection}>
           <AppText style={styles.sectionLabel}>
@@ -174,7 +173,7 @@ const createStyles = (colors) =>
       borderRadius: 24,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
       marginBottom: spacing.xs,
     },
     contactTitle: { color: colors.primaryText },
@@ -213,7 +212,7 @@ const createStyles = (colors) =>
       borderRadius: 15,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
     },
     faqCopy: { flex: 1, gap: spacing.xs },
     faqQuestion: {

@@ -136,7 +136,7 @@ export const translations = {
     notAuthorized: "You do not have permission to complete this action.",
     notFound: "That resource is no longer available.",
     conflict:
-      "This change conflicts with the latest account state. Refresh and try again.",
+      "This information has changed. Refresh the page and try again.",
     rateLimited: "Too many attempts. Wait a moment and try again.",
     serviceUnavailable:
       "VaxInfo is temporarily unavailable. Try again shortly.",
@@ -154,6 +154,8 @@ export const translations = {
     recentNarratives: "Recent narratives",
     viewAll: "View all",
     seeAll: "See all",
+    vaccineUpdatesEmptyHint: "New updates will appear here once published.",
+    vaccineUpdatesEmptyTitle: "No vaccine updates yet",
     vaccineUpdates: "Vaccine Updates",
     resources: "Resources",
     resourcesIntro:
@@ -198,7 +200,7 @@ export const translations = {
     notificationsPermissionDenied:
       "Notification permission was not granted. Enable it in device settings and try again.",
     notificationsBuildRequired:
-      "Push notifications require an installed VaxInfo Android or iOS build, not Expo Go or web.",
+      "To receive notifications, use the installed VaxInfo app on your phone.",
     notificationFrequency: "Notification frequency",
     notificationFrequencyHourly: "Hourly",
     notificationFrequencyDaily: "Daily",
@@ -250,6 +252,7 @@ export const translations = {
     askQuestion: "Ask a question",
     myQuestions: "My questions",
     questionTitle: "Ask about vaccines.",
+    chatPrivacyNotice: "VaxInfo stores questions for review. Your question may appear with a public answer. Leave out personal details.",
     questionIntro:
       "Tell us what you want to understand about vaccines in your own words.",
     questionContent: "Your question",
@@ -351,7 +354,7 @@ export const translations = {
     noReviewHistoryDescription: "Submitted review decisions will appear here.",
     reviewOutcome: "Outcome",
     reviewNotes: "Notes",
-    reviewNotesPlaceholder: "Add context for the review decision...",
+    reviewNotesPlaceholder: "Add assumptions, corrections or context…",
     evidence: "Evidence",
     evidenceIntro: "Add the sources that support this review decision.",
     sourceTitle: "Source title",
@@ -624,7 +627,11 @@ export const translations = {
       "The request took too long. Check your connection and try again.",
     invalidCredentials: "The email or password is incorrect.",
     passwordMismatch: "Passwords do not match.",
-    genericError: "Something went wrong. Please try again.",
+    pageLoadError: "Unable to load this page",
+    checkPassword: "Check your current password and try again.",
+    resetLinkExpired: "This link has expired or is invalid. Request a new password reset email.",
+    checkImportRows: "Check these rows in your file",
+    genericError: "We couldn’t complete that request. Please try again.",
     networkError:
       "We could not reach VaxInfo. Check your connection and try again.",
     loading: "Loading",
@@ -785,6 +792,8 @@ export const translations = {
     recentNarratives: "Inkuru ziheruka",
     viewAll: "Reba zose",
     seeAll: "Reba zose",
+    vaccineUpdatesEmptyHint: "Amakuru mashya azagaragara hano namara gutangazwa.",
+    vaccineUpdatesEmptyTitle: "Nta makuru mashya ku nkingo aratangazwa",
     vaccineUpdates: "Amakuru mashya ku nkingo",
     resources: "Ibikoresho",
     resourcesIntro:
@@ -880,6 +889,7 @@ export const translations = {
     askQuestion: "Baza ikibazo",
     myQuestions: "Ibibazo byanjye",
     questionTitle: "Baza ku nkingo.",
+    chatPrivacyNotice: "VaxInfo ibika ibibazo kugira ngo bisuzumwe. Ikibazo cyawe n’igisubizo bishobora gutangazwa. Irinde gushyiramo amakuru yawe bwite.",
     questionIntro: "Sobanura mu magambo yawe ibyo ushaka kumenya ku nkingo.",
     questionContent: "Ikibazo cyawe",
     questionPlaceholder: "Andika ikibazo cyawe ku nkingo...",
@@ -981,7 +991,7 @@ export const translations = {
     noReviewHistoryDescription: "Ibyemezo by'isuzuma bizagaragara hano.",
     reviewOutcome: "Umwanzuro",
     reviewNotes: "Inyandiko",
-    reviewNotesPlaceholder: "Ongeramo ibisobanuro by'umwanzuro...",
+    reviewNotesPlaceholder: "Andika ibyo ukeka, ibyo ukosora cyangwa ibisobanuro…",
     evidence: "Ibimenyetso",
     evidenceIntro: "Ongeramo amasoko ashyigikira umwanzuro w'isuzuma.",
     sourceTitle: "Umutwe w'isoko",
@@ -1252,6 +1262,10 @@ export const translations = {
       "Gusaba byatwaye igihe kirekire. Reba internet wongere ugerageze.",
     invalidCredentials: "Email cyangwa ijambo ry'ibanga si byo.",
     passwordMismatch: "Amagambo y'ibanga ntahura.",
+    pageLoadError: "Ipaji ntiyafungutse",
+    checkPassword: "Suzuma ijambo ry’ibanga ukoresha ubu wongere ugerageze.",
+    resetLinkExpired: "Ihuza ntirikora. Saba indi imeli yo guhindura ijambo ry’ibanga.",
+    checkImportRows: "Suzuma iyi mirongo muri dosiye",
     genericError: "Habaye ikibazo. Ongera ugerageze.",
     networkError: "VaxInfo ntiyabonetse. Reba internet wongere ugerageze.",
     loading: "Birimo gutegurwa",
@@ -1422,6 +1436,8 @@ export const translations = {
     recentNarratives: "Récits récents",
     viewAll: "Tout afficher",
     seeAll: "Tout voir",
+    vaccineUpdatesEmptyHint: "Les actualités apparaîtront ici dès leur publication.",
+    vaccineUpdatesEmptyTitle: "Aucune actualité sur les vaccins pour le moment",
     vaccineUpdates: "Actualités sur les vaccins",
     resources: "Ressources",
     resourcesIntro:
@@ -1468,7 +1484,7 @@ export const translations = {
     notificationsPermissionDenied:
       "Notification permission was not granted. Enable it in device settings and try again.",
     notificationsBuildRequired:
-      "Push notifications require an installed VaxInfo Android or iOS build, not Expo Go or web.",
+      "To receive notifications, use the installed VaxInfo app on your phone.",
     notificationFrequency: "Notification frequency",
     notificationFrequencyHourly: "Hourly",
     notificationFrequencyDaily: "Daily",
@@ -1522,6 +1538,7 @@ export const translations = {
     askQuestion: "Poser une question",
     myQuestions: "Mes questions",
     questionTitle: "Posez une question sur les vaccins.",
+    chatPrivacyNotice: "VaxInfo conserve les questions pour examen. Votre question peut être publiée avec sa réponse. Évitez les détails personnels.",
     questionIntro:
       "Expliquez avec vos propres mots ce que vous souhaitez comprendre au sujet des vaccins.",
     questionContent: "Votre question",
@@ -1629,7 +1646,7 @@ export const translations = {
       "Les décisions d'examen envoyées apparaîtront ici.",
     reviewOutcome: "Résultat",
     reviewNotes: "Notes",
-    reviewNotesPlaceholder: "Ajoutez du contexte à la décision d'examen...",
+    reviewNotesPlaceholder: "Ajoutez vos hypothèses, corrections ou précisions…",
     evidence: "Éléments probants",
     evidenceIntro: "Ajoutez les sources qui étayent cette décision d'examen.",
     sourceTitle: "Titre de la source",
@@ -1918,6 +1935,10 @@ export const translations = {
       "La requête a pris trop de temps. Vérifiez votre connexion, puis réessayez.",
     invalidCredentials: "L'adresse e-mail ou le mot de passe est incorrect.",
     passwordMismatch: "Les mots de passe ne correspondent pas.",
+    pageLoadError: "Chargement impossible",
+    checkPassword: "Vérifiez votre mot de passe actuel et réessayez.",
+    resetLinkExpired: "Ce lien est invalide ou expiré. Demandez un nouveau lien de réinitialisation.",
+    checkImportRows: "Vérifiez ces lignes du fichier",
     genericError: "Une erreur s'est produite. Veuillez réessayer.",
     networkError:
       "Nous n'avons pas pu joindre VaxInfo. Vérifiez votre connexion, puis réessayez.",
@@ -2073,6 +2094,8 @@ export const translations = {
     recentNarratives: "السرديات الأخيرة",
     viewAll: "عرض الكل",
     seeAll: "رؤية الكل",
+    vaccineUpdatesEmptyHint: "ستظهر التحديثات هنا فور نشرها.",
+    vaccineUpdatesEmptyTitle: "لا توجد تحديثات بشأن اللقاحات حتى الآن",
     vaccineUpdates: "تحديثات اللقاحات",
     resources: "الموارد",
     resourcesIntro:
@@ -2112,7 +2135,7 @@ export const translations = {
     notificationsPermissionDenied:
       "Notification permission was not granted. Enable it in device settings and try again.",
     notificationsBuildRequired:
-      "Push notifications require an installed VaxInfo Android or iOS build, not Expo Go or web.",
+      "To receive notifications, use the installed VaxInfo app on your phone.",
     notificationFrequency: "Notification frequency",
     notificationFrequencyHourly: "Hourly",
     notificationFrequencyDaily: "Daily",
@@ -2164,6 +2187,7 @@ export const translations = {
     askQuestion: "طرح سؤال",
     myQuestions: "أسئلتي",
     questionTitle: "اسأل عن اللقاحات.",
+    chatPrivacyNotice: "يحتفظ VaxInfo بالأسئلة للمراجعة. قد يُنشر سؤالك مع الإجابة. تجنّب ذكر التفاصيل الشخصية.",
     questionIntro: "أخبرنا بكلماتك الخاصة بما تريد فهمه عن اللقاحات.",
     questionContent: "سؤالك",
     questionPlaceholder: "اكتب سؤالك عن اللقاحات...",
@@ -2520,6 +2544,10 @@ export const translations = {
     requestTimeout: "استغرق الطلب وقتًا طويلًا. تحقق من اتصالك وحاول مرة أخرى.",
     invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     passwordMismatch: "كلمتا المرور غير متطابقتين.",
+    pageLoadError: "تعذر تحميل الصفحة",
+    checkPassword: "تحقق من كلمة المرور الحالية وحاول مرة أخرى.",
+    resetLinkExpired: "الرابط غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا.",
+    checkImportRows: "تحقق من هذه الصفوف في الملف",
     genericError: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
     networkError: "تعذر الوصول إلى VaxInfo. تحقق من اتصالك وحاول مرة أخرى.",
     loading: "جارٍ التحميل",
@@ -2665,6 +2693,8 @@ export const translations = {
     recentNarratives: "የቅርብ ጊዜ ትረካዎች",
     viewAll: "ሁሉንም ይመልከቱ",
     seeAll: "ሁሉንም ይመልከቱ",
+    vaccineUpdatesEmptyHint: "አዳዲስ መረጃዎች ሲታተሙ እዚህ ይታያሉ።",
+    vaccineUpdatesEmptyTitle: "እስካሁን ምንም የክትባት ዝመናዎች የሉም",
     vaccineUpdates: "የክትባት ዝመናዎች",
     resources: "ሀብቶች",
     resourcesIntro:
@@ -2703,7 +2733,7 @@ export const translations = {
     notificationsPermissionDenied:
       "Notification permission was not granted. Enable it in device settings and try again.",
     notificationsBuildRequired:
-      "Push notifications require an installed VaxInfo Android or iOS build, not Expo Go or web.",
+      "To receive notifications, use the installed VaxInfo app on your phone.",
     notificationFrequency: "Notification frequency",
     notificationFrequencyHourly: "Hourly",
     notificationFrequencyDaily: "Daily",
@@ -2752,6 +2782,7 @@ export const translations = {
     askQuestion: "ጥያቄ ጠይቅ",
     myQuestions: "ጥያቄዎቼ",
     questionTitle: "ስለ ክትባቶች ይጠይቁ።",
+    chatPrivacyNotice: "VaxInfo ጥያቄዎችን ለግምገማ ያስቀምጣል። ጥያቄዎ ከመልሱ ጋር ለሕዝብ ሊቀርብ ይችላል። የግል መረጃ አያካትቱ።",
     questionIntro: "ስለ ክትባቶች ምን መረዳት እንደሚፈልጉ በራስዎ ቃላት ይንገሩን።",
     questionContent: "ጥያቄዎ",
     questionPlaceholder: "ስለ ክትባቶች ጥያቄዎን ይጻፉ...",
@@ -3098,6 +3129,10 @@ export const translations = {
     requestTimeout: "ጥያቄው ብዙ ጊዜ ወስዷል። ግንኙነትዎን ይመልከቱና እንደገና ይሞክሩ።",
     invalidCredentials: "ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም።",
     passwordMismatch: "የይለፍ ቃሎቹ አይዛመዱም።",
+    pageLoadError: "ገጹን መጫን አልተቻለም",
+    checkPassword: "የአሁኑን የይለፍ ቃል ያረጋግጡ።",
+    resetLinkExpired: "አገናኙ አይሰራም። አዲስ አገናኝ ይጠይቁ።",
+    checkImportRows: "እነዚህን ረድፎች ያረጋግጡ",
     genericError: "አንድ ችግር ተፈጥሯል። እንደገና ይሞክሩ።",
     networkError: "VaxInfo ን ማግኘት አልቻልንም። ግንኙነትዎን ይመልከቱና እንደገና ይሞክሩ።",
     loading: "በመጫን ላይ",
@@ -3260,6 +3295,8 @@ export const translations = {
     recentNarratives: "Narasi terbaru",
     viewAll: "Lihat semua",
     seeAll: "Lihat semua",
+    vaccineUpdatesEmptyHint: "Pembaruan akan muncul di sini setelah diterbitkan.",
+    vaccineUpdatesEmptyTitle: "Belum ada pembaruan vaksin",
     vaccineUpdates: "Pembaruan vaksin",
     resources: "Sumber daya",
     resourcesIntro:
@@ -3304,7 +3341,7 @@ export const translations = {
     notificationsPermissionDenied:
       "Notification permission was not granted. Enable it in device settings and try again.",
     notificationsBuildRequired:
-      "Push notifications require an installed VaxInfo Android or iOS build, not Expo Go or web.",
+      "To receive notifications, use the installed VaxInfo app on your phone.",
     notificationFrequency: "Notification frequency",
     notificationFrequencyHourly: "Hourly",
     notificationFrequencyDaily: "Daily",
@@ -3356,6 +3393,7 @@ export const translations = {
     askQuestion: "Ajukan pertanyaan",
     myQuestions: "Pertanyaan saya",
     questionTitle: "Ajukan pertanyaan tentang vaksin.",
+    chatPrivacyNotice: "VaxInfo menyimpan pertanyaan untuk ditinjau. Pertanyaan Anda dapat dipublikasikan bersama jawabannya. Jangan sertakan data pribadi.",
     questionIntro:
       "Sampaikan dengan kata-kata Anda sendiri hal yang ingin Anda pahami tentang vaksin.",
     questionContent: "Pertanyaan Anda",
@@ -3736,6 +3774,10 @@ export const translations = {
       "Permintaan memerlukan waktu terlalu lama. Periksa koneksi Anda lalu coba lagi.",
     invalidCredentials: "Email atau kata sandi salah.",
     passwordMismatch: "Kata sandi tidak cocok.",
+    pageLoadError: "Halaman gagal dimuat",
+    checkPassword: "Periksa kata sandi saat ini lalu coba lagi.",
+    resetLinkExpired: "Tautan tidak valid atau kedaluwarsa. Minta tautan baru.",
+    checkImportRows: "Periksa baris berikut dalam berkas",
     genericError: "Terjadi kesalahan. Silakan coba lagi.",
     networkError:
       "Kami tidak dapat menghubungi VaxInfo. Periksa koneksi Anda lalu coba lagi.",
@@ -3904,6 +3946,8 @@ Object.assign(translations, {
     recentNarratives: "Simulizi za hivi karibuni",
     viewAll: "Tazama zote",
     seeAll: "Tazama zote",
+    vaccineUpdatesEmptyHint: "Taarifa mpya zitaonekana hapa zikichapishwa.",
+    vaccineUpdatesEmptyTitle: "Bado hakuna taarifa mpya kuhusu chanjo",
     vaccineUpdates: "Taarifa za chanjo",
     resources: "Rasilimali",
     resourcesIntro:
@@ -3948,7 +3992,7 @@ Object.assign(translations, {
     notificationsPermissionDenied:
       "Notification permission was not granted. Enable it in device settings and try again.",
     notificationsBuildRequired:
-      "Push notifications require an installed VaxInfo Android or iOS build, not Expo Go or web.",
+      "To receive notifications, use the installed VaxInfo app on your phone.",
     notificationFrequency: "Notification frequency",
     notificationFrequencyHourly: "Hourly",
     notificationFrequencyDaily: "Daily",
@@ -4001,6 +4045,7 @@ Object.assign(translations, {
     askQuestion: "Uliza swali",
     myQuestions: "Maswali yangu",
     questionTitle: "Uliza kuhusu chanjo.",
+    chatPrivacyNotice: "VaxInfo huhifadhi maswali kwa ukaguzi. Swali lako linaweza kuchapishwa pamoja na jibu. Usijumuishe taarifa binafsi.",
     questionIntro: "Tuambie kwa maneno yako unachotaka kuelewa kuhusu chanjo.",
     questionContent: "Swali lako",
     questionPlaceholder: "Andika swali lako kuhusu chanjo...",
@@ -4376,6 +4421,10 @@ Object.assign(translations, {
       "Ombi lilichukua muda mrefu sana. Kagua muunganisho wako kisha ujaribu tena.",
     invalidCredentials: "Barua pepe au nenosiri si sahihi.",
     passwordMismatch: "Nenosiri hazilingani.",
+    pageLoadError: "Ukurasa haukupakia",
+    checkPassword: "Angalia nenosiri lako la sasa kisha ujaribu tena.",
+    resetLinkExpired: "Kiungo si sahihi au muda wake umeisha. Omba kiungo kipya.",
+    checkImportRows: "Kagua safu mlalo hizi kwenye faili",
     genericError: "Kuna hitilafu. Tafadhali jaribu tena.",
     networkError:
       "Hatukuweza kufikia VaxInfo. Kagua muunganisho wako kisha ujaribu tena.",
@@ -4540,6 +4589,8 @@ Object.assign(translations, {
     recentNarratives: "Obubaka obwakasembayo",
     viewAll: "Laba bwonna",
     seeAll: "Laba bwonna",
+    vaccineUpdatesEmptyHint: "Amawulire amapya gajja kulabika wano nga gafulumiziddwa.",
+    vaccineUpdatesEmptyTitle: "Tewannabaawo mawulire mapya ag’okugema",
     vaccineUpdates: "Amawulire amapya ag'okugema",
     resources: "Ebikozesebwa",
     resourcesIntro:
@@ -4584,7 +4635,7 @@ Object.assign(translations, {
     notificationsPermissionDenied:
       "Notification permission was not granted. Enable it in device settings and try again.",
     notificationsBuildRequired:
-      "Push notifications require an installed VaxInfo Android or iOS build, not Expo Go or web.",
+      "To receive notifications, use the installed VaxInfo app on your phone.",
     notificationFrequency: "Notification frequency",
     notificationFrequencyHourly: "Hourly",
     notificationFrequencyDaily: "Daily",
@@ -4638,6 +4689,7 @@ Object.assign(translations, {
     askQuestion: "Buuza ekibuuzo",
     myQuestions: "Ebibuuzo byange",
     questionTitle: "Buuza ku kugema.",
+    chatPrivacyNotice: "VaxInfo etereka ebibuuzo okusobola okubyekenneenya. Ekibuuzo kyo kiyinza okufulumizibwa n’ekiddibwamu. Totekamu bikukwatako.",
     questionIntro: "Tubuulire mu bigambo byo ky'oyagala okutegeera ku kugema.",
     questionContent: "Ekibuuzo kyo",
     questionPlaceholder: "Wandiika ekibuuzo kyo ku kugema...",
@@ -5018,6 +5070,10 @@ Object.assign(translations, {
       "Okusaba kututte obudde bungi. Kebera akwataganya yo oddemu ogezeeko.",
     invalidCredentials: "Email oba akasumuluzo si bituufu.",
     passwordMismatch: "Obusumuluzo tebukwatagana.",
+    pageLoadError: "Omuko tegugguse",
+    checkPassword: "Kebera ekigambo kyo eky’ekyama oddemu ogezeeko.",
+    resetLinkExpired: "Enkolagana eno tekola. Saba endala okukyusa ekigambo eky’ekyama.",
+    checkImportRows: "Kebera ennyiriri zino mu fayiro",
     genericError: "Waliwo ekizibu. Gezaako nate.",
     networkError:
       "Tetwasobodde kutuuka ku VaxInfo. Kebera akwataganya yo oddemu ogezeeko.",
@@ -5063,6 +5119,7 @@ const publicGuestCopy = {
   en: {
     guestUser: "Guest User",
     publicHomeTitle: "Trusted vaccine information, open to everyone.",
+    guestDashboardTitle: "Making vaccine knowledge accessible to everyone.",
     publicHomeDescription:
       "Explore trusted vaccine information, ask questions, and share experiences without creating an account.",
     quickAccess: "Quick access",
@@ -5411,8 +5468,7 @@ const mobileGapCopy = {
   en: {
     trackNarrative: "Track a narrative",
     trackNarrativeTitle: "Track your narrative.",
-    trackNarrativeDescription:
-      "Enter the reference and secure tracking code from your submission confirmation.",
+    trackNarrativeDescription: "Enter tracking code",
     narrativeReference: "Narrative reference",
     trackingCode: "Secure tracking code",
     trackNarrativeAction: "Track narrative",
@@ -5430,7 +5486,7 @@ const mobileGapCopy = {
     narrativeReferenceCopied: "Narrative reference copied.",
     trackingCodeCopied: "Tracking code copied.",
     trackingInvalid:
-      "We could not find a narrative with those tracking details.",
+      "Check your tracking code and try again.",
     trackingSubmitted: "Submitted",
     trackingPendingReview: "Pending review",
     trackingResponseAvailable: "Response available",
@@ -5477,7 +5533,7 @@ const mobileGapCopy = {
     assignmentReassigned: "Assignment reassigned.",
     assignmentRevoked: "Assignment revoked.",
     assignmentUnavailable:
-      "Creating a new assignment is unavailable because the current API does not expose an eligible narrative queue.",
+      "No narratives are available to assign right now.",
     confirmReassignTitle: "Reassign this narrative?",
     confirmReassignDescription:
       "The current assignment will be revoked and a new Health Expert assignment will be created.",
@@ -5488,8 +5544,7 @@ const mobileGapCopy = {
   rw: {
     trackNarrative: "Kurikirana inkuru",
     trackNarrativeTitle: "Kurikirana inkuru yawe.",
-    trackNarrativeDescription:
-      "Andika nimero y'inkuru na kode y'ibanga wahawe nyuma yo kuyitanga.",
+    trackNarrativeDescription: "Andika kode",
     narrativeReference: "Nimero y'inkuru",
     trackingCode: "Kode y'ibanga yo gukurikirana",
     trackNarrativeAction: "Kurikirana inkuru",
@@ -5521,8 +5576,7 @@ const mobileGapCopy = {
       "Nta soko rikenewe ku ndamukanyo. Ibisubizo ku nkingo bizashingira ku makuru yemewe igihe aboneka.",
     trackNarrative: "Kurikirana inkuru",
     trackNarrativeTitle: "Kurikirana inkuru yawe.",
-    trackNarrativeDescription:
-      "Andika nimero y'inkuru na kode y'ibanga wahawe nyuma yo kuyitanga.",
+    trackNarrativeDescription: "Andika kode",
     narrativeReference: "Nimero y'inkuru",
     trackingCode: "Kode y'ibanga yo gukurikirana",
     trackNarrativeAction: "Kurikirana inkuru",
@@ -5658,8 +5712,7 @@ const narrativeTrackingLocalizedCopy = {
   fr: {
     trackNarrative: "Suivre un récit",
     trackNarrativeTitle: "Suivez votre récit.",
-    trackNarrativeDescription:
-      "Saisissez la référence et le code de suivi sécurisé reçus après l'envoi.",
+    trackNarrativeDescription: "Saisissez le code",
     narrativeReference: "Référence du récit",
     trackingCode: "Code de suivi sécurisé",
     trackNarrativeAction: "Suivre le récit",
@@ -5693,8 +5746,7 @@ const narrativeTrackingLocalizedCopy = {
   ar: {
     trackNarrative: "تتبع السردية",
     trackNarrativeTitle: "تتبع سرديتك.",
-    trackNarrativeDescription:
-      "أدخل المرجع ورمز التتبع الآمن من تأكيد الإرسال.",
+    trackNarrativeDescription: "أدخل رمز التتبع",
     narrativeReference: "مرجع السردية",
     trackingCode: "رمز التتبع الآمن",
     trackNarrativeAction: "تتبع السردية",
@@ -5728,7 +5780,7 @@ const narrativeTrackingLocalizedCopy = {
   am: {
     trackNarrative: "ትረካ ይከታተሉ",
     trackNarrativeTitle: "ትረካዎን ይከታተሉ።",
-    trackNarrativeDescription: "ከማስገባት ማረጋገጫዎ የተሰጠውን ማጣቀሻ እና የደህንነት ኮድ ያስገቡ።",
+    trackNarrativeDescription: "የመከታተያ ኮድ ያስገቡ",
     narrativeReference: "የትረካ ማጣቀሻ",
     trackingCode: "የደህንነት መከታተያ ኮድ",
     trackNarrativeAction: "ትረካ ይከታተሉ",
@@ -5761,8 +5813,7 @@ const narrativeTrackingLocalizedCopy = {
   id: {
     trackNarrative: "Lacak narasi",
     trackNarrativeTitle: "Lacak narasi Anda.",
-    trackNarrativeDescription:
-      "Masukkan referensi dan kode pelacakan aman dari konfirmasi kiriman Anda.",
+    trackNarrativeDescription: "Masukkan kode",
     narrativeReference: "Referensi narasi",
     trackingCode: "Kode pelacakan aman",
     trackNarrativeAction: "Lacak narasi",
@@ -5796,8 +5847,7 @@ const narrativeTrackingLocalizedCopy = {
   sw: {
     trackNarrative: "Fuatilia simulizi",
     trackNarrativeTitle: "Fuatilia simulizi yako.",
-    trackNarrativeDescription:
-      "Weka rejeleo na msimbo salama wa ufuatiliaji kutoka kwenye uthibitisho wa uwasilishaji.",
+    trackNarrativeDescription: "Weka msimbo",
     narrativeReference: "Rejeleo la simulizi",
     trackingCode: "Msimbo salama wa ufuatiliaji",
     trackNarrativeAction: "Fuatilia simulizi",
@@ -5831,8 +5881,7 @@ const narrativeTrackingLocalizedCopy = {
   lg: {
     trackNarrative: "Goberera obubaka",
     trackNarrativeTitle: "Goberera obubaka bwo.",
-    trackNarrativeDescription:
-      "Yingiza reference ne code y'obukuumi ey'okugoberera okuva ku kukakasa kw'okusindika.",
+    trackNarrativeDescription: "Yingiza koodi",
     narrativeReference: "Reference y'obubaka",
     trackingCode: "Code y'obukuumi",
     trackNarrativeAction: "Goberera obubaka",
@@ -6372,6 +6421,93 @@ const ownerActivityCopy = {
 };
 for (const language of Object.keys(translations)) {
   Object.assign(translations[language], ownerActivityCopy.en, ownerActivityCopy[language] || {});
+}
+
+const toastCopy = {
+  en: {
+    toastOpening: "Opening",
+    toastBack: "Back to",
+    toastOpened: "Screen opened",
+    toastSaved: "Saved.",
+    toastSent: "Sent.",
+    toastLanguageUpdated: "Language updated.",
+    toastAppearanceUpdated: "Appearance updated.",
+    toastTextSizeUpdated: "Text size updated.",
+  },
+  rw: {
+    toastOpening: "Gufungura",
+    toastBack: "Kugaruka kuri",
+    toastOpened: "Ikirango cyafunguwe",
+    toastSaved: "Byabitswe.",
+    toastSent: "Byoherejwe.",
+    toastLanguageUpdated: "Ururimi rwahinduwe.",
+    toastAppearanceUpdated: "Isura yahinduwe.",
+    toastTextSizeUpdated: "Ingano y'inyuguti yahinduwe.",
+  },
+  fr: {
+    toastOpening: "Ouverture",
+    toastBack: "Retour vers",
+    toastOpened: "Écran ouvert",
+    toastSaved: "Enregistré.",
+    toastSent: "Envoyé.",
+    toastLanguageUpdated: "Langue mise à jour.",
+    toastAppearanceUpdated: "Apparence mise à jour.",
+    toastTextSizeUpdated: "Taille du texte mise à jour.",
+  },
+  ar: {
+    toastOpening: "فتح",
+    toastBack: "العودة إلى",
+    toastOpened: "تم فتح الشاشة",
+    toastSaved: "تم الحفظ.",
+    toastSent: "تم الإرسال.",
+    toastLanguageUpdated: "تم تحديث اللغة.",
+    toastAppearanceUpdated: "تم تحديث المظهر.",
+    toastTextSizeUpdated: "تم تحديث حجم النص.",
+  },
+  am: {
+    toastOpening: "መክፈት",
+    toastBack: "መመለስ ወደ",
+    toastOpened: "ገጽ ተከፍቷል",
+    toastSaved: "ተቀምጧል።",
+    toastSent: "ተልኳል።",
+    toastLanguageUpdated: "ቋንቋ ተዘምኗል።",
+    toastAppearanceUpdated: "መልክ ተዘምኗል።",
+    toastTextSizeUpdated: "የጽሑፍ መጠን ተዘምኗል።",
+  },
+  id: {
+    toastOpening: "Membuka",
+    toastBack: "Kembali ke",
+    toastOpened: "Layar dibuka",
+    toastSaved: "Tersimpan.",
+    toastSent: "Terkirim.",
+    toastLanguageUpdated: "Bahasa diperbarui.",
+    toastAppearanceUpdated: "Tampilan diperbarui.",
+    toastTextSizeUpdated: "Ukuran teks diperbarui.",
+  },
+  sw: {
+    toastOpening: "Inafungua",
+    toastBack: "Rudi kwa",
+    toastOpened: "Skrini imefunguliwa",
+    toastSaved: "Imehifadhiwa.",
+    toastSent: "Imetumwa.",
+    toastLanguageUpdated: "Lugha imesasishwa.",
+    toastAppearanceUpdated: "Muonekano umesasishwa.",
+    toastTextSizeUpdated: "Ukubwa wa maandishi umesasishwa.",
+  },
+  lg: {
+    toastOpening: "Okuggula",
+    toastBack: "Okudda ku",
+    toastOpened: "Ekibangirizi kyagguddwa",
+    toastSaved: "Kyasanjiddwa.",
+    toastSent: "Kyatumiddwa.",
+    toastLanguageUpdated: "Olulimi lwakyusiddwa.",
+    toastAppearanceUpdated: "Endabika eyakyusiddwa.",
+    toastTextSizeUpdated: "Obunene bw'ebiwandiiko bwakyusiddwa.",
+  },
+};
+
+for (const language of Object.keys(translations)) {
+  Object.assign(translations[language], toastCopy.en, toastCopy[language] || {});
 }
 
 export const languageOptions = [

@@ -22,7 +22,7 @@ export default async function PolicyPage({ params }) {
     <nav aria-label="Legal information">{Object.entries(policies).map(([key, [label]]) =>
       <Link key={key} aria-current={section === key ? "page" : undefined} href={"/legal/" + key}>{label}</Link>)}</nav>
     {sections.map(([heading, text]) => <section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}
-    {section === "delete-account" && <p><Link href="/account">Open account settings</Link> · <a href={"mailto:" + SUPPORT_EMAIL + "?subject=VaxInfo%20account%20deletion"}>Request deletion by email</a></p>}
+    {section === "delete-account" && <p><Link href="/settings">Open account settings</Link> · <a href={"mailto:" + SUPPORT_EMAIL + "?subject=VaxInfo%20account%20deletion"}>Request deletion by email</a></p>}
     {section === "cookies" && <PrivacySettings />}
     <section><h2>Operator and contact</h2>
       <p>{OPERATOR_NAME}</p>

@@ -1,6 +1,7 @@
 import smtplib
 from datetime import datetime
 from email.message import EmailMessage
+from email.utils import formataddr, parseaddr
 from html import escape
 from urllib.parse import quote
 
@@ -103,12 +104,14 @@ def _send_email(
     *,
     html_body: str | None = None,
     timeout: float | None = None,
+    sender_name: str | None = None,
 ) -> None:
     if not settings.SMTP_HOST or not settings.SMTP_FROM:
         raise EmailDeliveryError("Email delivery is not configured")
 
     message = EmailMessage()
-    message["From"] = settings.SMTP_FROM
+    message["From"] = (formataddr((sender_name, parseaddr(settings.SMTP_FROM)[1]))
+                       if sender_name else settings.SMTP_FROM)
     message["To"] = recipient
     message["Subject"] = subject
     message.set_content(body)
@@ -116,7 +119,7 @@ def _send_email(
         message.add_alternative(html_body, subtype="html")
 
     try:
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, **({"timeout": timeout} if timeout else {})) as smtp:
+        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=timeout or 10) as smtp:
             smtp.ehlo()
             if settings.SMTP_USE_TLS:
                 smtp.starttls()
@@ -132,10 +135,10 @@ def _send_email(
         raise EmailDeliveryError("Email delivery failed") from error
 
 
-def send_guest_message(address: str, subject: str, text: str):
+def send_guest_message(address: str, subject: str, text: str, *, html_body: str | None = None):
     if not settings.SMTP_USE_TLS:
         raise EmailDeliveryError("Guest mail requires TLS")
-    _send_email(address, subject, text, timeout=10)
+    _send_email(address, subject, text, timeout=10, html_body=html_body, sender_name="VaxInfo")
 
 
 def send_invitation_email(
@@ -211,6 +214,37 @@ def send_password_reset_email(recipient: str, token: str, expires_at: datetime) 
     _send_email(
         recipient,
         "Reset your VaxInfo password",
+        body,
+        html_body=html_body,
+    )
+
+
+def send_login_code_email(
+    recipient: str,
+    code: str,
+    expires_at: datetime,
+    expires_minutes: int,
+) -> None:
+    body = (
+        "Your VaxInfo sign-in code is:\n\n"
+        f"{code}\n\n"
+        f"It expires in {expires_minutes} minutes and can be used once.\n"
+        "Do not share this code with anyone. "
+        "If you did not request this code, you can safely ignore this email."
+    )
+    html_body = (
+        "<html><body>"
+        "<p>Your VaxInfo sign-in code is:</p>"
+        f'<p style="font-size:28px;font-weight:bold;letter-spacing:6px">{escape(code)}</p>'
+        f"<p>It expires in {expires_minutes} minutes and can be used once.</p>"
+        "<p>Do not share this code with anyone. If you did not request this code, "
+        "you can safely ignore this email.</p>"
+        f'<p style="color:#666;font-size:12px">Expires at {escape(expires_at.isoformat())}</p>'
+        "</body></html>"
+    )
+    _send_email(
+        recipient,
+        "Your VaxInfo sign-in code",
         body,
         html_body=html_body,
     )

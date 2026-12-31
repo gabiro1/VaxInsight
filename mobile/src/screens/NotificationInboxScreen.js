@@ -1,3 +1,4 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import * as Notifications from "expo-notifications";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,7 +11,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
@@ -147,7 +148,7 @@ export function NotificationInboxScreen({ navigation, modal = false, onClose, vi
   if (!loaded) return <FullScreenLoader label={t.loading} />;
 
   const content = (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -175,7 +176,7 @@ export function NotificationInboxScreen({ navigation, modal = false, onClose, vi
           <View style={styles.emptyCard}>
             <View style={styles.emptyIcon}>
               <Ionicons
-                color={colors.primaryAccent}
+                color={colors.secondaryText}
                 name="notifications-off-outline"
                 size={28}
               />
@@ -193,7 +194,7 @@ export function NotificationInboxScreen({ navigation, modal = false, onClose, vi
               <View key={item.id} style={styles.itemCard}>
                 <View style={styles.itemIcon}>
                   <Ionicons
-                    color={colors.primaryAccent}
+                    color={colors.secondaryText}
                     name="notifications-outline"
                     size={20}
                   />
@@ -212,7 +213,7 @@ export function NotificationInboxScreen({ navigation, modal = false, onClose, vi
           </View>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 
   if (!modal) return content;
@@ -237,7 +238,7 @@ const createStyles = (colors) =>
   StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: colors.background },
     modalBackdrop: { flex: 1, alignItems: "flex-end", paddingHorizontal: layout.gutter, backgroundColor: colors.overlay },
-    backdrop: { ...StyleSheet.absoluteFillObject },
+    backdrop: { ...StyleSheet.absoluteFill },
     modalCard: { width: "100%", maxWidth: 380, height: "82%", borderRadius: radii.lg, overflow: "hidden", backgroundColor: colors.elevatedSurface, ...getShadows(colors).floating },
     scroll: {
       flexGrow: 1,
@@ -261,7 +262,7 @@ const createStyles = (colors) =>
       borderRadius: 32,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
       marginBottom: spacing.md,
     },
     emptyTitle: {
@@ -292,7 +293,7 @@ const createStyles = (colors) =>
       borderRadius: 20,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
     },
     itemCopy: { flex: 1, gap: spacing.xs },
     itemTitle: { color: colors.primaryText, fontSize: 15, lineHeight: 20 },

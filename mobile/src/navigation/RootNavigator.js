@@ -1,4 +1,3 @@
-import { Toast } from "../components/Toast";
 import { biometricCopy } from "../i18n/biometrics";
 import { deviceCopy } from "../i18n/devices";
 import { motionLayout, motionOptions } from "../components/RouteMotion";
@@ -7,13 +6,14 @@ import { PolicyScreen } from "../screens/PolicyScreen";
 import { GuestQuestionScreen } from "../screens/GuestQuestionScreen";
 import { NavigationContainer, DarkTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
+import { TOAST_PRIORITY, useToast } from "../context/ToastContext";
 import { AuthChoiceScreen } from "../screens/AuthChoiceScreen";
 import { PrivateFactChecksScreen } from "../screens/PrivateFactChecksScreen";
 import { staffRole } from "../utils/privateFactCheck";
@@ -153,6 +153,38 @@ const PublicMoreScreen = withPublicShell(AccountScreen);
 const PublicQuestionComposerScreen = withPublicShell(QuestionComposerScreen);
 const PublicNarrativeComposerScreen = withPublicShell(NarrativeComposerScreen);
 
+const ROUTE_TOAST_LABELS = {
+  Home: "home",
+  Settings: "accountSettings",
+  GuestSettings: "accountSettings",
+  Account: "profile",
+  More: "profile",
+  VaccineInfo: "officialVaccineInfo",
+  Resources: "resources",
+  NarrativeList: "myNarratives",
+  NarrativeComposer: "newNarrative",
+  NarrativeDetail: "narrativeDetails",
+  NarrativeHistory: "narrativeHistory",
+  ApprovedNarratives: "vaccineUpdates",
+  ReviewQueue: "reviewQueue",
+  ReviewDetail: "reviewDetails",
+  ReviewHistory: "reviewHistory",
+  Notifications: "notifications",
+  NotificationInbox: "notifications",
+  GuestNotifications: "notifications",
+  HelpSupport: "helpSupportTitle",
+  Policy: "privacyPolicy",
+  Admin: "adminDashboard",
+  AdminUsers: "adminUsers",
+  AdminInvitations: "adminInvitations",
+  AdminAudit: "adminAudit",
+  AdminRoles: "adminRoles",
+  AdminPermissions: "adminPermissions",
+  AdminContent: "adminContent",
+  Register: "register",
+  Welcome: "welcomeBack",
+};
+
 const linking = {
   prefixes: ["VaxInfo://", "vaxinfo://", "exp://"],
   config: {
@@ -210,9 +242,46 @@ export function RootNavigator() {
     ready,
   } = useAuth();
   const { colors, isDark } = useTheme();
+  const { showToast } = useToast();
+  const lastRouteRef = useRef(null);
+  const lastIndexRef = useRef(null);
 
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const copy = deviceCopy(language);
+
+  const handleNavigationStateChange = useCallback(
+    (state) => {
+      const index = state?.index ?? 0;
+      const name = state?.routes?.[index]?.name;
+      if (!name) return;
+      const previousRoute = lastRouteRef.current;
+      const previousIndex = lastIndexRef.current;
+      lastRouteRef.current = name;
+      lastIndexRef.current = index;
+      if (!previousRoute || previousRoute === name) return;
+
+      const label = ROUTE_TOAST_LABELS[name] ? t[ROUTE_TOAST_LABELS[name]] : null;
+      const message = label
+        ? `${index < previousIndex ? t.toastBack : t.toastOpening} ${label}`
+        : t.toastOpened;
+      showToast(message, {
+        tone: "info",
+        priority: TOAST_PRIORITY.navigation,
+        duration: 1500,
+      });
+    },
+    [showToast, t],
+  );
+
+  useEffect(() => {
+    if (!signedOut) return;
+    showToast(
+      signedOut === "passwordRequired"
+        ? biometricCopy(language).fallback
+        : signedOut === "all" ? copy.allDone : copy.done,
+    );
+    setSignedOut(null);
+  }, [copy.allDone, copy.done, language, setSignedOut, showToast, signedOut]);
   const initialRouteName = sessionExpired
     ? "SessionExpired"
     : pendingEmailVerification
@@ -233,7 +302,12 @@ export function RootNavigator() {
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
-      <NavigationContainer key={lockGeneration} linking={linking} theme={getNavigationTheme(colors)}>
+      <NavigationContainer
+        key={lockGeneration}
+        linking={linking}
+        theme={getNavigationTheme(colors)}
+        onStateChange={handleNavigationStateChange}
+      >
         <Stack.Navigator
           initialRouteName={initialRouteName}
           key={
@@ -489,8 +563,6 @@ export function RootNavigator() {
           />
         </Stack.Navigator>
       </NavigationContainer>
-      {!!signedOut && <Toast message={signedOut === "passwordRequired" ? biometricCopy(language).fallback : signedOut === "all" ? copy.allDone : copy.done}
-        onDismiss={() => setSignedOut(null)} />}
     </>
   );
 }

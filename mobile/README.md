@@ -6,9 +6,24 @@ The mobile app is a JavaScript Expo/React Native client for the existing VaxInfo
 
 1. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` for the device or emulator.
    Without an override, the client uses the hosted Render API at
-   `https://VaxInfo-api.onrender.com/api/v1`.
+   `https://vaxinsight-api.onrender.com/api/v1`.
 2. Install dependencies with `npm install`.
-3. Start the API from the repository root. Use `0.0.0.0` when testing on a physical device:
+3. From the repository root, start PostgreSQL, apply migrations, start the API,
+   and launch Expo in one command:
+
+```powershell
+npm start
+```
+
+For API-only development with automatic reload, run this from the repository root:
+
+```powershell
+npm run api
+```
+
+The API uses `0.0.0.0` so a physical device can connect over Wi-Fi. The startup
+script detects the current computer LAN IP before Expo bundles the app, so an IP
+change does not require manually editing `.env`. The manual API command is:
 
 ```text
 .venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000

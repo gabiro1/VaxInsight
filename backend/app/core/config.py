@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "VaxInfo"
     APP_ENV: Literal["development", "test", "production"] = "development"
     DEBUG: bool = False
+    SQL_ECHO: bool = False
 
     # PostgreSQL
     DB_HOST: str = "localhost"
@@ -34,6 +35,8 @@ class Settings(BaseSettings):
     PASSWORD_RESET_EXPIRE_MINUTES: int = 30
     INVITATION_EXPIRE_HOURS: int = 24
     EMAIL_VERIFICATION_EXPIRE_MINUTES: int = 10
+    LOGIN_CODE_EXPIRE_MINUTES: int = 10
+    LOGIN_CODE_MAX_ATTEMPTS: int = 5
     ALLOW_COMMUNITY_REGISTRATION: bool = True
 
     # Email delivery
@@ -48,6 +51,8 @@ class Settings(BaseSettings):
     SMTP_USE_TLS: bool = True
 
     # Expo push delivery. Keep disabled until the deployment explicitly opts in.
+    REDIS_URL: str | None = None
+    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: str | None = None
     EXPO_PUSH_ENABLED: bool = False
     EXPO_PUSH_URL: str = "https://exp.host/--/api/v2/push/send"
     EXPO_PUSH_TIMEOUT_SECONDS: float = 10.0
@@ -60,6 +65,7 @@ class Settings(BaseSettings):
     RESET_RATE_LIMIT: int = 5
     NARRATIVE_RATE_LIMIT: int = 10
     GUEST_EXPERT_QUESTIONS_ENABLED: bool = False
+    GUEST_QUESTION_TRACKING_ENABLED: bool = False
     GUEST_EMAIL_ALERTS_ENABLED: bool = False
     GUEST_CASE_FOLLOWUP_ENABLED: bool = False
     NARRATIVE_TRACK_RATE_LIMIT: int = 10

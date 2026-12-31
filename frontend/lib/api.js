@@ -2,6 +2,15 @@ const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "production" ? "/api/v1" : "http://localhost:8000/api/v1")
 ).replace(/\/$/, "");
 
+export function countVisit() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  return fetch(API_BASE_URL + "/metrics/public-visit", {
+    signal: controller.signal, method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consent: true }),
+  }).catch(() => {}).finally(() => clearTimeout(timer));
+}
+
 const REQUEST_TIMEOUT_MS = 60_000;
 
 export class ApiError extends Error {
@@ -34,14 +43,31 @@ function withQuery(path, params = {}) {
   return query ? `${path}?${query}` : path;
 }
 
-export async function request(path, options = {}) {
+const inFlight = new Map();
+
+export function request(path, options = {}) {
+  if ((options.method || "GET") !== "GET" || options.body) {
+    inFlight.clear();
+    return executeRequest(path, options);
+  }
+  const key = JSON.stringify([path, options.token, options.headers, options.timeout]);
+  if (!inFlight.has(key)) {
+    const pending = executeRequest(path, options).finally(() => {
+      if (inFlight.get(key) === pending) inFlight.delete(key);
+    });
+    inFlight.set(key, pending);
+  }
+  return inFlight.get(key);
+}
+
+async function executeRequest(path, options = {}) {
   const controller = typeof AbortController === "undefined" ? null : new AbortController();
   const timeout = controller
     ? setTimeout(() => controller.abort(), options.timeout || REQUEST_TIMEOUT_MS)
     : null;
   const multipart = Boolean(options.multipart);
 
-  let response;
+  let response, payload;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method: options.method || "GET",
@@ -54,6 +80,10 @@ export async function request(path, options = {}) {
       body: multipart ? options.body : options.body ? JSON.stringify(options.body) : undefined,
       signal: controller?.signal,
     });
+    const contentType = response.headers.get("content-type") || "";
+    payload = contentType.includes("application/json")
+      ? await response.json()
+      : null;
   } catch (error) {
     if (error?.name === "AbortError") {
       throw new ApiError("The request timed out. Please try again.", 408);
@@ -67,16 +97,50 @@ export async function request(path, options = {}) {
     if (timeout) clearTimeout(timeout);
   }
 
-  const contentType = response.headers.get("content-type") || "";
-  const payload = contentType.includes("application/json")
-    ? await response.json()
-    : null;
-
   if (!response.ok) {
     throw new ApiError(normalizeDetail(payload?.detail), response.status, payload?.detail);
   }
 
   return payload;
+}
+
+// Only one signed-in session can own the short-lived preferences cache.
+let preferences;
+export function clearPreferences() {
+  preferences = undefined;
+}
+
+function readPreferences(token) {
+  if (preferences && preferences.token === token && preferences.expires > Date.now()) return preferences.value;
+  const value = request("/notifications/preferences", { token }).catch(error => {
+    if (preferences?.value === value) clearPreferences();
+    throw error;
+  });
+  preferences = { token, value, expires: Date.now() + 60000 };
+  return value;
+}
+
+async function writePreferences(token, body) {
+  clearPreferences();
+  try {
+    return await request("/notifications/preferences", { method: "PATCH", body, token });
+  } finally {
+    clearPreferences();
+  }
+}
+
+// Public knowledge only. Never store questions or responses in this cache.
+const knowledgeCache = new Map();
+function knowledge(path) {
+  const cached = knowledgeCache.get(path);
+  if (cached && cached.expires > Date.now()) return cached.value;
+  const value = request(path).catch(error => {
+    if (knowledgeCache.get(path)?.value === value) knowledgeCache.delete(path);
+    throw error;
+  });
+  if (knowledgeCache.size >= 24) knowledgeCache.delete(knowledgeCache.keys().next().value);
+  knowledgeCache.set(path, { value, expires: Date.now() + 300000 });
+  return value;
 }
 
 export const api = {
@@ -114,7 +178,8 @@ export const api = {
     request("/auth/me", { method: "PATCH", body, token }),
   changePassword: (token, body) =>
     request("/auth/password/change", { method: "POST", body, token }),
-  deleteAccount: (token) => request("/auth/me", { method: "DELETE", token }),
+  deleteAccount: (token, currentPassword) =>
+    request("/auth/me", { method: "DELETE", body: { current_password: currentPassword }, token }),
 
   getPersonalDashboardSummary: (token) => request("/dashboard/summary", { token }),
   createNarrative: (token, body) =>
@@ -135,13 +200,14 @@ export const api = {
 
   createQuestion: (token, body) =>
     request("/questions", { method: "POST", body, token }),
-  listQuestions: (token) => request("/questions", { token }),
+  listThreads: (token, params) => request(withQuery("/questions/threads", params), { token }),
+  listQuestions: (token, params) => request(withQuery("/questions", params), { token }),
   getQuestion: (token, questionId) =>
     request(`/questions/${questionId}`, { token }),
   getPublicQuestion: (questionId) => request(`/questions/${questionId}/public`),
-  requestQuestionAnalysis: (token, questionId) =>
-    request(`/questions/${questionId}/analysis`, { method: "POST", token }),
-  listQuestionReviewQueue: (token) => request("/review/questions", { token }),
+  requestQuestionAnalysis: (token, questionId, external_ai = false) =>
+    request(`/questions/${questionId}/analysis`, { method: "POST", token, body: { external_ai } }),
+  listQuestionReviewQueue: (token, params) => request(withQuery("/review/questions", params), { token }),
   getQuestionForReview: (token, questionId) =>
     request(`/review/questions/${questionId}`, { token }),
   guestReviewStatus: (receipt) =>
@@ -204,16 +270,24 @@ export const api = {
 
   listVaccineContent: (params) =>
     request(withQuery("/vaccine-content", params)),
+  listArticles: (language) => request(withQuery("/vaxinfo/articles", { language })),
+  getArticle: (slug, language) => request(withQuery(`/vaxinfo/articles/${encodeURIComponent(slug)}`, { language })),
   listVaxInfoKnowledge: (params) =>
-    request(withQuery("/vaxinfo/knowledge", params)),
+    knowledge(withQuery("/vaxinfo/knowledge", params)),
   getVaccineContent: (contentId) => request(`/vaccine-content/${contentId}`),
+  listAdminVaccineContent: (token, params) =>
+    request(withQuery("/admin/vaccine-content", params), { token }),
+  updateVaccineContent: (token, contentId, body) =>
+    request(`/admin/vaccine-content/${contentId}`, { method: "PUT", body, token }),
+  deleteVaccineContent: (token, contentId) =>
+    request(`/admin/vaccine-content/${contentId}`, { method: "DELETE", token }),
+  importArticleDrafts: (token) =>
+    request("/admin/vaccine-content/import-articles", { method: "POST", token }),
   createVaccineContent: (token, body) =>
     request("/admin/vaccine-content", { method: "POST", body, token }),
 
-  getNotificationPreferences: (token) =>
-    request("/notifications/preferences", { token }),
-  updateNotificationPreferences: (token, body) =>
-    request("/notifications/preferences", { method: "PATCH", body, token }),
+  getNotificationPreferences: readPreferences,
+  updateNotificationPreferences: writePreferences,
   registerNotificationDevice: (token, body) =>
     request("/notifications/devices", { method: "POST", body, token }),
   deleteNotificationDevice: (token, deviceId) =>

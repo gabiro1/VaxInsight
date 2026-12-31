@@ -9,24 +9,37 @@ function read(relativePath) {
   return fs.readFileSync(path.join(projectRoot, relativePath), "utf8");
 }
 
-test("administrator content reads use the public content contract and remain admin-only for writes", () => {
+test("administrator and Health Expert content reads use the public content contract", () => {
   const content = read("src/screens/AdminVaccineContentScreen.js");
   const publicContent = read("src/screens/OfficialVaccineInfoScreen.js");
 
-  assert.match(content, /api\.listVaccineContent\(\{ language: form\.language \}\)/);
-  assert.doesNotMatch(content, /api\.listVaccineContent\(token/);
+  assert.match(content, /api\.listAdminVaccineContent\(token, \{ language: form\.language \}\)/);
+  assert.match(content, /\["administrator", "reviewer"\]\.includes\(user\?\.role\)/);
+  assert.match(publicContent, /\["administrator", "reviewer"\]\.includes\(user\?\.role\)/);
   assert.match(publicContent, /!isLearningMaterials && canManageContent/);
   assert.doesNotMatch(publicContent, /navigation\.navigate\("AuthChoice"\)/);
 });
 
-test("narrative language is selected independently from the interface language", () => {
-  const composer = read("src/screens/NarrativeComposerScreen.js");
+test("official knowledge cards open the full topic detail", () => {
+  const publicContent = read("src/screens/OfficialVaccineInfoScreen.js");
+  const detail = read("src/screens/VaccineArticleDetailScreen.js");
 
-  assert.match(composer, /narrativeLanguage/);
-  assert.match(composer, /language: narrativeLanguage/);
-  assert.match(composer, /translations\.rw\.languageName/);
-  assert.match(composer, /translations\.en\.languageName/);
-  assert.match(composer, /t\.narrativeLanguage/);
+  assert.match(publicContent, /\{ knowledge: item \}/);
+  assert.match(detail, /api\.listVaxInfoKnowledge\(\{/);
+  assert.match(detail, /topic: knowledge\.topic/);
+  assert.match(detail, /vaccine: knowledge\.vaccine/);
+  assert.match(detail, /knowledgeEntries\.map/);
+  assert.match(detail, /entry\.detail/);
+  assert.match(detail, /entry\.practical_note/);
+});
+
+test("sharing uses the app language without a form picker and preserves language on edits", () => {
+  const composer = read("src/screens/NarrativeComposerScreen.js");
+  const update = composer.slice(composer.indexOf("api.updateNarrative"), composer.indexOf("api.createNarrative"));
+  assert.doesNotMatch(composer, /narrativeLanguage|setNarrativeLanguage/);
+  assert.match(composer, /api\.createNarrative[\s\S]*language: language === "rw" \? "rw" : "en"/);
+  assert.match(update, /content: trimmed/);
+  assert.doesNotMatch(update, /language:/);
 });
 
 test("reviewers do not receive owner narrative actions in mobile resources", () => {
@@ -65,7 +78,7 @@ test("notification inbox storage is scoped to the authenticated account", () => 
   assert.doesNotMatch(inbox, /AsyncStorage\.getItem\(INBOX_KEY\)/);
 });
 
-test("bootstrap failures have a retryable screen and pending guest destinations are role-safe", () => {
+test("bootstrap failures have a retryable screen and login lands on Home for all accounts", () => {
   const app = read("../mobile/App.js");
   const auth = read("src/context/AuthContext.js");
   const navigator = read("src/navigation/RootNavigator.js");
@@ -74,9 +87,9 @@ test("bootstrap failures have a retryable screen and pending guest destinations 
   assert.match(app, /InitializationFailureScreen onRetry=\{onRetry\}/);
   assert.match(auth, /initializationError/);
   assert.match(auth, /retryInitialization/);
-  assert.match(navigator, /canResumePendingDestination/);
-  assert.match(navigator, /community_member.*chw.*administrator/);
-  assert.match(navigator, /community_member.*chw.*reviewer/);
+  assert.match(navigator, /: session\s*\? "Home"/);
+  assert.doesNotMatch(navigator, /canResumePendingDestination/);
+  assert.doesNotMatch(navigator, /\? pendingAuthDestination\.name/);
   assert.match(navigator, /name="HelpSupport" component=\{HelpSupportScreen\}/);
 });
 
@@ -124,25 +137,17 @@ test("history screens support paginated recovery and all new gaps are tracked", 
   assert.match(reviewHistory, /requestedPage/);
   assert.match(tracker, /App initialization failure\/retry/);
   assert.match(tracker, /Persistent\/server-backed notification inbox/);
-  assert.match(tracker, /Assignment management/);
+  assert.match(tracker, /Community narrative workflow/);
 });
 
-test("backend-supported review and assignment screens are routed with their API contracts", () => {
+test("manual assignment management is not exposed in the mobile workflow", () => {
   const navigator = read("src/navigation/RootNavigator.js");
-  const client = read("src/api/client.js");
-  const assignmentScreen = read("src/screens/AdminAssignmentManagementScreen.js");
   const dashboard = read("src/screens/AdminDashboardScreen.js");
 
   assert.match(navigator, /name="QuestionReviewQueue" component=\{QuestionReviewQueueScreen\}/);
   assert.match(navigator, /name="QuestionReviewDetail" component=\{QuestionReviewDetailScreen\}/);
-  assert.match(navigator, /name="AdminAssignments" component=\{AdminAssignmentManagementScreen\}/);
-  assert.match(client, /reassignAssignment/);
-  assert.match(client, /revokeAssignment/);
-  assert.match(assignmentScreen, /api\.listAssignments/);
-  assert.match(assignmentScreen, /api\.listAdminUsers/);
-  assert.match(assignmentScreen, /api\.reassignAssignment/);
-  assert.match(assignmentScreen, /api\.revokeAssignment/);
-  assert.match(dashboard, /navigate\("AdminAssignments"\)/);
+  assert.doesNotMatch(navigator, /AdminAssignmentManagementScreen|name="AdminAssignments"/);
+  assert.doesNotMatch(dashboard, /adminAssignments|navigate\("AdminAssignments"\)/);
 });
 
 test("guest questions render public AI output and rotate suggested questions", () => {

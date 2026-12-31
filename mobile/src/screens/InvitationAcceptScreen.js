@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -67,7 +66,7 @@ export function InvitationAcceptScreen({ navigation, route }) {
                 <PasswordField label={t.password} onChangeText={setPassword} placeholder="••••••••" value={password} />
                 <PasswordField label={t.confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" value={confirmPassword} />
                <AppText style={styles.hint}>{t.passwordHint}</AppText>
-               <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="arrow-forward" size={18} />} label={t.acceptInvitation} loading={loading} onPress={submit} />
+               <PrimaryButton label={t.acceptInvitation} loading={loading} onPress={submit} />
              </View>
            ) : (
              <ErrorState

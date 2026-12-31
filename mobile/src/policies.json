@@ -27,7 +27,7 @@
   "delete-account": [
     "Delete your VaxInfo account",
     [
-      ["In the app or on the web", "Sign in. In the app, open Settings and choose Delete account. On the website, open Account and choose Delete account. Enter your current password and confirm. This is permanent."],
+      ["In the app or on the web", "Sign in. In the app, open Settings and choose Delete account. On the website, open Settings and choose Delete account in the Danger zone. Enter your current password and confirm. This is permanent."],
       ["What happens next", "This removes your profile, sessions, account questions, their analyses and your submitted narratives from the active database. Professional replies on other accounts can remain without your account link. Guest submissions are separate."],
       ["Need help or unable to sign in?", "Email the operator below with the subject VaxInfo account deletion from your registered address. We may need to verify ownership. Do not send passwords, tracking codes or health information. Contact support for separate guest requests and backup retention details."]
     ]

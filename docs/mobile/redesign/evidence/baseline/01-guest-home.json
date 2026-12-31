@@ -1,0 +1,111 @@
+{
+  "headingTexts": [
+    "VaxInfo",
+    "EAR-VU",
+    "",
+    "Explore trusted vaccine information, ask questions, and share experiences without creating an account.",
+    "VaxInfo AI",
+    "Ask about vaccines.",
+    "Tell us what you want to understand about vaccines in your own words.",
+    "Ask a question",
+    "",
+    "Share your experience",
+    "",
+    "Vaccine Updates",
+    "See all",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "tabs": [
+    {
+      "ariaLabel": "Home",
+      "w": 48,
+      "h": 48,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        59,
+        775
+      ]
+    },
+    {
+      "ariaLabel": "Vaccines",
+      "w": 48,
+      "h": 48,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        115,
+        775
+      ]
+    },
+    {
+      "ariaLabel": "Ask",
+      "w": 48,
+      "h": 48,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        171,
+        775
+      ]
+    },
+    {
+      "ariaLabel": "Narratives",
+      "w": 48,
+      "h": 48,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        227,
+        775
+      ]
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Profile",
+      "w": 48,
+      "h": 48,
+      "x": 318,
+      "y": 24
+    },
+    {
+      "label": "Ask a question",
+      "w": 342,
+      "h": 288,
+      "x": 24,
+      "y": 338
+    },
+    {
+      "label": "Share your experience",
+      "w": 342,
+      "h": 58,
+      "x": 24,
+      "y": 650
+    },
+    {
+      "label": "See all",
+      "w": 60,
+      "h": 44,
+      "x": 306,
+      "y": 732
+    },
+    {
+      "label": "More",
+      "w": 48,
+      "h": 48,
+      "x": 283,
+      "y": 775
+    }
+  ],
+  "blueEls": 0
+}

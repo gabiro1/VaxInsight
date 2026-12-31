@@ -1,17 +1,44 @@
 from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import event, func
+from sqlalchemy.orm import Session
+
 from app.main import app
 from app.api.dependencies import get_current_user
 from app.api.routes.questions import question_create_dependency
-from app.database.database import SessionLocal
+from app.database.database import engine
+from app.database.dependencies import get_db
+from app.models.questions import QuestionAnalysis
 from app.models.user import User
 from app.services import questions
 from app.services.llm import LLMAnalysisResult
 
 
+@pytest.fixture
+def db():
+    # Keep commits inside savepoints, including anonymous questions with no owner.
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        with Session(bind=connection, join_transaction_mode="create_savepoint") as session:
+            # PostgreSQL now() is constant across this outer transaction.
+            # Preserve request ordering even though commits only release savepoints.
+            @event.listens_for(session, "before_flush")
+            def timestamp_analysis(session, flush_context, instances):
+                for record in session.new:
+                    if isinstance(record, QuestionAnalysis):
+                        record.created_at = func.statement_timestamp()
+
+            app.dependency_overrides[get_db] = lambda: session
+            try:
+                yield session
+            finally:
+                app.dependency_overrides.pop(get_db, None)
+        transaction.rollback()
+
+
 @pytest.mark.parametrize("guest", [False, True])
-def test_answer_review(guest, monkeypatch):
+def test_answer_review(guest, monkeypatch, db):
     class Provider:
         def analyze(self, *args):
             return LLMAnalysisResult(
@@ -24,8 +51,7 @@ def test_answer_review(guest, monkeypatch):
                 None,
             )
 
-    monkeypatch.setattr(questions, "get_analysis_provider", lambda: Provider())
-    db = SessionLocal()
+    monkeypatch.setattr(questions, "VaxInfoQuestionAnalysisProvider", Provider)
     owner, expert = [
         User(
             id=uuid4(),
@@ -98,4 +124,3 @@ def test_answer_review(guest, monkeypatch):
     finally:
         app.dependency_overrides.pop(get_current_user, None)
         app.dependency_overrides.pop(question_create_dependency, None)
-        db.close()

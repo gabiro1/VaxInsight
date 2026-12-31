@@ -1,0 +1,810 @@
+VAXINSIGHT
+Project Progress Report
+Comprehensive technical audit and job-description alignment
+Project
+VaxInsight / vaccine-ai
+Reference document
+Jovial Job Desc.pdf - Secure AI Labs 60-Day Implementation Plan
+Audit date
+12 November 2026
+Assessment basis
+Current working tree, code, tests, configuration, documentation, Git history, and deployed checks
+Overall assessed completion
+Approximately 18 percent of the official implementation scope
+Prepared for supervisor review
+This report records implementation evidence and does not treat planned, installed, or proposed capabilities as completed functionality.
+Table of Contents
+TOC \o "1-3" \h \z \u (TOC will populate after updating fields)
+The table of contents is generated from the heading hierarchy and refreshed during final document verification.
+1 Executive Summary
+The current VaxInsight repository is a substantial secure application foundation, but it is not yet the ML-XAI vaccine-related data interpretation system defined by the official 60-day implementation plan. The strongest verified work is concentrated in the FastAPI account, authorization, audit, narrative/review, official-content, and question workflow foundations, together with an Expo React Native mobile client that consumes those existing contracts.
+The audit found no dataset files beyond directory placeholders, no dataset inventory or data dictionary tied to Deliverable 1, no preprocessing or EDA notebooks, no trained model artifact, no model evaluation report, and no SHAP or LIME implementation. The backend contains an explicit provider boundary in backend/app/services/questions.py, but get_analysis_provider() returns None and analysis requests are recorded as unavailable rather than producing AI output. The mobile question screens present that unavailable state honestly; they do not provide prediction results or feature explanations.
+The current working tree does demonstrate meaningful engineering progress: modular FastAPI routing and services, PostgreSQL persistence with Alembic migrations, JWT and refresh-session security, password and email flows, invitation-based staff onboarding, rate limiting, audit events, role and permission boundaries, owner-scoped narrative and review workflows, official vaccine content, Expo navigation and themes, mobile API error handling, contract tests, a successful Android bundle export, and deployed Render health/database checks.
+Overall finding. The project is best described as a secure backend and mobile workflow foundation awaiting dataset intake and ML/XAI implementation. A defensible overall completion estimate is approximately 18 percent against the official job-description scope. The estimate is intentionally low because Phases 2-4 and the central analytical portions of Phases 5-7 are either blocked or not implemented.
+Key verified findings
+Implemented and verified: Mobile contract tests pass 15/15; Expo Android export completes; deployed /api/v1/health and /api/v1/health/database respond HTTP 200; Alembic reports no pending upgrade operations.
+Implemented but not adequately verified: The backend has broad automated coverage, but the full pytest run is 267 passed and 1 failed. The failing test is test_hard_delete_rejects_the_last_active_administrator in tests/test_account_deletion.py.
+Partially implemented: Requirements, security, backend, mobile, and deployment foundations exist, but they are not connected to an approved dataset-backed ML task.
+Blocked: Dataset assessment, target selection, model training, evaluation, SHAP integration, mobile prediction/XAI screens, and ML end-to-end validation depend on the authoritative dataset and supervisor/data-governance decisions.
+Scope decision required: The job description recommends Flutter/Dart, while the current mobile implementation is Expo React Native/JavaScript. No framework-approval record was found in the repository.
+2 Project Overview
+The official job description defines a 60-day implementation plan for a mobile application integrated with machine learning and Explainable Artificial Intelligence for vaccine-related data interpretation. Its intended data flow is: authoritative dataset -> data assessment and preprocessing -> selected ML model -> SHAP explanations -> FastAPI services -> mobile application -> authorized user.
+The current repository instead implements a broader application foundation around controlled accounts, community vaccine questions, vaccine content, narrative records, and human review workflows. That foundation is relevant to secure access and future human oversight, but it does not establish the dataset-backed analytical workflow required by the job description. The repository itself explicitly states that the authoritative dataset must be assessed before selecting the final task, target variable, or model, and the current code respects that boundary.
+Repository snapshot
+Area
+Current evidence
+Audit interpretation
+Backend
+60 Python application files; modular routes, schemas, services, models, and database code
+Substantial secure service foundation; no ML/XAI service
+Database
+11 Alembic revisions; PostgreSQL configuration; account, audit, narrative, review, content, and question tables
+Operational application persistence; no dataset/model schema
+Mobile
+Expo SDK 58 / React Native JavaScript; 71 JS/CJS files; navigation, auth, roles, content, narrative, review, and account screens
+Working foundation; no analytical screens
+Data and models
+data directories and models contain only .gitkeep; notebooks is empty
+Dataset, training, and experiment evidence absent
+Tests
+31 Python test files; mobile contract/preference tests
+Good foundation coverage; no ML/device end-to-end coverage
+Deployment
+Render-hosted API health/database checks return HTTP 200; EAS APK profiles are present
+Backend deployed; APK and full end-to-end release unverified
+Git state
+main at f200f42c; five visible commits; five modified and two untracked working-tree files
+Current audit includes uncommitted mobile/deployment changes
+3 Audit Methodology
+The official Jovial Job Desc.pdf was used as the primary evaluation reference. The PDF was extracted and visually reviewed across all nine pages. Its original eight phase titles, periods, subtask themes, expected outputs, acceptance criteria, risks, and recommended priorities were preserved in this report.
+The technical assessment covered the current working tree at D:\PROGRAMMING\INTERN PROJECT\vaccine-ai, including source files, configuration, migrations, tests, notebooks, data/model directories, documentation, reports, and Git history. Existing project documentation was treated as supporting evidence only; claims were checked against current code and runtime results wherever possible.
+Verification included source search for ML/XAI implementation, file/artifact inventory, backend pytest, mobile Node tests, Expo Android export, Ruff, Alembic migration checks, Git diff checks, and unauthenticated checks against the deployed Render health/database endpoints. No source code was modified during the audit. The only authored project artifact is this report.
+Evidence status definitions
+Status
+Meaning used in this report
+Implemented and verified
+Current code supports the activity and direct tests, build output, endpoint result, or other runtime evidence confirms it.
+Implemented but not adequately verified
+Code exists, but evidence is limited to static inspection, contract checks, or a test suite with a failure.
+Partially implemented
+A related foundation or interface exists, but one or more required deliverables or functional paths are missing.
+Not implemented
+No current code, artifact, or evidence was found for the required activity.
+Blocked by external dependency
+The activity cannot be responsibly completed until a dataset, decision, approval, account, device, or other dependency is supplied.
+Completion estimation method
+Percentages are estimates of deliverable completion, not file counts or elapsed time. Each phase is scored against the outputs and acceptance criteria in the job description. Core analytical deliverables receive greater weight than supporting setup. Phase scores are 40%, 0%, 0%, 0%, 40%, 35%, 20%, and 35%. Scope weights are 10%, 15%, 20%, 15%, 15%, 15%, 5%, and 5%, producing approximately 18%. This is not a remaining-time forecast and should be recalculated after dataset intake and target approval.
+4 Technology Stack and Architecture Assessment
+Layer
+Observed implementation
+Assessment against job description
+Data preparation
+Pandas, NumPy, SciPy, visualization, and file-format dependencies are listed; no data pipeline or dataset
+Planned dependency layer only; not implemented
+Machine learning
+scikit-learn, XGBoost, imbalanced-learn, and joblib are listed; no imports, training scripts, notebooks, or model files
+Dependencies are not evidence of a model
+Explainable AI
+SHAP and LIME are listed; no code or explanation artifact
+No XAI implementation
+Backend
+FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic, JWT, Argon2, SMTP, and rate limits
+Strong supporting API/security foundation; ML-XAI API missing
+Database
+PostgreSQL with hosted DATABASE_URL support and Alembic migrations
+Operational for application records; no analytical dataset/model tables
+Mobile
+Expo SDK 58 / React Native JavaScript, React Navigation, SecureStore, EAS profiles
+Working foundation; differs from Flutter/Dart recommendation
+Visualization
+Mobile theme/components and content views; no dataset charts, prediction plots, or feature-contribution plots
+Target visualizations absent
+Testing/deployment
+Pytest, Node tests, Expo export, Git, Render checks, and EAS configuration
+Partial verification; no ML-XAI or device release evidence
+Architecture conclusion: the repository contains a secure application platform and human-review workflow that could host the required analytical system, but the central dataset -> model -> explanation path is a reserved boundary rather than a working implementation.
+5 Phase-by-Phase Implementation Progress
+The following sections preserve the phase structure from the official job description. Each section separates expected responsibilities, completed activities, partially completed activities, not-yet-completed activities, and verification status.
+Phase Progress Overview
+Phase
+Period
+Estimate
+State
+Evidence and primary gap
+1 Requirements and dataset
+Days 1-7
+40%
+Partially completed / blocked
+Requirements and governance baselines exist; authoritative dataset, inventory, data dictionary, and agreed target are absent.
+2 Data preparation and EDA
+Days 8-16
+0%
+Blocked
+Data directories contain placeholders only; no EDA or preprocessing pipeline.
+3 ML development and validation
+Days 17-25
+0%
+Blocked
+No target, training run, model artifact, evaluation metrics, model comparison, or model card.
+4 XAI development and validation
+Days 26-32
+0%
+Blocked
+SHAP/LIME are dependencies only; provider returns unavailable and no explanations exist.
+5 Backend and API
+Days 33-40
+40%
+Partially completed
+FastAPI, database, auth, validation, errors, and tests exist; analytical endpoints do not.
+6 Mobile application
+Days 41-50
+35%
+Partially completed / framework unverified
+Expo React Native client and existing workflows exist; required analytics screens do not.
+7 Integration and testing
+Days 51-56
+20%
+Partially completed
+Foundation tests, export, and hosted health checks pass; full ML-XAI workflow is not testable.
+8 Final evaluation and documentation
+Days 57-60
+35%
+Partially completed
+Technical documentation exists; analytical evaluation, model/XAI package, and release evidence are missing.
+Phase 1 Requirements Analysis and Dataset Assessment (Days 1-7)
+Estimated completion: 40% - partially completed; dataset-dependent items blocked.
+Expected responsibilities
+Review Deliverable 1 and document source, period, records, variables, formats, and labels; create a data dictionary; identify intended users; agree one primary analytical use case; define sign-in, dataset overview, analysis, prediction, explanations, and optional export; define privacy, access, security, usability, performance, ethics, and data-access requirements. Expected outputs are a requirements/use-case specification, dataset inventory/data dictionary, agreed ML target, and initial system design.
+Completed activities
+Requirements baseline. docs/requirements/requirements_specification.md, requirements_traceability_matrix.md, and supervisor_decision_register.md document users, security boundaries, data governance questions, human oversight, and decisions.
+Initial system/security direction. README.md records the dataset-first principle, decision-support disclaimer, proposed data flow, roles, and checklist; backend config and permissions define security foundations.
+User and role foundation. community_member, chw, reviewer, and administrator roles exist with invitation and permission boundaries.
+Partially completed activities
+Intended-user requirements. Roles are documented, but the supervisor decision register still marks operational and governance choices unresolved.
+Core functions. Sign-in, accounts, narratives, questions, content, dashboards, and reviews exist; dataset overview, approved-task prediction, explanations, and analytical export do not.
+Privacy and governance. Least privilege, rate limits, audit events, secure transport configuration, and disclaimer exist; provenance, consent, retention, withdrawal, and ethics approval remain unresolved.
+Not yet completed or blocked
+Authoritative dataset review. Blocked: data/raw, data/processed, and data/external contain only .gitkeep files.
+Dataset inventory and data dictionary. No field-level dictionary tied to an actual dataset exists.
+Agreed ML target/use case. Blocked by the missing dataset and unresolved SD-006/SD-007 decisions.
+Verification status
+Implemented but not adequately verified for the official scope. Documentation and account/security tests support the foundation, but dataset-dependent deliverables cannot be verified.
+Evidence
+docs/requirements/requirements_specification.md
+docs/requirements/requirements_traceability_matrix.md
+docs/requirements/supervisor_decision_register.md
+README.md
+data/raw/.gitkeep, data/processed/.gitkeep, data/external/.gitkeep
+Phase 2 Data Preparation and Exploratory Data Analysis (Days 8-16)
+Estimated completion: 0% - blocked by missing authoritative dataset.
+Expected responsibilities
+Load with Pandas; inspect dimensions, types, ranges, statistics; check missingness, duplicates, categories, invalid ranges, and outliers; document cleaning; separate identifiers; explore distributions/class balance/temporal patterns; define imputation/encoding/scaling; create leakage-aware splits; and implement a reusable preprocessing pipeline. Expected outputs are the cleaned dataset, quality log, EDA summary/charts, pipeline, and split specification.
+Completed activities
+Partially completed activities
+Dependency preparation only. requirements.txt lists data-science dependencies, but no execution evidence or pipeline code exists.
+Not yet completed or blocked
+Dataset loading and quality assessment. Not implemented; no dataset is present.
+Cleaning, transformation log, sensitive-field handling, and EDA. Not implemented and cannot be completed responsibly without data and governance constraints.
+Reusable preprocessing and charts. No notebooks, scripts, processed dataset, pipeline, split specification, or EDA artifacts were found.
+Verification status
+Blocked by the external dataset and governance package. Installed libraries are not verification of data preparation.
+Evidence
+requirements.txt
+notebooks/ is empty
+data/ contains only placeholder files
+reports/figures is empty
+Phase 3 Machine-Learning Model Development and Validation (Days 17-25)
+Estimated completion: 0% - blocked by missing target, data, and evaluation decision.
+Expected responsibilities
+Select baselines; train candidate models; compare and tune with suitable validation; evaluate task-appropriate metrics; assess imbalance, calibration, subgroup performance, leakage, overfitting, and representativeness; select and document the model; and save a reproducible pipeline. Expected outputs are a trained/evaluated model, comparison/validation report, saved pipeline, and model card.
+Completed activities
+Partially completed activities
+Future capability contract. Model and analysis permissions are reserved or provider-bound, which is responsible design but not model implementation.
+Not yet completed or blocked
+Model task, training, evaluation, and comparison. No target, training script, notebook, metric report, validation result, confusion matrix, calibration analysis, or subgroup analysis exists.
+Saved pipeline/artifact. models/.gitkeep is the only model-directory artifact; no joblib, pickle, ONNX, or other model file exists.
+Model documentation. No model card or model version exists.
+Verification status
+Not implemented and blocked. The project must not claim a trained or validated model based on requirements.txt or MODEL_PATH configuration alone.
+Evidence
+models/.gitkeep
+backend/app/core/config.py has no active model-loading implementation
+No Python source imports scikit-learn, XGBoost, joblib, or training APIs
+docs/requirements/supervisor_decision_register.md
+Phase 4 Explainable AI Development and Validation (Days 26-32)
+Estimated completion: 0% - blocked because there is no selected model or prediction workflow.
+Expected responsibilities
+Integrate SHAP; generate global and local explanations; choose mobile-readable plots/summaries; verify feature names, direction, consistency, and correspondence with outputs; prepare non-causal plain-language wording; and document unstable, unavailable, or misleading cases. Expected outputs are a SHAP global/local module, examples/visualizations, validation notes, and plain-language rules.
+Completed activities
+Partially completed activities
+Dependency declaration. SHAP and optional LIME appear in requirements.txt; documentation identifies SHAP as primary. This is planning evidence only.
+Unavailable-state handling. questions.py records an unavailable run when no provider exists; QuestionDetailScreen.js displays that limitation instead of fabricating output.
+Not yet completed or blocked
+SHAP/LIME integration. No imports, explainer, contribution output, plot, comparison, or endpoint exists.
+Explanation validation/rules. No model-linked explanation, stability check, feature-direction check, or example exists.
+Mobile visualization. No feature-contribution plot, global importance view, or local explanation screen exists.
+Verification status
+Not implemented. The installed-library versus implementation distinction is decisive: dependency declarations and an honest unavailable contract exist, but no XAI functionality.
+Evidence
+requirements.txt
+backend/app/services/questions.py: get_analysis_provider() returns None
+mobile/src/screens/QuestionDetailScreen.js
+No SHAP/LIME imports or artifacts found
+Phase 5 Backend and API Development (Days 33-40)
+Estimated completion: 40% - supporting backend is substantial; ML-XAI API deliverable is missing.
+Expected responsibilities
+Create modular FastAPI services for data summaries, inference, explanations, and configuration; load the approved pipeline; expose dataset summaries, validated prediction, explanation, and model-information endpoints; provide errors, logging, authentication, authorization, and documented/tested contracts. Expected outputs are an operational FastAPI backend, documented/tested endpoints, and secure integration configuration.
+Completed activities
+Modular FastAPI project. main.py includes health, auth, admin, dashboard, narrative, review, vaccine-content, and question routers with separate schemas/services/models.
+Database/config foundation. database, models, migrations, alembic.ini, .env.example, and hosted DATABASE_URL support provide maintainable persistence/configuration.
+Authentication/authorization. JWT, rotating refresh sessions, Argon2, invitations, verification/reset, role checks, permissions, and rate limits are implemented.
+Validation/error/security. Pydantic schemas, sanitized validation errors, 429/503 handlers, no-store protected routes, HSTS in production, CORS, and production settings validation exist.
+Existing API contracts. Source OpenAPI tags/responses and tests cover current auth/admin/dashboard/narrative/review/content/question APIs.
+Operational evidence. Render /api/v1/health and /api/v1/health/database returned HTTP 200 during this audit.
+Partially completed activities
+Question-analysis boundary. Immutable analysis rows and provider/model/dataset/explanation fields exist, but the provider is None and responses are unavailable.
+API verification. Broad tests exist, but the full run has one failure and no Postman/equivalent ML-XAI request evidence exists.
+Production API documentation. OpenAPI is generated outside production; production docs are intentionally disabled.
+Not yet completed or blocked
+Dataset-summary endpoint. No endpoint returns authoritative record counts, variables, distributions, or summary charts.
+Prediction/explanation/model-info endpoints. No model-backed endpoints or active startup loading exist.
+ML-XAI integration specification. No stable model contract exists because task, target, feature schema, version, and metrics are unresolved.
+Verification status
+The supporting backend is implemented but not fully verified because pytest has one failing regression. The official Phase 5 outcome, a tested ML-XAI API, is not implemented.
+Evidence
+backend/app/main.py
+backend/app/api/routes/
+backend/app/services/questions.py
+backend/app/core/config.py and permissions.py
+backend/migrations/versions/
+tests/test_openapi_documentation.py
+Phase 6 Flutter Mobile Application Development (Days 41-50)
+Estimated completion: 35% - partially implemented; framework differs from the recommendation and analytics screens are absent.
+Expected responsibilities
+Create Flutter/Dart structure and navigation; implement sign-in, home/dashboard, dataset insights, analysis/prediction input, results, explanations, API connectivity, loading/error handling, understandable labels, and responsible-use wording. Expected outputs are a core mobile application, backend connection, and mobile display of prediction/XAI results.
+Completed activities
+Mobile structure/navigation. App.js, RootNavigator.js, shared components, themes, contexts, and translations provide an Expo React Native structure.
+Authentication/account. Login, registration, verification, reset, invitation, profile, password/email, logout, and deletion workflows use backend contracts.
+Existing workflows. Home, resources, official content, narratives, questions, and Health Expert review screens exist.
+API client/error handling. client.js has bearer tokens, refresh recovery, bounded timeouts, and localized error mapping.
+Build readiness. app.json, eas.json, and android-apk-deployment.md define Android/API profiles; Expo Android export passed.
+Partially completed activities
+Framework approval. The PDF recommends Flutter/Dart; the current client is Expo React Native/JavaScript. No supervisor approval record for the deviation was found.
+Functional API consumption. Existing workflows use actual APIs, but no prediction/XAI contract is consumed.
+AI analysis UI. Question screens support ready/unavailable/failed states, but the current provider returns unavailable.
+Not yet completed or blocked
+Dataset Insights. No record-count, variable-summary, or analytical chart screen exists.
+Prediction input/results/Why This Result. No model-specific input, output, confidence, version, global importance, or local contribution presentation exists.
+Signed APK. No APK or EAS cloud-build result was found; signing, device install, and distribution remain manual dependencies.
+Verification status
+Implemented but not adequately verified for the job-description workflow. Mobile tests are contract/static tests and Expo export proves bundling, not device usability or ML functionality.
+Evidence
+mobile/App.js and mobile/src/navigation/RootNavigator.js
+mobile/src/screens/ and mobile/src/components/
+mobile/src/api/client.js
+mobile/app.json and mobile/eas.json
+mobile/tests/*.test.cjs: 15/15 pass
+docs/android-apk-deployment.md
+Phase 7 System Integration and Testing (Days 51-56)
+Estimated completion: 20% - foundation verification exists; full analytical workflow is not testable.
+Expected responsibilities
+Integrate mobile, backend, model, and XAI; exercise input through prediction and explanation; compare mobile/backend outputs; test valid/invalid/missing/unavailable paths; test an Android device/emulator; measure response time/responsiveness; perform security checks; record/fix defects. Expected outputs are an integrated test report, defect log/evidence of fixes, and release-candidate package.
+Completed activities
+Backend tests. The suite covers auth, authorization, lifecycle, security, database isolation, narratives, reviews, questions, OpenAPI, rate limits, and health; 267 passed.
+Mobile tests. The Node suite produced 15/15 passes covering current CHW/reviewer/theme/account/resource contracts.
+Bundle verification. Expo Android export completed and produced a bundle.
+Hosted checks. Render application and database health endpoints returned HTTP 200.
+Partially completed activities
+Quality verification. Alembic passes, but Ruff fails one import-order check and pytest has one failing last-administrator deletion test.
+Service integration. Existing API/mobile workflows are partially contract-verified; no complete deployed device journey was exercised.
+Not yet completed or blocked
+Mobile-API-ML-XAI end-to-end test. Cannot run because there is no active model/XAI provider.
+Output comparison. No prediction output exists to compare.
+Device/performance/security test. No device report or ML response-time evidence exists.
+Release candidate/defect log. No integrated ML release candidate or dedicated integration defect log was found.
+Verification status
+Implemented and verified only for supporting components. The critical acceptance criterion - end-to-end mobile agreement with backend model output - is blocked.
+Evidence
+pytest -q: 267 passed, 1 failed
+npm test in mobile: 15 passed
+npx expo export --platform android: passed
+alembic check: passed
+ruff check: one I001 failure
+Render health/database: HTTP 200
+Phase 8 Final Evaluation and Documentation (Days 57-60)
+Estimated completion: 35% - documentation foundation exists; analytical final package is absent.
+Expected responsibilities
+Run final acceptance; finalize ML performance and test-data limitations; review XAI clarity/faithfulness; prepare architecture/deployment guides and user guide; organize source/config/model artifacts/API documentation; and prepare final report/demo materials. Expected outputs are the final mobile prototype, ML/XAI package with evaluation evidence, backend/API documentation, mobile source, user guide, deployment guide, and final report.
+Completed activities
+Technical documentation. README.md, requirements documents, traceability matrix, permissions, mobile reports, completed-features documentation, and this report document the current foundation.
+Deployment guidance. android-apk-deployment.md documents EAS APK profiles, API configuration, signing/manual release steps, and production checks.
+Source organization. Separate backend, mobile, data, models, notebooks, reports, docs, and tests directories are version controlled.
+Known limitations. Existing docs disclose missing dataset/model/XAI capabilities and avoid fabricated AI output.
+Partially completed activities
+Final handover. This report supplies the formal progress record but cannot substitute for missing evaluation, model artifacts, XAI examples, or a working analytical release.
+User guide. Current documentation covers account/review/deployment workflows; a guide for dataset overview, predictions, and explanations is absent.
+Not yet completed or blocked
+Final D1-D8 acceptance. D1-D4 and analytical portions of D5-D7 cannot be accepted without data/model/XAI/integration evidence.
+ML/XAI package and demo. No trained artifact, evaluation report, model card, XAI examples, or analytical demo exists.
+Final analytical mobile prototype. Current app is a secure workflow foundation, not the final data-summary/prediction/explanation prototype.
+Verification status
+Partially implemented and verified only for documentation of the existing foundation. Final analytical acceptance remains outstanding.
+Evidence
+README.md
+docs/requirements/ and docs/mobile/
+docs/completed_features.md and docs/permission_management.md
+docs/android-apk-deployment.md
+reports/
+This VaxInsight_Project_Progress_Report.docx
+6 Detailed Machine-Learning and Explainable AI Assessment
+The project was audited strictly here because the official deliverables depend on evidence of data, training, evaluation, model-linked explanations, and end-to-end consumption. Library declarations, database columns, generic analysis fields, or an unavailable-state UI are not counted as a trained model or XAI implementation.
+Required ML/XAI question
+Current evidence and finding
+Status
+1. Dataset obtained?
+Only .gitkeep placeholders in data directories; no authoritative dataset file.
+Blocked
+2. Dataset quality assessment?
+No inventory, data-quality log, provenance record, or field-level assessment.
+Blocked
+3. EDA performed?
+notebooks/ is empty; no EDA report, chart, or summary.
+Not implemented
+4. Cleaning/preprocessing?
+No preprocessing module, transformation log, or reusable pipeline.
+Not implemented
+5. Feature engineering?
+No feature definitions, engineering code, or approved target/features.
+Blocked
+6. ML algorithms?
+No Python code imports scikit-learn/XGBoost or defines training; dependencies only.
+Not implemented
+7. Model training?
+No training logs, notebooks, serialized model, or experiment output.
+Not implemented
+8. Metrics/evaluation?
+No precision, recall, F1, ROC-AUC, confusion matrix, MAE, RMSE, R-squared, calibration, or subgroup results.
+Not implemented
+9. Comparison/selection?
+No candidates, validation comparison, selection rationale, version, or model card.
+Not implemented
+10. SHAP?
+SHAP appears in requirements.txt only; no explainer, output, plot, or endpoint.
+Not implemented
+11. LIME?
+LIME is optional in requirements.txt only; no implementation or comparison.
+Not implemented
+12. Global/local explanations?
+No global importance or individual contribution data; QuestionAnalysis fields are storage contracts.
+Not implemented
+13. FastAPI integration?
+get_analysis_provider() returns None; analysis runs are recorded unavailable.
+Blocked
+14. Mobile predictions?
+Existing APIs are consumed, but no prediction contract exists and analysis is unavailable.
+Blocked
+15. Meaningful explanations?
+Honest unavailable/failed/ready branches and responsible-use copy exist, but no actual model-linked explanation is available.
+Partially implemented
+ML/XAI conclusion. The current implementation is dependency-ready and contract-aware, not model-ready in the evidentiary sense. Dataset intake and target/use-case approval are the gate for Phases 2-4.
+7 Backend Implementation Assessment
+Backend criterion
+Observed implementation
+Verification and status
+FastAPI architecture
+Modular routes, schemas, services, models, settings, dependencies, and exception handling.
+Source verified; implemented
+Database/migrations
+PostgreSQL/hosted DATABASE_URL; 11 Alembic revisions; application entities.
+Alembic and remote DB check pass; implemented
+Authentication/security
+JWT, refresh rotation, Argon2, email flows, invitations, permissions, rate limits, headers.
+Broad tests; one full-suite failure; not fully verified
+API implementation
+Auth/admin/dashboard/narrative/review/content/question APIs; no analytical endpoints.
+Supporting APIs implemented; ML-XAI partial
+Validation/error handling
+Pydantic schemas, sanitized 422, 429/503 handlers, client mapping.
+Implemented and tested
+ML integration
+Provider protocol and unavailable/failed/ready data contract; provider is None.
+No real ML output
+Automated testing
+31 Python test files; 267 pass and 1 fail.
+Implemented but not clean
+API documentation
+OpenAPI tags/responses in source; production docs disabled.
+Source/local evidence; production exposure unverified
+Deployment
+Render-oriented requirements and hosted DB support; no Dockerfile/render.yaml found.
+Remote service verified; reproducible packaging partial
+8 Mobile Application Implementation Assessment
+Mobile criterion
+Observed implementation
+Status
+Structure/navigation
+Expo React Native JavaScript, RootNavigator, shared components, themes, contexts, translations.
+Implemented; framework approval unverified
+Authentication
+Login, registration, verification, reset, invitation, profile, session handling.
+Implemented; contract-verified
+Dashboard/current workflows
+Home, resources, vaccine content, narratives, questions, Health Expert review.
+Implemented for current scope
+Dataset insights
+No record-count, variable-summary, or analytical chart screen/API.
+Not implemented
+Analysis/prediction input
+Narrative/question submission exists; no model-specific fields or validation.
+Partially implemented
+Prediction results
+No model output, confidence/uncertainty, version, or result screen.
+Not implemented
+SHAP/LIME presentation
+No global feature importance or local contribution screen; unavailable state only.
+Not implemented
+Resources/profile/settings
+Source-backed content, language/theme, password/email, logout/deletion.
+Implemented
+API/error handling
+Bearer token, refresh recovery, timeout, localized mapping, loading/empty/retry states.
+Implemented at contract/UI level
+APK readiness
+Expo export passes; EAS profiles request APKs; no signed APK/device/release evidence.
+Partially implemented
+Many screens are real and useful for the secure account/content/review foundation. They must not be scored as functionally complete for the official analytics scope because Dataset Insights, Analysis/Prediction, Prediction Results, and Why This Result are absent as working ML features.
+9 Database and API Assessment
+The database is appropriate for the current foundation. It stores users, invitations, sessions, verification/reset tokens, audit events, rate limits, narratives/revisions, review assignments/evidence, vaccine sources/content, questions, analysis-run records, and professional responses. It does not store an authoritative analytical dataset, field dictionary, feature lineage, model versions, evaluation metrics, SHAP payloads, or prediction records for the official workflow.
+API group
+Representative endpoints
+Audit interpretation
+Health
+GET /api/v1/health; GET /api/v1/health/database
+Operational and verified on Render
+Authentication/accounts
+Registration, login, refresh, logout, invitations, verification, password, profile, deletion
+Implemented and tested
+Administration
+User directory, invitations, dashboard, audit, permissions, vaccine-content management
+Implemented with role authorization
+Narratives/reviews
+Owner-scoped narratives, assigned reviews, evidence, status, history, escalation
+Implemented provisional workflow
+Questions
+Questions, analysis request, review queue, professional response
+Analysis boundary exists; provider unavailable
+Official vaccine content
+Published content and source registry
+Implemented source-backed workflow
+Required analytical APIs
+Dataset summary, prediction, global/local SHAP, model information
+Not found in current route set
+10 Testing and Validation Assessment
+Check
+Command or evidence
+Result
+Backend tests
+python -m pytest -q
+267 passed, 1 failed: last-active-administrator hard-delete test.
+Mobile tests
+npm test from mobile
+15 passed, 0 failed.
+Android export
+npx expo export --platform android
+Passed; Android bundle and metadata generated.
+Migration state
+python -m alembic check
+Passed; no new upgrade operations.
+Python quality
+python -m ruff check backend tests
+Failed one I001 import-order check in backend/app/database/database.py.
+Git whitespace
+git diff --check
+Passed; line-ending warnings only.
+Hosted app health
+GET /api/v1/health
+HTTP 200; status healthy.
+Hosted DB health
+GET /api/v1/health/database
+HTTP 200; database connected.
+ML evaluation
+Repository-wide source/artifact inspection
+No dataset, model, metric, or validation evidence.
+Full mobile-API-ML-XAI flow
+No executable test path available
+Blocked by missing model/provider.
+Android device/emulator
+No device report or APK found
+Unverified.
+Postman/API collection
+No collection found; no ML-XAI route exists
+Not implemented.
+Testing conclusion. Supporting test coverage is credible, but the failing backend test and absence of ML/XAI/device evidence mean the project is not ready for final acceptance against D3, D4, D6, or D7.
+11 Deployment Assessment
+Deployment area
+Observed evidence
+Status and limitation
+Repository/configuration
+GitHub remote https://github.com/gabiro1/VaxInsight.git; .env.example, requirements, EAS profiles, deployment guide.
+Source configuration present; mobile/deployment changes are uncommitted.
+Backend hosting
+https://vaxinsight-api.onrender.com responds on health routes; Render-focused requirements and hosted DB support.
+Deployed backend verified for health/database only.
+Production variables
+.env.example documents DB, secret, JWT, SMTP, rate-limit, CORS, and MODEL_PATH placeholders; config validates production settings.
+Template evidence exists; secrets/SMTP not independently verified.
+Database connectivity
+/api/v1/health/database returned database connected.
+Connectivity verified; analytical schema/data absent.
+Mobile build
+app.json, eas.json, Android package com.vaxinsight.mobile, hosted API URL.
+Bundle export verified; EAS cloud build/signing/device install not verified.
+Distribution
+android-apk-deployment.md documents EAS and GitHub Release steps; no APK/release evidence.
+Manual dependencies remain; icon is documented as missing.
+Deployment conclusion: there is evidence of a live backend and an exportable Android bundle. This is not a fully operational end-to-end system because analytical services, model, explanations, signed APK, device verification, and release distribution are not evidenced.
+12 Overall Progress Summary
+Summary item
+Audit result
+Number of implementation phases
+8 official phases, Days 1-60.
+Completed activities
+Approximately 20 consolidated clusters: secure FastAPI foundation, database/migrations, account lifecycle, authorization/audit/rate limiting, narrative/review/content/question workflows, mobile foundation, API client/error handling, documentation, and deployment preparation.
+Partially completed activities
+Approximately 13 clusters: requirements/use-case definition, governance, question-analysis contract, API verification, mobile analytics boundary, build/release readiness, final documentation, and integration verification.
+Outstanding activities
+Approximately 30 clusters remain, including dataset assessment, preprocessing, EDA, model training/evaluation, SHAP/LIME, analytical endpoints, target mobile modules, end-to-end testing, final analytical package, and release evidence.
+Blocked activities
+Most outstanding ML/XAI work is blocked by the missing dataset, target/use-case decision, data permissions/ethics/governance, and absence of a model contract.
+Major achievements
+Secure role-based backend; PostgreSQL/Alembic; account/security workflows; human-review/content foundations; React Native navigation/themes/API client; hosted health; EAS preparation.
+Major gaps
+No dataset, EDA/preprocessing, trained/evaluated model, SHAP/LIME, analytical API, target mobile screens, ML end-to-end validation, signed APK, or device evidence.
+External dependencies
+Dataset package; supervisor target/use-case/framework approval; ethics/consent; domain review; EAS account/signing; Android device; production SMTP/release credentials.
+Critical next steps
+Secure dataset/governance decision, complete Phase 1, implement Phases 2-4, lock ML API contracts, then complete Phases 5-8.
+Phase estimates and weighted score
+Phase
+Weight
+Estimate
+Weighted contribution
+1 Requirements/dataset
+10%
+40%
+4.0%
+2 Data/EDA
+15%
+0%
+0.0%
+3 ML
+20%
+0%
+0.0%
+4 XAI
+15%
+0%
+0.0%
+5 Backend/API
+15%
+40%
+6.0%
+6 Mobile
+15%
+35%
+5.25%
+7 Integration/testing
+5%
+20%
+1.0%
+8 Finalization
+5%
+35%
+1.75%
+Overall
+100%
+Approximately 18%
+18.0%
+13 Outstanding Deliverables
+Official deliverable
+Current status
+Required evidence to close
+D1 Requirements and dataset assessment
+Partial / blocked
+Dataset, provenance/permissions, record/field inventory, data dictionary, target/use-case, and approved design.
+D2 Prepared dataset and pipeline
+Not implemented / blocked
+Cleaned dataset, quality log, EDA, reusable preprocessing, and leakage-aware split.
+D3 ML model
+Not implemented / blocked
+Trained model, held-out evaluation, comparison, metrics, limitations, saved pipeline, version, model card.
+D4 XAI module
+Not implemented / blocked
+SHAP global/local implementation, outputs/plots, validation notes, plain-language rules.
+D5 Backend API
+Partial
+Dataset-summary, prediction, explanation, model-info endpoints with contracts, tests, auth, deployment evidence.
+D6 Mobile application
+Partial
+Approved framework, insights, prediction input/results, global/local explanations, live API consumption.
+D7 Integrated prototype
+Blocked
+Full end-to-end report, matching outputs, invalid/unavailable/device/performance/security tests, defect log.
+D8 Documentation
+Partial
+Analytics user guide, architecture/API guide, evaluation report, limitations, final source/model/config package.
+14 Prioritized Action Plan
+The plan follows the original phases and priorities in the job description. It prioritizes the smallest dataset-backed analytical scope and does not add unrelated features.
+Priority 1 - Critical
+Phase
+Action
+Completion evidence
+Dependency/owner
+Phase 1
+Obtain the authoritative dataset package and document provenance, permissions, period, records, fields, labels, language, and restrictions.
+Dataset inventory, data dictionary, and supervisor sign-off.
+Data custodian/supervisor/ethics
+Phase 1
+Approve one primary analytical use case and target based on actual data.
+Decision record with target, interpretation, and metrics.
+Supervisor/ML/public-health
+Phase 1
+Confirm Flutter versus React Native approval before building analytics UI.
+Decision register and architecture note.
+Supervisor/technical lead
+Phase 1
+Confirm ethics, consent, de-identification, retention, withdrawal, and access rules.
+Governance/ethics evidence.
+Supervisor/data owner/ethics
+Priority 2 - High
+Phase
+Action
+Completion evidence
+Dependency/owner
+Phase 2
+Implement loading, quality checks, cleaning, identifier separation, EDA, preprocessing, and splits.
+Reproducible pipeline, cleaned data, quality log, charts.
+ML engineer
+Phase 3
+Train baseline and justified candidate model; compare and document limitations.
+Pipeline, held-out metrics, comparison, model card.
+ML engineer/supervisor
+Phase 4
+Integrate SHAP global/local explanations and non-causal wording; add LIME only if justified.
+Module, outputs, validation notes, wording rules.
+ML/domain reviewer
+Phase 5
+Lock model contract and implement summary, prediction, explanation, and model-info endpoints.
+OpenAPI, endpoint tests, Postman/equivalent, deployed evidence.
+Backend/ML engineer
+Priority 3 - Medium
+Phase
+Action
+Completion evidence
+Dependency/owner
+Phase 6
+Add Dataset Insights, Analysis/Prediction, Prediction Results, and Why This Result screens.
+Live API responses with loading, validation, empty, error, unavailable states.
+Mobile engineer
+Phase 5-6
+Add only task-appropriate charts and readable contributions.
+Screenshots and tests with real outputs.
+ML/mobile engineer
+Phase 7
+Fix the failing last-administrator test and Ruff import-order failure.
+Clean pytest and Ruff runs.
+Backend engineer
+Phase 7
+Run integration, security, performance, and Android device tests.
+Integrated report, timings, device evidence, defect log.
+QA/backend/mobile
+Priority 4 - Finalization
+Phase
+Action
+Completion evidence
+Dependency/owner
+Phase 8
+Prepare analytics user guide, architecture/deployment guide, and limitations.
+Reviewed guide set aligned to actual behavior.
+Technical writer/project owner
+Phase 8
+Package source, templates, model artifacts, API docs, evaluation, and known limitations without secrets.
+Release checklist and package inspection.
+Project owner
+Phase 8
+Complete EAS build, install APK, and document distribution.
+Signed APK, device test, release notes.
+Mobile/account owner
+Phase 8
+Run D1-D8 acceptance and obtain supervisor/domain review.
+Signed acceptance checklist and demo materials.
+Supervisor/health/ML reviewers
+15 Risks, Blockers, and Dependencies
+Risk or blocker
+Impact
+Current evidence
+Mitigation
+Dataset late/incomplete/unavailable
+Blocks Phases 1-4 and analytical portions of 5-8.
+Only placeholders in data directories; SD-007 unresolved.
+Obtain governed dataset; early quality report; approved descriptive fallback only.
+No suitable target label
+Supervised prediction may be invalid.
+No target/use-case decision; SD-006 unresolved.
+Use exploratory/clustering only when justified; never invent labels.
+Sensitive health/personal information
+Privacy, ethics, and compliance risk.
+Consent/retention/governance unresolved.
+Minimize/de-identify, restrict, secure, and obtain approvals.
+Small or imbalanced dataset
+Unstable or misleading model results.
+Cannot assess until data arrives.
+Simple baselines, suitable validation, class-sensitive metrics, calibration/subgroups.
+XAI misunderstood as causation
+Unsupported health conclusions.
+No active XAI; risk identified in PDF.
+Model-linked wording, uncertainty, domain review, non-causal language.
+Framework mismatch
+Rework or approval risk.
+PDF recommends Flutter; code uses Expo React Native.
+Record supervisor decision before analytics UI.
+Backend regression
+Release/security confidence risk.
+One pytest failure and one Ruff failure.
+Fix and rerun full pytest/Ruff before integration sign-off.
+Production release dependencies
+No installable mobile release.
+EAS profile but no APK/device/release evidence.
+Complete login/signing/build/install and retain evidence.
+Uncommitted working-tree changes
+Reproducibility ambiguity.
+Mobile changes plus deployment docs/config are uncommitted.
+Review, commit, and tag intended release state.
+16 Final Assessment and Recommendations
+The actual implementation is materially stronger than an empty prototype but materially short of the official VaxInsight objective. The project has a credible secure backend and mobile foundation, plus evidence of a live Render service and an exportable Android bundle. Those achievements should be credited. They do not satisfy the defining ML/XAI acceptance criteria because the authoritative dataset, analytical task, model, evaluation, SHAP explanations, model-backed API, and end-to-end mobile workflow are not present.
+The most important recommendation is to stop treating the dependency list, generic analysis fields, unavailable-state UI, or MODEL_PATH as evidence of completed AI functionality. Preserve the existing honest boundary and make dataset/governance the formal gate for the next implementation cycle. Once the dataset and target are approved, implement Phases 2-4 in order, then stabilize the API contract before extending the mobile client.
+Before describing the project as complete or release-ready, require D1-D4 evidence; dataset-summary, prediction, explanation, and model-information endpoints; mobile screens that display real outputs with limitations; clean tests and code-quality checks; end-to-end mobile/backend comparison; device/APK evidence; and supervisor/domain acceptance of analytical wording.
+Final rating. Secure application foundation: strong and demonstrable. ML/XAI implementation: not started beyond dependency and contract preparation. Official job-description completion: approximately 18%, with the central analytical deliverables blocked pending data and approvals.
+Appendix A - Evidence Register
+Evidence
+Use in this report
+Jovial Job Desc.pdf, 9 pages
+Primary source for objective, architecture, eight phases, outputs, acceptance criteria, risks, and priorities.
+README.md
+Project purpose, proposed architecture, dataset-first principle, checklist, account/security scope, disclaimer.
+backend/app/main.py
+FastAPI application, routers, OpenAPI configuration, middleware, security headers, handlers.
+backend/app/core/config.py; permissions.py
+Environment validation, production security rules, roles, implemented/reserved permissions.
+backend/app/services/questions.py
+Explicit analysis provider boundary; provider returns None and creates unavailable runs.
+backend/app/api/routes/, schemas/, services/
+Current API groups and contracts.
+backend/app/models/ and backend/migrations/versions/
+Persistence entities and migration history.
+mobile/App.js; mobile/src/navigation; mobile/src/screens; mobile/src/api/client.js
+Expo structure, workflows, screens, API, and error handling.
+mobile/tests/*.test.cjs
+15 passing mobile contract/preference tests.
+tests/
+Backend coverage; 267 passed, 1 failed.
+data/*/.gitkeep; models/.gitkeep; empty notebooks/
+Direct evidence dataset/model/notebook artifacts are absent.
+docs/requirements/, docs/mobile/, reports/
+Supporting requirements, decision, mobile, and feature documentation.
+docs/android-apk-deployment.md; mobile/eas.json; mobile/app.json
+Mobile deployment configuration and manual APK steps.
+Git history/current working tree
+Commit context, remote repository, and uncommitted changes.
+Render health checks
+Runtime evidence: application and database both HTTP 200 on 12 November 2026.
+Appendix B - Audit Commands and Results
+python -m pytest -q -> 267 passed, 1 failed in 51.17 seconds.
+npm test from mobile -> 15 passed, 0 failed.
+npx expo export --platform android -> passed and produced an Android bundle.
+python -m alembic check -> no new upgrade operations detected.
+python -m ruff check backend tests -> one I001 import-order failure.
+git diff --check -> no whitespace errors; line-ending warnings only.
+GET /api/v1/health -> HTTP 200, healthy.
+GET /api/v1/health/database -> HTTP 200, database connected.
+Repository-wide search -> no dataset, notebook, trained model, SHAP/LIME implementation, prediction route, or model-info route found.

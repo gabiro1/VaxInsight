@@ -1,6 +1,7 @@
+import { Skeleton } from "../components/Skeleton";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
@@ -95,7 +96,7 @@ export function AdminAuditScreen({ navigation }) {
             <ChoiceChip label={t.failure} onPress={() => setOutcomeFilter("failure")} selected={outcome === "failure"} />
           </ScrollView>
         </View>
-        {loading && !items.length ? <ActivityIndicator color={colors.orange} /> : null}
+        {loading && !items.length ? <Skeleton label={t.loading} count={3} /> : null}
         {error && !items.length && !loading ? <ErrorState actionLabel={t.retry} description={error} onRetry={() => load()} title={t.genericError} /> : null}
         {!loading && !error && !items.length ? <EmptyState description={t.noAuditDescription} icon="finger-print-outline" title={t.noAuditTitle} /> : null}
         <View style={styles.list}>
@@ -110,7 +111,7 @@ export function AdminAuditScreen({ navigation }) {
                 style={({ pressed }) => [styles.eventCard, pressed && styles.pressed]}
               >
                 <View style={styles.eventTop}>
-                  <View style={styles.eventIcon}><Ionicons color={colors.orange} name="finger-print-outline" size={19} /></View>
+                  <View style={styles.eventIcon}><Ionicons color={colors.secondaryText} name="finger-print-outline" size={19} /></View>
                   <View style={styles.eventCopy}>
                     <AppText variant="card">{event.action}</AppText>
                     <AppText style={styles.meta}>{formatDate(event.created_at, language)}</AppText>
@@ -160,7 +161,7 @@ const createStyles = (colors) => StyleSheet.create({
   eventCard: { padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, gap: spacing.sm, ...getShadows(colors).card },
   pressed: { opacity: 0.78 },
   eventTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  eventIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
+  eventIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   eventCopy: { flex: 1, gap: spacing.xxs },
   meta: { color: colors.muted, fontSize: 12 },
   expandedDetails: { paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: 1, borderTopColor: colors.divider },

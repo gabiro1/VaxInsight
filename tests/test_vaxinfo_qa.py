@@ -141,3 +141,86 @@ def test_general_local_answer_is_detailed_and_structured():
     assert "### Safety and Precautions\n" in result.answer
     assert "### Evidence and References\n" in result.answer
     assert len(result.answer) > 700
+
+@pytest.mark.parametrize("text", ["What is HPV vaccination?", "What does the HPV vaccine prevent?"])
+def test_overview_uses_vaccine_summary_before_external_explanation(text):
+    from app.services.llm import build_prompts
+
+    class Writer:
+        def analyze(self, question, context):
+            assert len(context) == 1
+            assert context[0]["vaccine"] == "HPV"
+            assert "who.int" in context[0]["source"]
+            system, prompt = build_prompts(
+                question=text, language="en", topic=None, approved_context=context
+            )
+            assert "Paraphrase" in system
+            assert "human papillomavirus" in prompt
+            return LLMAnalysisResult("writer", "mock", None, "Expanded answer", "", None, None)
+
+    question = SimpleNamespace(content=text, language="en", topic=None)
+    result = VaxInfoQuestionAnalysisProvider(Writer()).analyze(question, [])
+    assert result.answer == "Expanded answer"
+
+
+def test_summary_survives_writer_outage():
+    from app.services.llm import AllLLMProvidersFailed
+
+    class Offline:
+        def analyze(self, question, context):
+            raise AllLLMProvidersFailed("offline")
+
+    question = SimpleNamespace(content="What is HPV vaccination?", language="en", topic=None)
+    result = VaxInfoQuestionAnalysisProvider(Offline()).analyze(question, [])
+    assert result.provider == "vaxinfo-local"
+    assert "human papillomavirus" in result.answer
+    assert "who.int" in result.answer
+    assert "Record vaccine name" not in result.answer
+
+
+def test_missing_summary_does_not_call_writer(monkeypatch, tmp_path):
+    from app.services import vaxinfo_qa
+
+    monkeypatch.setattr(vaxinfo_qa, "_resolve_dataset_root", lambda: tmp_path)
+    question = SimpleNamespace(content="What is HPV vaccination?", language="en", topic=None)
+    result = VaxInfoQuestionAnalysisProvider(object()).analyze(question, [])
+    assert result.provider == "vaxinfo-local"
+
+@pytest.mark.parametrize(("question", "expected"), [
+    ("What is a vaccine?", "immune system"),
+    ("Can the polio vaccine cause polio?", "extremely rare"),
+    ("Does the HPV vaccine cause infertility?", "no evidence"),
+    ("What should I do if my child has a fever after vaccination?", "mild fever"),
+    ("How do vaccines work?", "immune system"),
+    ("Are vaccines really safe?", "tested for safety"),
+    ("Can vaccines cause autism?", "do not cause autism"),
+    ("What are vaccines made of?", "antigen"),
+    ("Can vaccines be given together?", "same visit"),
+    ("What is a booster shot?", "protection can weaken"),
+    ("Why do we need boosters?", "additional dose"),
+    ("Why do vaccines require multiple doses?", "multi-dose"),
+    ("How many doses of HPV do I need?", "depend on vaccine"),
+    ("Which vaccines do I need before traveling?", "destination"),
+    ("What if I missed my shot?", "miss a vaccine dose"),
+    ("What is herd immunity?", "immune"),
+    ("What is the flu vaccine?", "influenza"),
+    ("What is rabies vaccine?", "rabies"),
+    ("What is the MMR vaccine?", "mumps"),
+    ("What is BCG?", "tuberculosis"),
+    ("What is the HPV vaccine?", "papillomavirus"),
+    ("What is the COVID-19 vaccine?", "severe covid"),
+    ("What is the rotavirus vaccine?", "rotavirus disease"),
+])
+def test_offline_direct_answer_matches_question(question, expected):
+    result = VaxInfoQuestionAnalysisProvider().analyze(
+        SimpleNamespace(content=question, language="en", topic=None), []
+    )
+    direct = result.answer.split("### Detailed Explanation")[0]
+    assert expected in direct.casefold()
+    assert "https://" in result.answer
+
+
+def test_unknown_product_does_not_get_unrelated_answer():
+    question = SimpleNamespace(content="What is the ZZZ123 vaccine?", language="en", topic=None)
+    result = VaxInfoQuestionAnalysisProvider(object()).analyze(question, [])
+    assert "no verified answer" in result.answer

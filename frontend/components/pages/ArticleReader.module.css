@@ -1,0 +1,27 @@
+.index {display:grid; gap:16px; margin-bottom:36px}
+.index label {display:flex; flex-wrap:wrap; align-items:center; gap:16px; font-weight:700}
+.index select {width:auto}
+.index a,.reader a {color:var(--accent); font-weight:600}
+.reader {display:grid; grid-template-columns:minmax(180px,255px) minmax(0,680px); gap:clamp(28px,6vw,94px); max-width:1120px; margin:auto; padding:64px 24px 120px; color:var(--primary-text); overflow-wrap:anywhere}
+.reader nav {position:sticky; top:100px; align-self:start; max-height:calc(100vh - 120px); overflow:auto; display:grid; gap:14px; font-size:14px}
+.reader nav a {color:var(--secondary-text)}
+.reader a:hover {text-decoration:underline}
+.reader h1 {font-size:clamp(34px,4vw,54px); line-height:1.1; margin:20px 0}
+.reader h2 {font-size:clamp(24px,3vw,32px); line-height:1.2; margin:12px 0 20px}
+.reader p {white-space:pre-line; font-size:18px; line-height:1.75; margin:16px 0}
+.reader header {margin-bottom:40px}
+.reader header p {font-size:21px}
+.reader small,.reader figcaption {font-size:15px; color:var(--secondary-text); line-height:1.6}
+.reader section {margin-top:44px; border-top:1px solid var(--border); padding-top:24px; scroll-margin-top:100px}
+.reader figure,.reader .notice {padding:24px; margin:24px 0; background:var(--surface-secondary); border-radius:14px}
+.reader .notice {border-left:4px solid var(--accent)}
+.reader figure div {display:flex; align-items:center; justify-content:space-evenly; margin-bottom:20px; color:var(--accent)}
+.reader figure span {display:flex; flex:1; align-items:center; justify-content:space-evenly}
+.reader figure span:not(:nth-child(2)) {color:var(--primary-text)}
+.reader dl div {display:grid; grid-template-columns:35% 1fr; gap:12px; padding:14px 0; border-bottom:1px solid var(--border)}
+.reader dd,.reader summary {font-weight:700; margin:0}
+.reader summary {cursor:pointer; padding:18px 0}
+.reader table {width:100%; table-layout:fixed; margin:18px 0; text-align:left; border-collapse:collapse}
+.reader td,.reader th {padding:14px; border:1px solid var(--border)}
+.reader thead {background:var(--surface)}
+@media(max-width:800px){.reader {display:flex; flex-direction:column; padding:32px 18px 72px}.reader nav {position:static; max-height:none}.reader article {display:contents}.reader header {order:-1; margin:0}.reader section {margin-top:12px}}

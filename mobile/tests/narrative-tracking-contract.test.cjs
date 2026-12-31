@@ -20,7 +20,9 @@ test("narrative tracking uses the existing narrative surfaces and secure API con
   assert.match(client, /getNarrativeTracking: \(token, narrativeId\)/);
   assert.match(navigator, /name="TrackNarrative"\s+component=\{TrackNarrativeScreen\}/);
   assert.equal((navigator.match(/name="TrackNarrative"/g) || []).length, 1);
-  assert.match(trackScreen, /reference/);
+  assert.doesNotMatch(trackScreen, /setReference|copyReference|narrativeReference/);
+  assert.doesNotMatch(composer, /copyReference|setStringAsync\(submittedNarrative.reference|>\{submittedNarrative.reference\}/);
+  assert.match(trackScreen, /api\.trackNarrative\(\{\s*tracking_code: trackingCode\.trim\(\),?\s*\}\)/);
   assert.match(trackScreen, /tracking_code/);
   assert.match(trackScreen, /trackingTimeline/);
   assert.match(trackScreen, /trackingResponse/);

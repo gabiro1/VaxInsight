@@ -1,7 +1,7 @@
+import { Skeleton } from "../components/Skeleton";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -85,7 +85,7 @@ export function ResourcesScreen({ navigation }) {
         >
           <View style={styles.featureIcon}>
             <Ionicons
-              color={colors.primaryAccent}
+              color={colors.secondaryText}
               name="shield-checkmark-outline"
               size={25}
             />
@@ -99,11 +99,6 @@ export function ResourcesScreen({ navigation }) {
               <AppText style={styles.actionLabel}>
                 {t.browseVaccineUpdates}
               </AppText>
-              <Ionicons
-                color={colors.primaryAccent}
-                name="arrow-forward"
-                size={18}
-              />
             </View>
           </View>
         </Pressable>
@@ -120,7 +115,7 @@ export function ResourcesScreen({ navigation }) {
           >
             <View style={[styles.featureIcon, styles.questionIcon]}>
               <Ionicons
-                color={colors.primaryAccent}
+                color={colors.secondaryText}
                 name="help-circle-outline"
                 size={25}
               />
@@ -132,11 +127,6 @@ export function ResourcesScreen({ navigation }) {
               </AppText>
               <View style={styles.cardAction}>
                 <AppText style={styles.actionLabel}>{t.askQuestion}</AppText>
-                <Ionicons
-                  color={colors.primaryAccent}
-                  name="arrow-forward"
-                  size={18}
-                />
               </View>
             </View>
           </Pressable>
@@ -154,7 +144,7 @@ export function ResourcesScreen({ navigation }) {
           >
             <View style={styles.featureIcon}>
               <Ionicons
-                color={colors.primaryAccent}
+                color={colors.secondaryText}
                 name="document-text-outline"
                 size={25}
               />
@@ -166,11 +156,6 @@ export function ResourcesScreen({ navigation }) {
               </AppText>
               <View style={styles.cardAction}>
                 <AppText style={styles.actionLabel}>{t.newNarrative}</AppText>
-                <Ionicons
-                  color={colors.primaryAccent}
-                  name="arrow-forward"
-                  size={18}
-                />
               </View>
             </View>
           </Pressable>
@@ -187,7 +172,7 @@ export function ResourcesScreen({ navigation }) {
         >
           <View style={styles.featureIcon}>
             <Ionicons
-              color={colors.primaryAccent}
+              color={colors.secondaryText}
               name="checkmark-circle-outline"
               size={25}
             />
@@ -201,11 +186,6 @@ export function ResourcesScreen({ navigation }) {
               <AppText style={styles.actionLabel}>
                 {t.approvedNarratives}
               </AppText>
-              <Ionicons
-                color={colors.primaryAccent}
-                name="arrow-forward"
-                size={18}
-              />
             </View>
           </View>
         </Pressable>
@@ -226,7 +206,7 @@ export function ResourcesScreen({ navigation }) {
           >
             <View style={[styles.featureIcon, styles.learningMaterialsIcon]}>
               <Ionicons
-                color={colors.primaryAccent}
+                color={colors.secondaryText}
                 name="school-outline"
                 size={25}
               />
@@ -240,11 +220,6 @@ export function ResourcesScreen({ navigation }) {
                 <AppText style={styles.actionLabel}>
                   {t.viewLearningMaterials}
                 </AppText>
-                <Ionicons
-                  color={colors.primaryAccent}
-                  name="arrow-forward"
-                  size={18}
-                />
               </View>
             </View>
           </Pressable>
@@ -262,7 +237,7 @@ export function ResourcesScreen({ navigation }) {
           />
         ) : null}
         {learningMaterialsLoading ? (
-          <ActivityIndicator color={colors.orange} />
+          <Skeleton label={t.loading} count={3} />
         ) : null}
         {!isReviewer &&
         !learningMaterialsLoading &&
@@ -281,7 +256,7 @@ export function ResourcesScreen({ navigation }) {
               <View style={styles.sectionHeading}>
                 <View style={styles.sectionIcon}>
                   <Ionicons
-                    color={colors.primaryAccent}
+                    color={colors.secondaryText}
                     name="school-outline"
                     size={22}
                   />
@@ -294,15 +269,8 @@ export function ResourcesScreen({ navigation }) {
                 </View>
               </View>
               <View style={styles.guidanceList}>
-                {reviewerGuidanceSteps.map((step, index) => (
-                  <View key={step} style={styles.guidanceRow}>
-                    <View style={styles.guidanceNumber}>
-                      <AppText style={styles.guidanceNumberText}>
-                        {index + 1}
-                      </AppText>
-                    </View>
-                    <AppText style={styles.guidanceText}>{step}</AppText>
-                  </View>
+                {reviewerGuidanceSteps.map(step => (
+                  <AppText key={step} style={styles.guidanceText}>{step}</AppText>
                 ))}
               </View>
             </View>
@@ -310,7 +278,7 @@ export function ResourcesScreen({ navigation }) {
               <View style={styles.sectionHeading}>
                 <View style={styles.sectionIcon}>
                   <Ionicons
-                    color={colors.primaryAccent}
+                    color={colors.secondaryText}
                     name="help-circle-outline"
                     size={22}
                   />
@@ -327,7 +295,7 @@ export function ResourcesScreen({ navigation }) {
               <View style={styles.sectionHeading}>
                 <View style={styles.sectionIcon}>
                   <Ionicons
-                    color={colors.primaryAccent}
+                    color={colors.secondaryText}
                     name="information-circle-outline"
                     size={22}
                   />
@@ -375,10 +343,10 @@ const createStyles = (colors) =>
       borderRadius: 24,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
     },
     questionIcon: { backgroundColor: colors.surfaceSecondary },
-    learningMaterialsIcon: { backgroundColor: colors.accentBackground },
+    learningMaterialsIcon: { backgroundColor: colors.surfaceSecondary },
     cardCopy: { flex: 1, gap: spacing.xs },
     cardDescription: { color: colors.secondaryText, lineHeight: 21 },
     cardAction: {
@@ -388,7 +356,7 @@ const createStyles = (colors) =>
       marginTop: spacing.xs,
     },
     actionLabel: {
-      color: colors.primaryAccent,
+      color: colors.secondaryText,
       fontFamily: "DMSans_600SemiBold",
       fontSize: 14,
     },
@@ -419,27 +387,9 @@ const createStyles = (colors) =>
       borderRadius: 21,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
     },
     guidanceList: { gap: spacing.md, marginTop: spacing.sm },
-    guidanceRow: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: spacing.sm,
-    },
-    guidanceNumber: {
-      width: 28,
-      height: 28,
-      borderRadius: 14,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.primaryAccent,
-    },
-    guidanceNumberText: {
-      color: colors.primaryButtonText,
-      fontFamily: "DMSans_600SemiBold",
-      fontSize: 13,
-    },
-    guidanceText: { flex: 1, color: colors.primaryText, lineHeight: 21 },
+    guidanceText: { color: colors.primaryText, lineHeight: 21 },
     pressed: { opacity: 0.82 },
   });

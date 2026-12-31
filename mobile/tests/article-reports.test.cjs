@@ -19,7 +19,7 @@ test("article permissions and moderation labels match the reader and admin route
 });
 
 test("article client sends authenticated versioned reports and private decisions", async () => {
-  const script = read("../src/api/client.js").replace('import { API_BASE_URL } from "../config";','const API_BASE_URL = "";').replaceAll("export ", "");
+  const script = read("../src/api/client.js").replace('import { API_BASE_URL } from "../config";','const API_BASE_URL = "";').replace('import { emitToastEvent } from "../utils/toastEvents";', 'const emitToastEvent = () => {};').replaceAll("export ", "");
   const calls=[];
   const api=vm.runInNewContext(script+"\napi",{AbortController,setTimeout,clearTimeout,fetch:async(path,opts)=>{
     calls.push({path,opts}); return {ok:true,headers:{get:()=>"application/json"},json:async()=>({})};

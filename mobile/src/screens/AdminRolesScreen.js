@@ -1,7 +1,8 @@
+import { RevealScreen } from "../components/FeedbackMotion";
+import { FullScreenLoader } from "../components/StateView";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { api } from "../api/client";
 import { AdminAccessDenied, AdminHeader } from "../components/AdminComponents";
@@ -42,10 +43,10 @@ export function AdminRolesScreen({ navigation }) {
   }, [load]);
 
   if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
-  if (loading && !roles.length) return <ActivityIndicator color={colors.orange} style={styles.loader} />;
+  if (loading && !roles.length) return <FullScreenLoader label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <AdminHeader description={t.adminRolesIntro} navigation={navigation} title={t.adminRoles} />
         {error && !roles.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={load} title={t.genericError} /> : null}
@@ -60,7 +61,7 @@ export function AdminRolesScreen({ navigation }) {
               onPress={() => navigation.navigate("AdminRoleDetail", { role: item.role })}
               style={({ pressed }) => [styles.card, pressed && styles.pressed]}
             >
-              <View style={styles.iconCircle}><Ionicons color={colors.orange} name="key-outline" size={21} /></View>
+              <View style={styles.iconCircle}><Ionicons color={colors.secondaryText} name="key-outline" size={21} /></View>
               <View style={styles.copy}>
                 <AppText variant="card">{roleLabel(item.role, t)}</AppText>
                 <AppText style={styles.meta}>{t.permissionCount.replace("{count}", item.permissions?.length || 0)}</AppText>
@@ -70,25 +71,23 @@ export function AdminRolesScreen({ navigation }) {
           ))}
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={t.adminPermissions} onPress={() => navigation.navigate("AdminPermissions")} style={({ pressed }) => [styles.catalogueLink, pressed && styles.pressed]}>
-          <Ionicons color={colors.orange} name="list-outline" size={20} />
+          <Ionicons color={colors.secondaryText} name="list-outline" size={20} />
           <AppText style={styles.catalogueLabel}>{t.adminPermissions}</AppText>
-          <Ionicons color={colors.orange} name="arrow-forward" size={18} />
         </Pressable>
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
 const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  loader: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   list: { gap: spacing.sm },
   card: { minHeight: 78, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: spacing.sm, ...getShadows(colors).card },
   pressed: { opacity: 0.78 },
-  iconCircle: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
+  iconCircle: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   copy: { flex: 1, gap: spacing.xxs },
   meta: { color: colors.muted, fontSize: 13 },
   catalogueLink: { minHeight: 52, paddingHorizontal: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: spacing.sm, ...getShadows(colors).card },
-  catalogueLabel: { flex: 1, color: colors.orange, fontFamily: "DMSans_600SemiBold", fontSize: 14 },
+  catalogueLabel: { flex: 1, color: colors.secondaryText, fontFamily: "DMSans_600SemiBold", fontSize: 14 },
 });

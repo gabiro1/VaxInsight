@@ -338,7 +338,7 @@ def test_daily_analysis_reminder_waits_until_the_selected_cadence(
     assert len(sender.calls) == 2
 
 
-def test_published_content_hook_notifies_but_drafts_do_not():
+def test_content_route_never_waits_for_push_delivery():
     actor = User(
         id=uuid4(),
         email="publisher@example.com",
@@ -355,7 +355,7 @@ def test_published_content_hook_notifies_but_drafts_do_not():
         "jurisdiction": "global",
     }
 
-    for content_status, should_notify in (("draft", False), ("published", True)):
+    for content_status in ("draft", "published"):
         content_data = VaccineContentCreate(
             source=source,
             language="en",
@@ -372,50 +372,25 @@ def test_published_content_hook_notifies_but_drafts_do_not():
                 return_value=content,
             ),
             patch(
-                "app.api.routes.vaccine_content.dispatch_new_vaccine_content_notification"
+                "app.services.notifications.dispatch_new_vaccine_content_notification"
             ) as dispatch,
         ):
             assert create_content(content_data, current_user=actor, db=db) is content
 
-        assert dispatch.called is should_notify
+        dispatch.assert_not_called()
 
 
-def test_published_content_hook_ignores_provider_failure():
-    actor = User(
-        id=uuid4(),
-        email="publisher-failure@example.com",
-        hashed_password="hash",
-        is_active=True,
-        status=AccountStatus.ACTIVE.value,
-        role=UserRole.ADMINISTRATOR.value,
-    )
-    db = MagicMock()
-    content_data = VaccineContentCreate(
-        source={
-            "authority": "Approved Authority",
-            "name": "Official source",
-            "url": "https://authority.example/source",
-            "jurisdiction": "global",
-        },
-        language="en",
-        category="general",
-        title="Title",
-        summary="Summary",
-        body="Body",
-        status="published",
-    )
-    content = SimpleNamespace(status="published")
+def test_worker_acknowledges_queued_content():
+    from app.services.notifications import deliver_pending_content
 
+    content = SimpleNamespace(push_pending_at=datetime.now(UTC))
     with (
-        patch(
-            "app.api.routes.vaccine_content.create_vaccine_content",
-            return_value=content,
-        ),
-        patch(
-            "app.api.routes.vaccine_content.dispatch_new_vaccine_content_notification",
-            side_effect=RuntimeError("provider unavailable"),
-        ),
+        patch("app.database.database.SessionLocal") as factory,
+        patch("app.services.notifications.dispatch_new_vaccine_content_notification") as dispatch,
     ):
-        assert create_content(content_data, current_user=actor, db=db) is content
-
-    db.rollback.assert_called_once()
+        db = factory.return_value.__enter__.return_value
+        db.scalar.side_effect = [content, None]
+        assert deliver_pending_content()
+        assert content.push_pending_at is None
+        assert not deliver_pending_content()
+        dispatch.assert_called_once_with(db, content=content)

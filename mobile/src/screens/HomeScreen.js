@@ -1,9 +1,14 @@
+import { measureOrigin } from "../components/RouteMotion";
+import { Reveal } from "../components/FeedbackMotion";
+import { Skeleton } from "../components/Skeleton";
+import { GuestProfileMenu } from "../components/GuestProfileMenu";
+import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useMotionDisabled } from "../components/Motion";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Image,
+  useWindowDimensions,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -11,11 +16,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
+import { SettingsGroup, SettingsRow } from "../components/SettingsGroup";
 
 import { api } from "../api/client";
 import { privateCopy } from "../utils/privateFactCheck";
 import { useAuth } from "../context/AuthContext";
+import { reviewLabels } from "./AnswerReview";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import {
@@ -38,8 +44,6 @@ import {
 import { AppText } from "../components/AppText";
 import { BrandMark } from "../components/BrandMark";
 import { InlineNotice } from "../components/InlineNotice";
-import { PrimaryButton, SecondaryButton } from "../components/PrimaryButton";
-import { ProfileMenu } from "../components/ProfileMenu";
 import { StatusPill } from "../components/StatusPill";
 import { EmptyState, ErrorState } from "../components/StateView";
 import { NotificationInboxScreen } from "./NotificationInboxScreen";
@@ -47,15 +51,11 @@ import { NotificationInboxScreen } from "./NotificationInboxScreen";
 function PlatformMetric({ colors, icon, label, value, suffix = "", styles }) {
   return (
     <View style={styles.platformMetric}>
-      <View style={styles.platformMetricTop}>
-        <View style={styles.platformMetricIcon}>
-          <Ionicons color={colors.primaryAccent} name={icon} size={24} />
-        </View>
-      </View>
+      <Ionicons color={colors.icon} name={icon} size={19} />
+      <AppText style={styles.rowTitle}>{label}</AppText>
       <AppText
         style={styles.platformMetricValue}
-      >{`${value ?? 0}${suffix}`}</AppText>
-      <AppText style={styles.platformMetricLabel}>{label}</AppText>
+      >{value == null ? "—" : `${value}${suffix}`}</AppText>
     </View>
   );
 }
@@ -71,7 +71,8 @@ export function HomeScreen({ navigation }) {
   const [recentLoading, setRecentLoading] = useState(true);
   const [recentError, setRecentError] = useState("");
   const [ownerSnapshot, setOwnerSnapshot] = useState(null);
-  const personalSummary = user?.id && ownerSnapshot?.owner === user.id ? ownerSnapshot.summary : null;
+  const personalSummary =
+    user?.id && ownerSnapshot?.owner === user.id ? ownerSnapshot.summary : null;
   const [personalSummaryLoading, setPersonalSummaryLoading] = useState(false);
   const [personalSummaryError, setPersonalSummaryError] = useState("");
   const [vaccineContent, setVaccineContent] = useState([]);
@@ -83,9 +84,8 @@ export function HomeScreen({ navigation }) {
   const [reviewerAssignments, setReviewerAssignments] = useState([]);
   const [reviewerLoading, setReviewerLoading] = useState(true);
   const [reviewerError, setReviewerError] = useState("");
-  const [profileMenuVisible, setProfileMenuVisible] = useState(false);
   const [notificationVisible, setNotificationVisible] = useState(false);
-  const contentLanguage = language === "rw" ? "rw" : "en";
+
 
   const canManageNarratives = [
     "community_member",
@@ -137,8 +137,14 @@ export function HomeScreen({ navigation }) {
     if (isChw) setRecentError("");
     try {
       const result = isReviewer
-        ? { activity: await authenticatedRequest(token => api.getOwnerQuestionCounts(token)) }
-        : await authenticatedRequest(token => api.getPersonalDashboardSummary(token));
+        ? {
+            activity: await authenticatedRequest((token) =>
+              api.getOwnerQuestionCounts(token),
+            ),
+          }
+        : await authenticatedRequest((token) =>
+            api.getPersonalDashboardSummary(token),
+          );
       setOwnerSnapshot({ owner: user.id, summary: result });
       if (isChw) setRecentNarratives(result?.recent_narratives || []);
     } catch (requestError) {
@@ -151,22 +157,23 @@ export function HomeScreen({ navigation }) {
     }
   }, [authenticatedRequest, isChw, isReviewer, showOwnerActivity, t, user?.id]);
 
-  useEffect(() => navigation.addListener("focus", loadPersonalSummary), [navigation, loadPersonalSummary]);
+  useEffect(
+    () => navigation.addListener("focus", loadPersonalSummary),
+    [navigation, loadPersonalSummary],
+  );
 
   const loadVaccineContent = useCallback(async () => {
     setVaccineLoading(true);
     setVaccineError("");
     try {
-      const result = await api.listVaccineContent({
-        language: contentLanguage,
-      });
+      const result = await api.listVaxInfoKnowledge({});
       setVaccineContent((Array.isArray(result) ? result : []).slice(0, 1));
     } catch (requestError) {
       setVaccineError(getPublicContentErrorMessage(requestError, t));
     } finally {
       setVaccineLoading(false);
     }
-  }, [contentLanguage, t]);
+  }, [t]);
 
   const loadAdminSummary = useCallback(async () => {
     if (!isAdmin) return;
@@ -206,10 +213,10 @@ export function HomeScreen({ navigation }) {
         refreshProfile(),
         loadPersonalSummary(),
         isReviewer
-            ? loadReviewerWorkload()
-            : canManageNarratives && !isChw
-              ? loadRecentNarratives()
-              : Promise.resolve(),
+          ? loadReviewerWorkload()
+          : canManageNarratives && !isChw
+            ? loadRecentNarratives()
+            : Promise.resolve(),
         loadVaccineContent(),
         isAdmin ? loadAdminSummary() : Promise.resolve(),
       ]);
@@ -259,8 +266,48 @@ export function HomeScreen({ navigation }) {
     );
   }
 
+  // Independent requests can fail together when the connection drops.
+  const notices = [
+    ...new Set(
+      [
+        error,
+        showOwnerActivity && personalSummaryError,
+        isReviewer && reviewerError,
+        isAdmin && adminSummaryError,
+        canManageNarratives && !isReviewer && recentError,
+      ].filter(Boolean),
+    ),
+  ];
+
   return (
     <SafeAreaView style={styles.safeArea}>
+      <View style={styles.header}>
+        <BrandMark compact />
+        <View style={styles.headerActions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.profile}
+            hitSlop={10}
+            onPress={() => navigation.navigate("Account")}
+            style={styles.headerIcon}
+          >
+            <Ionicons color={colors.ink} name="person-outline" size={21} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.notifications}
+            hitSlop={10}
+            onPress={() => setNotificationVisible(true)}
+            style={styles.headerIcon}
+          >
+            <Ionicons
+              color={colors.ink}
+              name="notifications-outline"
+              size={21}
+            />
+          </Pressable>
+        </View>
+      </View>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
@@ -272,255 +319,49 @@ export function HomeScreen({ navigation }) {
         }
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <BrandMark compact />
-          <View style={styles.headerActions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.profile}
-              hitSlop={10}
-              onPress={() => setProfileMenuVisible(true)}
-              style={styles.headerIcon}
-            >
-              <Ionicons color={colors.ink} name="person-outline" size={21} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.notifications}
-              hitSlop={10}
-              onPress={() => setNotificationVisible(true)}
-              style={styles.headerIcon}
-            >
-              <Ionicons
-                color={colors.ink}
-                name="notifications-outline"
-                size={21}
-              />
-            </Pressable>
-          </View>
-        </View>
-        <View style={[styles.heroCopy, isChw && styles.chwHeroCopy]}>
-          {user?.role === "administrator" ? (
-            <>
-              <AppText style={styles.adminEyebrow}>
-                {t.adminDashboardLabel}
-              </AppText>
-              <AppText accessibilityRole="header" variant="title">
-                {t.adminWelcomePrefix} {displayName}
-              </AppText>
-              <AppText style={styles.description}>
-                {t.adminWelcomeDescription}
-              </AppText>
-            </>
-          ) : isChw ? (
-            <>
-              <AppText style={styles.chwEyebrow}>{t.chwHeroEyebrow}</AppText>
-              <AppText accessibilityRole="header" variant="title">
-                {t.chwWelcomePrefix} {displayName}!
-              </AppText>
-              <AppText style={styles.chwDescription}>
-                {t.chwHeroDescription}
-              </AppText>
-            </>
-          ) : (
-            <>
-              <AppText style={styles.eyebrow}>{t.accountHome}</AppText>
-              <AppText accessibilityRole="header" variant="title">
-                {displayName}
-              </AppText>
-              <AppText style={styles.description}>
-                {t.accountHomeDescription}
-              </AppText>
-            </>
-          )}
+        <View style={styles.heroCopy}>
+          <AppText accessibilityRole="header" variant="title">
+            {isAdmin ? t.adminWelcomePrefix + " " : isChw ? t.chwWelcomePrefix + " " : ""}{displayName}
+          </AppText>
+          {isAdmin && <AppText style={styles.description}>{t.adminWelcomeDescription}</AppText>}
         </View>
 
-        {error ? <InlineNotice message={error} /> : null}
+        {notices.map(message => <InlineNotice key={message} message={message} />)}
 
-        {user?.role === "administrator" ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.viewDashboard}
-            onPress={() => navigation.navigate("Admin")}
-            style={({ pressed }) => [
-              styles.adminOverviewCard,
-              pressed && styles.pressed,
-            ]}
-          >
-            <View style={styles.adminOverviewCopy}>
-              <View style={styles.adminOverviewPill}>
-                <AppText style={styles.adminOverviewPillText}>
-                  {t.adminOverview}
-                </AppText>
-              </View>
-              <AppText variant="card" style={styles.adminOverviewTitle}>
-                {t.adminOverviewTitle}
-              </AppText>
-              <AppText style={styles.adminOverviewDescription}>
-                {t.adminOverviewDescription}
-              </AppText>
-              <View style={styles.adminOverviewAction}>
-                <AppText style={styles.adminOverviewActionText}>
-                  {t.viewDashboard}
-                </AppText>
-                <Ionicons
-                  color={colors.primaryAccent}
-                  name="arrow-forward"
-                  size={18}
-                />
-              </View>
-            </View>
-            <View style={styles.adminGraphic}>
-              <View style={styles.adminGraphicRing} />
-              <Ionicons
-                color={colors.workspaceText}
-                name="people-outline"
-                size={64}
-              />
-              <View style={styles.adminGraphicBadge}>
-                <Ionicons
-                  color={colors.primaryButtonText}
-                  name="checkmark"
-                  size={22}
-                />
-              </View>
-            </View>
-          </Pressable>
+        {isAdmin ? (
+          <SettingsGroup>
+            <SettingsRow icon="grid-outline" label={t.viewDashboard} onPress={() => navigation.navigate("Admin")} />
+          </SettingsGroup>
         ) : isChw ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.newNarrative}
+          <DashboardFeature
+            colors={colors}
+            styles={styles}
+            title={t.chwHeroTitle}
+            description={t.chwHeroDescription}
+            action={t.newNarrative}
+            icon="add"
+            artwork={require("../../assets/chw-worker-hero.png")}
             onPress={() => navigation.navigate("NarrativeComposer")}
-            style={({ pressed }) => [
-              styles.chwHeroCard,
-              pressed && styles.pressed,
-            ]}
-          >
-            <LinearGradient
-              colors={["#171311", "#251914", "#110F0E"]}
-              end={{ x: 1, y: 0.8 }}
-              start={{ x: 0, y: 0.2 }}
-              style={styles.chwHeroGradient}
-            >
-              <View style={styles.chwHeroContent}>
-                <View style={styles.chwRolePill}>
-                  <Ionicons
-                    color={colors.inverseText}
-                    name="shield-checkmark"
-                    size={16}
-                  />
-                  <AppText style={styles.chwRolePillText}>
-                    {t.chwRoleLabel}
-                  </AppText>
-                </View>
-                <AppText variant="card" style={styles.chwHeroTitle}>
-                  {t.chwHeroTitle}
-                </AppText>
-                <AppText style={styles.chwHeroCardDescription}>
-                  {t.chwHeroCardDescription}
-                </AppText>
-                <View style={styles.chwHeroAction}>
-                  <View style={styles.chwHeroActionIcon}>
-                    <Ionicons color={colors.inverseText} name="add" size={22} />
-                  </View>
-                  <AppText style={styles.chwHeroActionText}>
-                    {t.newNarrative}
-                  </AppText>
-                  <Ionicons
-                    color={colors.inverseText}
-                    name="arrow-forward"
-                    size={19}
-                  />
-                </View>
-              </View>
-              <View style={styles.chwHeroGraphic}>
-                <View style={styles.chwHeroGlow} />
-                <Image
-                  accessibilityIgnoresInvertColors
-                  source={require("../../assets/chw-worker-hero.png")}
-                  style={styles.chwHeroImage}
-                />
-              </View>
-            </LinearGradient>
-          </Pressable>
+          />
         ) : isReviewer ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.reviewerHeroAction}
-            onPress={() => navigation.navigate("ReviewQueue")}
-            style={({ pressed }) => [
-              styles.reviewerHeroCard,
-              pressed && styles.pressed,
-            ]}
-          >
-            <LinearGradient
-              colors={["#171311", "#251914", "#110F0E"]}
-              end={{ x: 1, y: 0.8 }}
-              start={{ x: 0, y: 0.2 }}
-              style={styles.reviewerHeroGradient}
-            >
-              <View style={styles.reviewerHeroContent}>
-                <View style={styles.reviewerWorkspacePill}>
-                  <AppText style={styles.reviewerWorkspacePillText}>
-                    {t.reviewerWorkspaceLabel}
-                  </AppText>
-                </View>
-                <AppText variant="card" style={styles.reviewerHeroTitle}>
-                  {t.reviewerHeroTitle}
-                </AppText>
-                <AppText style={styles.reviewerHeroDescription}>
-                  {t.reviewerHeroDescription}
-                </AppText>
-                <View style={styles.reviewerHeroAction}>
-                  <AppText style={styles.reviewerHeroActionText}>
-                    {t.reviewerHeroAction}
-                  </AppText>
-                  <Ionicons
-                    color={colors.inverseText}
-                    name="arrow-forward"
-                    size={19}
-                  />
-                </View>
-              </View>
-              <View style={styles.reviewerHeroGraphic}>
-                <Image
-                  accessibilityIgnoresInvertColors
-                  source={require("../../assets/reviewer-health-expert.png")}
-                  resizeMode="contain"
-                  style={styles.reviewerHeroImage}
-                />
-              </View>
-            </LinearGradient>
-          </Pressable>
-        ) : (
-          <View style={styles.workspaceCard}>
-            <View style={styles.workspaceHeader}>
-              <View style={styles.workspaceIcon}>
-                <Ionicons
-                  color={colors.success}
-                  name="sparkles-outline"
-                  size={22}
-                />
-              </View>
-              <AppText variant="card" style={styles.workspaceTitle}>
-                {t.workspaceTitle}
-              </AppText>
-            </View>
-            <AppText style={styles.workspaceDescription}>
-              {t.workspaceDescription}
-            </AppText>
-            <View style={styles.ruleRow}>
-              <Ionicons
-                color={colors.success}
-                name="shield-checkmark-outline"
-                size={18}
-              />
-              <AppText style={styles.ruleText}>
-                {t.accessPermissionNote}
-              </AppText>
-            </View>
-          </View>
-        )}
+          <DashboardFeature
+            colors={colors}
+            styles={styles}
+            title={t.aiReviewQueueTitle}
+            description={(reviewLabels[language] || reviewLabels.en)[4]}
+            action={t.viewAll}
+            icon="clipboard-outline"
+            artwork={require("../../assets/reviewer-health-expert.png")}
+            onPress={() => navigation.navigate("QuestionReviewQueue")}
+          />
+        ) : user?.role === "community_member" ? (
+          <SettingsGroup>
+            <SettingsRow icon="chatbubble-outline" label={t.askQuestion}
+              onPress={() => navigation.navigate("QuestionComposer")} />
+            <SettingsRow icon="document-text-outline" label={t.newNarrative}
+              onPress={() => navigation.navigate("NarrativeComposer")} />
+          </SettingsGroup>
+        ) : null}
 
         {showOwnerActivity ? (
           <View style={styles.personalActivitySection}>
@@ -528,48 +369,63 @@ export function HomeScreen({ navigation }) {
               <View style={styles.sectionTitleCopy}>
                 <AppText variant="section">{t.ownerActivityTitle}</AppText>
                 <AppText style={styles.sectionDescription}>
-                  {isReviewer ? t.ownerQuestionsDescription : t.ownerActivityDescription}
+                  {isReviewer
+                    ? t.ownerQuestionsDescription
+                    : t.ownerActivityDescription}
                 </AppText>
               </View>
-              {personalSummaryLoading ? (
-                <ActivityIndicator color={colors.orange} />
-              ) : null}
             </View>
-            {personalSummaryError ? (
-              <InlineNotice message={personalSummaryError} />
+            {personalSummaryLoading ? (
+              <Skeleton variant="stats" label={t.loading} />
             ) : null}
             {personalSummary ? (
               <View style={styles.platformMetricGrid}>
-                {!isReviewer && <>
-                <PlatformMetric
-                  colors={colors}
-                  icon="document-text-outline"
-                  label={t.ownerNarrativeTotal}
-                  styles={styles}
-                  value={personalSummary.activity?.submitted}
-                />
-                <PlatformMetric
-                  colors={colors}
-                  icon="time-outline"
-                  label={t.ownerUnderReview}
-                  styles={styles}
-                  value={personalSummary.activity?.under_review}
-                />
-                <PlatformMetric
-                  colors={colors}
-                  icon="checkmark-circle-outline"
-                  label={t.ownerReviewed}
-                  styles={styles}
-                  value={personalSummary.activity?.reviewed}
-                />
-                </>}
-                {Number.isInteger(personalSummary.activity?.approved_private_replies) && (
-                  <PlatformMetric colors={colors} styles={styles} icon="chatbubble-outline"
-                    label={t.ownerApproved} value={personalSummary.activity.approved_private_replies} />
+                {!isReviewer && (
+                  <>
+                    <PlatformMetric
+                      colors={colors}
+                      icon="document-text-outline"
+                      label={t.ownerNarrativeTotal}
+                      styles={styles}
+                      value={personalSummary.activity?.submitted}
+                    />
+                    <PlatformMetric
+                      colors={colors}
+                      icon="time-outline"
+                      label={t.ownerUnderReview}
+                      styles={styles}
+                      value={personalSummary.activity?.under_review}
+                    />
+                    <PlatformMetric
+                      colors={colors}
+                      icon="checkmark-circle-outline"
+                      label={t.ownerReviewed}
+                      styles={styles}
+                      value={personalSummary.activity?.reviewed}
+                    />
+                  </>
                 )}
-                {Number.isInteger(personalSummary.activity?.resolved_private_narratives) && (
-                  <PlatformMetric colors={colors} styles={styles} icon="checkmark-circle-outline"
-                    label={privateCopy(language).resolvedCount} value={personalSummary.activity.resolved_private_narratives} />
+                {Number.isInteger(
+                  personalSummary.activity?.approved_private_replies,
+                ) && (
+                  <PlatformMetric
+                    colors={colors}
+                    styles={styles}
+                    icon="chatbubble-outline"
+                    label={t.ownerApproved}
+                    value={personalSummary.activity.approved_private_replies}
+                  />
+                )}
+                {Number.isInteger(
+                  personalSummary.activity?.resolved_private_narratives,
+                ) && (
+                  <PlatformMetric
+                    colors={colors}
+                    styles={styles}
+                    icon="checkmark-circle-outline"
+                    label={privateCopy(language).resolvedCount}
+                    value={personalSummary.activity.resolved_private_narratives}
+                  />
                 )}
               </View>
             ) : null}
@@ -585,11 +441,10 @@ export function HomeScreen({ navigation }) {
                   {t.assignedWorkloadDescription}
                 </AppText>
               </View>
-              {reviewerLoading ? (
-                <ActivityIndicator color={colors.orange} />
-              ) : null}
             </View>
-            {reviewerError ? <InlineNotice message={reviewerError} /> : null}
+            {reviewerLoading ? (
+              <Skeleton variant="stats" label={t.loading} />
+            ) : null}
             {!reviewerLoading && !reviewerError ? (
               <>
                 <View style={styles.platformMetricGrid}>
@@ -642,11 +497,6 @@ export function HomeScreen({ navigation }) {
                       style={styles.viewAll}
                     >
                       <AppText style={styles.viewAllLabel}>{t.viewAll}</AppText>
-                      <Ionicons
-                        color={colors.orange}
-                        name="arrow-forward"
-                        size={16}
-                      />
                     </Pressable>
                   </View>
                   {!recentReviewerAssignments.length ? (
@@ -683,7 +533,7 @@ export function HomeScreen({ navigation }) {
                                 ? "warning"
                                 : assignment.review_status === "reviewed"
                                   ? "success"
-                                  : "accent"
+                                  : "neutral"
                             }
                           />
                           <Ionicons
@@ -718,10 +568,7 @@ export function HomeScreen({ navigation }) {
               <AppText style={styles.platformPeriod}>{t.last30Days}</AppText>
             </View>
             {adminSummaryLoading && !adminSummary ? (
-              <ActivityIndicator color={colors.primaryAccent} />
-            ) : null}
-            {adminSummaryError ? (
-              <InlineNotice message={adminSummaryError} />
+              <Skeleton variant="stats" label={t.loading} />
             ) : null}
             {adminSummary ? (
               <View style={styles.platformMetricGrid}>
@@ -760,63 +607,9 @@ export function HomeScreen({ navigation }) {
           </View>
         ) : null}
 
-        <View style={styles.updatesSection}>
-          <View style={styles.sectionHeader}>
-            <AppText variant="section">{t.vaccineUpdates}</AppText>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.seeAll}
-              hitSlop={8}
-              onPress={() => navigation.navigate("VaccineInfo")}
-              style={styles.viewAll}
-            >
-              <AppText style={styles.viewAllLabel}>{t.seeAll}</AppText>
-              <Ionicons color={colors.orange} name="arrow-forward" size={16} />
-            </Pressable>
-          </View>
-          {vaccineLoading ? <ActivityIndicator color={colors.orange} /> : null}
-          {vaccineError ? <InlineNotice message={vaccineError} /> : null}
-          {!vaccineLoading && !vaccineError && !vaccineContent.length ? (
-            <AppText style={styles.recentEmpty}>
-              {t.officialVaccineInfoEmptyDescription}
-            </AppText>
-          ) : null}
-          {!vaccineLoading && !vaccineError && vaccineContent.length ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={vaccineContent[0].title}
-              onPress={() =>
-                navigation.navigate("VaccineArticleDetail", {
-                  contentId: vaccineContent[0].id,
-                })
-              }
-              style={({ pressed }) => [
-                styles.updateCard,
-                pressed && styles.pressed,
-              ]}
-            >
-              <View style={styles.updateHeader}>
-                <View style={styles.updateIcon}>
-                  <Ionicons
-                    color={colors.orange}
-                    name="newspaper-outline"
-                    size={21}
-                  />
-                </View>
-                <View style={styles.updateCopy}>
-                  <AppText variant="card">{vaccineContent[0].title}</AppText>
-                  <AppText style={styles.updateMeta}>
-                    {vaccineContent[0].source?.name} ·{" "}
-                    {formatDate(vaccineContent[0].published_at, language)}
-                  </AppText>
-                </View>
-              </View>
-              <AppText style={styles.updateSummary}>
-                {vaccineContent[0].summary}
-              </AppText>
-            </Pressable>
-          ) : null}
-        </View>
+        <VaccinePreview navigation={navigation} styles={styles} colors={colors} t={t}
+          vaccineContent={vaccineContent} vaccineError={vaccineError} vaccineLoading={vaccineLoading}
+          retry={loadVaccineContent} />
 
         {canManageNarratives && !isReviewer ? (
           <View style={styles.recentSection}>
@@ -832,15 +625,9 @@ export function HomeScreen({ navigation }) {
                 style={styles.viewAll}
               >
                 <AppText style={styles.viewAllLabel}>{t.viewAll}</AppText>
-                <Ionicons
-                  color={colors.orange}
-                  name="arrow-forward"
-                  size={16}
-                />
               </Pressable>
             </View>
-            {recentLoading ? <ActivityIndicator color={colors.orange} /> : null}
-            {recentError ? <InlineNotice message={recentError} /> : null}
+            {recentLoading ? <Skeleton label={t.loading} /> : null}
             {!recentLoading && !recentError && !recentNarratives.length ? (
               <AppText style={styles.recentEmpty}>
                 {t.noNarrativesDescription}
@@ -894,38 +681,138 @@ export function HomeScreen({ navigation }) {
             ) : null}
           </View>
         ) : null}
-
-        {user?.role === "administrator" ? (
-          <View style={styles.adminSection}>
-            <AppText variant="section">{t.admin}</AppText>
-            <AppText style={styles.questionDescription}>{t.adminIntro}</AppText>
-            <PrimaryButton
-              label={t.adminDashboard}
-              onPress={() => navigation.navigate("Admin")}
-            />
-            <SecondaryButton
-              label={t.adminInviteStaff}
-              onPress={() => navigation.navigate("AdminInvite")}
-            />
-            <SecondaryButton
-              label={t.adminManageContent}
-              onPress={() => navigation.navigate("AdminContent")}
-            />
-          </View>
-        ) : null}
       </ScrollView>
-      <ProfileMenu
-        navigation={navigation}
-        onClose={() => setProfileMenuVisible(false)}
-        user={user}
-        visible={profileMenuVisible}
-      />
       <NotificationInboxScreen
         modal
         onClose={() => setNotificationVisible(false)}
         visible={notificationVisible}
       />
     </SafeAreaView>
+  );
+}
+
+function VaccinePreview({ navigation, styles, colors, t, vaccineContent, vaccineError, vaccineLoading, retry }) {
+  const article = useRef(null);
+  const reduced = useMotionDisabled();
+  return (
+    <View style={styles.updatesSection}>
+      <View style={styles.sectionHeader}>
+        <AppText variant="section">{t.vaccineUpdates}</AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.seeAll}
+          hitSlop={8}
+          onPress={() => navigation.navigate("VaccineInfo")}
+          style={styles.viewAll}
+        >
+          <AppText style={styles.viewAllLabel}>{t.seeAll}</AppText>
+          <Ionicons
+            color={colors.mutedText}
+            name="chevron-forward"
+            size={16}
+          />
+        </Pressable>
+      </View>
+      {vaccineLoading ? (
+        <Skeleton
+          variant="update"
+          count={1}
+          label={t.vaccineUpdates + ", " + t.loading}
+        />
+      ) : null}
+      {vaccineError && vaccineContent.length ? (
+        <InlineNotice message={vaccineError} />
+      ) : null}
+      {vaccineError && !vaccineContent.length ? (
+        <ErrorState
+          actionLabel={t.retry}
+          description={vaccineError}
+          onRetry={retry}
+          title={
+            vaccineError === t.serviceUnavailable
+              ? t.serviceUnavailable
+              : t.genericError
+          }
+        />
+      ) : null}
+      {!vaccineLoading && !vaccineError && !vaccineContent.length ? (
+        <VaccineUpdatesEmpty t={t} />
+      ) : null}
+      {!vaccineLoading && vaccineContent.length ? (
+        <Reveal>
+          <Pressable
+            accessibilityRole="button"
+            ref={article}
+            accessibilityLabel={vaccineContent[0].vaccine}
+            onPress={() => measureOrigin(article, reduced, origin =>
+              navigation.navigate("VaccineArticleDetail", {
+                origin,
+                previewTitle: vaccineContent[0].vaccine,
+                knowledge: vaccineContent[0],
+              })
+            )}
+            style={({ pressed }) => [
+              styles.updateCard,
+              pressed && styles.pressed,
+            ]}
+          >
+            <View style={styles.updateHeader}>
+              <View style={styles.updateIcon}>
+                <Ionicons
+                  color={colors.secondaryText}
+                  name="newspaper-outline"
+                  size={21}
+                />
+              </View>
+              <View style={styles.updateCopy}>
+                <AppText variant="card">{vaccineContent[0].vaccine}</AppText>
+                <AppText style={styles.updateMeta}>
+                  {vaccineContent[0].topic}
+                </AppText>
+              </View>
+            </View>
+            <AppText numberOfLines={4} style={styles.updateSummary}>
+              {vaccineContent[0].detail}
+            </AppText>
+          </Pressable>
+        </Reveal>
+      ) : null}
+    </View>
+  );
+}
+
+function VaccineUpdatesEmpty({ t }) {
+  return (
+    <EmptyState
+      compact
+      icon="file-tray-outline"
+      title={t.vaccineUpdatesEmptyTitle}
+      description={t.vaccineUpdatesEmptyHint}
+    />
+  );
+}
+
+function DashboardFeature({ colors, styles, title, description, action, onPress, actionRef, artwork,
+  icon = "chatbubble-ellipses-outline" }) {
+  const { width, fontScale } = useWindowDimensions();
+  const showArt = artwork && width >= 410 && fontScale <= 1.15;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title + ", " + action}
+      accessibilityHint={description} onPress={onPress}
+      style={({ pressed }) => [styles.askPanel, pressed && styles.pressed]}>
+      <View style={styles.featureRow}>
+        <View style={styles.featureCopy}>
+          <AppText variant="section" style={{ color: colors.workspaceText }}>{title}</AppText>
+          <AppText style={{ color: colors.workspaceSecondary }}>{description}</AppText>
+        </View>
+        {showArt && <Image accessible={false} source={artwork} resizeMode="contain" style={styles.featureImage} />}
+      </View>
+      <View ref={actionRef} collapsable={false} style={styles.askAction}>
+        <Ionicons name={icon} size={20} color={colors.primaryButtonText} />
+        <AppText style={styles.actionLabel}>{action}</AppText>
+        <Ionicons name="arrow-forward" size={20} color={colors.primaryButtonText} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -942,9 +829,25 @@ function GuestHome({
   vaccineError,
   vaccineLoading,
 }) {
+  const ask = useRef(null);
+  const offset = useSharedValue(0);
+  const reduced = useMotionDisabled();
+  const onScroll = useAnimatedScrollHandler(event => {
+    offset.value = Math.min(16, Math.max(0, event.contentOffset.y / 5));
+  });
+  const compact = useAnimatedStyle(() => ({
+    paddingTop: reduced ? 20 : 20 - offset.value,
+  }));
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView
+      <Animated.View style={[styles.header, compact]}>
+        <BrandMark compact />
+        <GuestProfileMenu
+          navigation={navigation}
+          buttonStyle={styles.headerIcon}
+        />
+      </Animated.View>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16}
         contentContainerStyle={styles.scroll}
         refreshControl={
           <RefreshControl
@@ -955,125 +858,47 @@ function GuestHome({
         }
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <BrandMark compact />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.moreNavLabel}
-            hitSlop={10}
-            onPress={() => navigation.navigate("More")}
-            style={styles.headerIcon}
-          >
-            <Ionicons
-              color={colors.ink}
-              name="ellipsis-horizontal-circle-outline"
-              size={21}
-            />
-          </Pressable>
-        </View>
-
         <View style={styles.heroCopy}>
-          <AppText style={styles.eyebrow}>VaxInfo</AppText>
           <AppText accessibilityRole="header" variant="title">
-            {t.publicHomeTitle}
+            {language === "en" ? t.guestDashboardTitle : t.publicHomeTitle}
           </AppText>
           <AppText style={styles.description}>
             {t.publicHomeDescription}
           </AppText>
         </View>
 
-        <View style={styles.guestActions}>
-          <PrimaryButton
-            icon={
-              <Ionicons
-                color={colors.primaryButtonText}
-                name="help-circle-outline"
-                size={19}
-              />
-            }
-            label={t.askQuestion}
-            onPress={() => navigation.navigate("QuestionComposer")}
-          />
-          <SecondaryButton
-            label={t.shareExperience}
-            onPress={() => navigation.navigate("NarrativeComposer")}
-          />
+        <DashboardFeature
+          colors={colors}
+          styles={styles}
+          title={t.questionTitle}
+          description={t.questionIntro}
+          action={t.askQuestion}
+          actionRef={ask}
+          onPress={() => measureOrigin(ask, reduced, origin =>
+            navigation.navigate("QuestionComposer", { origin })
+          )}
+        />
+
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+          {[
+            ["document-text-outline", t.shareExperience, "NarrativeComposer"],
+            ["time-outline", t.trackNarrativeAction, "TrackNarrative"],
+          ].map(([icon, label, destination]) => (
+            <Pressable key={destination} accessibilityRole="button" accessibilityLabel={label}
+              onPress={() => navigation.navigate(destination)}
+              style={({ pressed }) => [styles.quickAction, pressed && styles.pressed]}>
+              <View style={styles.actionIcon}>
+                <Ionicons name={icon} size={22} color={colors.workspaceText} />
+              </View>
+              <AppText variant="card">{label}</AppText>
+            </Pressable>
+          ))}
         </View>
 
-        <View style={styles.updatesSection}>
-          <View style={styles.sectionHeader}>
-            <AppText variant="section">{t.vaccineUpdates}</AppText>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.seeAll}
-              hitSlop={8}
-              onPress={() => navigation.navigate("VaccineInfo")}
-              style={styles.viewAll}
-            >
-              <AppText style={styles.viewAllLabel}>{t.seeAll}</AppText>
-              <Ionicons color={colors.orange} name="arrow-forward" size={16} />
-            </Pressable>
-          </View>
-          {vaccineLoading ? <ActivityIndicator color={colors.orange} /> : null}
-          {vaccineError && vaccineContent.length ? (
-            <InlineNotice message={vaccineError} />
-          ) : null}
-          {vaccineError && !vaccineContent.length ? (
-            <ErrorState
-              actionLabel={t.retry}
-              description={vaccineError}
-              onRetry={retry}
-              title={
-                vaccineError === t.serviceUnavailable
-                  ? t.serviceUnavailable
-                  : t.genericError
-              }
-            />
-          ) : null}
-          {!vaccineLoading && !vaccineError && !vaccineContent.length ? (
-            <EmptyState
-              description={t.officialVaccineInfoEmptyDescription}
-              icon="newspaper-outline"
-              title={t.officialVaccineInfoEmptyTitle}
-            />
-          ) : null}
-          {!vaccineLoading && vaccineContent.length ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={vaccineContent[0].title}
-              onPress={() =>
-                navigation.navigate("VaccineArticleDetail", {
-                  contentId: vaccineContent[0].id,
-                })
-              }
-              style={({ pressed }) => [
-                styles.updateCard,
-                pressed && styles.pressed,
-              ]}
-            >
-              <View style={styles.updateHeader}>
-                <View style={styles.updateIcon}>
-                  <Ionicons
-                    color={colors.orange}
-                    name="newspaper-outline"
-                    size={21}
-                  />
-                </View>
-                <View style={styles.updateCopy}>
-                  <AppText variant="card">{vaccineContent[0].title}</AppText>
-                  <AppText style={styles.updateMeta}>
-                    {vaccineContent[0].source?.name} ·{" "}
-                    {formatDate(vaccineContent[0].published_at, language)}
-                  </AppText>
-                </View>
-              </View>
-              <AppText style={styles.updateSummary}>
-                {vaccineContent[0].summary}
-              </AppText>
-            </Pressable>
-          ) : null}
-        </View>
-      </ScrollView>
+        <VaccinePreview navigation={navigation} styles={styles} colors={colors} t={t}
+          vaccineContent={vaccineContent} vaccineError={vaccineError} vaccineLoading={vaccineLoading}
+          retry={retry} />
+      </Animated.ScrollView>
     </SafeAreaView>
   );
 }
@@ -1083,11 +908,25 @@ const createStyles = (colors) =>
     safeArea: { flex: 1, backgroundColor: colors.background },
     scroll: {
       flexGrow: 1,
-      padding: layout.gutter,
+      paddingHorizontal: layout.gutter,
+      paddingTop: spacing.lg - spacing.sm,
       paddingBottom: spacing.huge + 88,
       gap: spacing.lg,
     },
+    quickAction: {
+      flexGrow: 1, flexBasis: 128, minHeight: 116, justifyContent: "space-between", gap: spacing.sm,
+      padding: spacing.md, backgroundColor: colors.surface, borderWidth: 1,
+      borderColor: colors.border, borderRadius: radii.md,
+    },
+    actionIcon: {
+      width: 40, height: 40, borderRadius: radii.sm, alignItems: "center",
+      justifyContent: "center", backgroundColor: colors.workspaceSurface,
+    },
     header: {
+      paddingHorizontal: layout.gutter,
+      paddingTop: layout.gutter,
+      paddingBottom: spacing.sm,
+      backgroundColor: colors.background,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
@@ -1102,314 +941,27 @@ const createStyles = (colors) =>
       justifyContent: "center",
       ...getShadows(colors).card,
     },
-    heroCopy: { marginTop: spacing.xl },
-    eyebrow: {
-      color: colors.orange,
-      fontFamily: typography.family.bodyBold,
-      fontSize: 12,
-      letterSpacing: 1.4,
-      marginBottom: spacing.xs,
-    },
-    adminEyebrow: {
-      color: colors.primaryAccent,
-      fontFamily: typography.family.bodyBold,
-      fontSize: 13,
-      letterSpacing: 1.1,
-      marginBottom: spacing.xs,
-    },
+    heroCopy: { marginTop: spacing.xs },
     description: { marginTop: spacing.sm, maxWidth: 350 },
-    chwHeroCopy: { marginTop: spacing.lg },
-    chwEyebrow: {
-      color: colors.orange,
-      fontFamily: typography.family.bodyBold,
-      fontSize: 12,
-      letterSpacing: 0.5,
-      marginBottom: spacing.xs,
+    featureRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+    featureCopy: { flex: 1, gap: spacing.xs },
+    featureImage: { width: 112, height: 136 },
+    actionLabel: {
+      flexShrink: 1, color: colors.primaryButtonText,
+      fontFamily: typography.family.bodySemibold, fontSize: typography.size.label,
     },
-    chwDescription: {
-      color: colors.secondaryText,
-      fontSize: 17,
-      lineHeight: 24,
-      marginTop: spacing.xs,
-      maxWidth: 350,
+    askPanel: {
+      padding: spacing.md, backgroundColor: colors.workspaceSurface,
+      borderRadius: radii.md, gap: spacing.sm,
     },
-    chwHeroCard: {
-      minHeight: 252,
-      borderRadius: radii.lg,
-      overflow: "hidden",
-      ...getShadows(colors).card,
-    },
-    chwHeroGradient: {
-      flex: 1,
-      minHeight: 252,
-      flexDirection: "row",
-      overflow: "hidden",
-      position: "relative",
-    },
-    chwHeroContent: {
-      flex: 1,
-      padding: spacing.lg,
-      paddingRight: spacing.sm,
-      zIndex: 2,
-    },
-    chwRolePill: {
-      alignSelf: "flex-start",
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.xs,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      borderRadius: radii.pill,
-      backgroundColor: colors.orange,
-    },
-    chwRolePillText: {
-      color: colors.inverseText,
-      fontFamily: typography.family.bodySemibold,
-      fontSize: 14,
-    },
-    chwHeroTitle: {
-      color: colors.inverseText,
-      fontSize: 22,
-      lineHeight: 28,
-      marginTop: spacing.lg,
-      maxWidth: 205,
-    },
-    chwHeroCardDescription: {
-      color: colors.workspaceSecondary,
-      fontSize: 14,
-      lineHeight: 20,
-      marginTop: spacing.xs,
-      maxWidth: 208,
-    },
-    chwHeroAction: {
-      alignSelf: "flex-start",
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.xs,
-      marginTop: spacing.lg,
-      paddingRight: spacing.sm,
-      borderRadius: radii.pill,
-      backgroundColor: colors.orange,
-    },
-    chwHeroActionIcon: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: "rgba(255,255,255,0.24)",
-    },
-    chwHeroActionText: {
-      color: colors.inverseText,
-      fontFamily: typography.family.bodySemibold,
-      fontSize: 14,
-    },
-    chwHeroGraphic: {
-      width: 142,
-      alignSelf: "stretch",
-      position: "relative",
-      justifyContent: "flex-end",
-      marginRight: -spacing.xs,
-    },
-    chwHeroGlow: {
-      position: "absolute",
-      width: 156,
-      height: 156,
-      borderRadius: 78,
-      backgroundColor: "rgba(160, 73, 31, 0.28)",
-      top: 14,
-      left: -10,
-    },
-    chwHeroImage: {
-      position: "absolute",
-      width: 222,
-      height: 270,
-      right: -30,
-      bottom: -10,
-    },
-    reviewerHeroCard: {
-      minHeight: 252,
-      borderRadius: radii.lg,
-      overflow: "hidden",
-      ...getShadows(colors).card,
-    },
-    reviewerHeroGradient: {
-      flex: 1,
-      minHeight: 252,
-      flexDirection: "row",
-      overflow: "hidden",
-      position: "relative",
-    },
-    reviewerHeroContent: {
-      flex: 1,
-      maxWidth: 246,
-      padding: spacing.lg,
-      paddingRight: spacing.sm,
-      zIndex: 2,
-    },
-    reviewerWorkspacePill: {
-      alignSelf: "flex-start",
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      borderRadius: radii.pill,
-      backgroundColor: colors.orange,
-    },
-    reviewerWorkspacePillText: {
-      color: colors.inverseText,
-      fontFamily: typography.family.bodySemibold,
-      fontSize: 13,
-    },
-    reviewerHeroTitle: {
-      color: colors.inverseText,
-      fontSize: 22,
-      lineHeight: 28,
-      marginTop: spacing.lg,
-      maxWidth: 212,
-    },
-    reviewerHeroDescription: {
-      color: colors.workspaceSecondary,
-      fontSize: 14,
-      lineHeight: 20,
-      marginTop: spacing.xs,
-      maxWidth: 212,
-    },
-    reviewerHeroAction: {
-      alignSelf: "flex-start",
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-      marginTop: spacing.lg,
-      paddingHorizontal: spacing.md,
-      minHeight: 44,
-      borderRadius: radii.pill,
-      backgroundColor: colors.orange,
-    },
-    reviewerHeroActionText: {
-      color: colors.inverseText,
-      fontFamily: typography.family.bodySemibold,
-      fontSize: 14,
-    },
-    reviewerHeroGraphic: {
-      position: "absolute",
-      top: 0,
-      right: 0,
-      bottom: 0,
-      width: 155,
-      zIndex: 1,
-    },
-    reviewerHeroImage: {
-      position: "absolute",
-      width: 260,
-      height: 260,
-      right: -60,
-      bottom: -8,
-    },
-    workspaceCard: {
-      padding: spacing.lg,
-      borderRadius: radii.lg,
-      backgroundColor: colors.workspaceSurface,
-      ...getShadows(colors).card,
-    },
-    workspaceHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-    },
-    workspaceIcon: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
-      backgroundColor: colors.whiteScrim,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    workspaceTitle: { color: colors.workspaceText, flex: 1 },
-    workspaceDescription: {
-      color: colors.workspaceSecondary,
-      marginTop: spacing.md,
-    },
-    ruleRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.xs,
-      marginTop: spacing.lg,
-      paddingTop: spacing.md,
-      borderTopWidth: 1,
-      borderTopColor: colors.whiteScrim,
-    },
-    ruleText: { color: colors.workspaceSecondary, fontSize: 12, flex: 1 },
-    adminOverviewCard: {
-      minHeight: 246,
-      padding: spacing.lg,
-      borderRadius: radii.lg,
-      backgroundColor: colors.workspaceSurface,
-      flexDirection: "row",
-      overflow: "hidden",
-      ...getShadows(colors).card,
-    },
-    adminOverviewCopy: { flex: 1, zIndex: 1 },
-    adminOverviewPill: {
-      alignSelf: "flex-start",
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      borderRadius: radii.pill,
-      backgroundColor: colors.primaryAccent,
-    },
-    adminOverviewPillText: {
-      color: colors.primaryButtonText,
-      fontFamily: typography.family.bodySemibold,
-      fontSize: 14,
-    },
-    adminOverviewTitle: {
-      color: colors.workspaceText,
-      marginTop: spacing.lg,
-      maxWidth: 250,
-    },
-    adminOverviewDescription: {
-      color: colors.workspaceSecondary,
-      marginTop: spacing.sm,
-      maxWidth: 250,
-      lineHeight: 21,
-    },
-    adminOverviewAction: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-      marginTop: spacing.lg,
-    },
-    adminOverviewActionText: {
-      color: colors.primaryAccent,
-      fontFamily: typography.family.bodyBold,
-      fontSize: 15,
-    },
-    adminGraphic: {
-      width: 116,
-      alignItems: "center",
-      justifyContent: "center",
-      marginRight: -spacing.sm,
-    },
-    adminGraphicRing: {
-      position: "absolute",
-      width: 150,
-      height: 150,
-      borderRadius: 75,
-      borderWidth: 2,
-      borderColor: colors.whiteScrim,
-      transform: [{ rotate: "28deg" }],
-    },
-    adminGraphicBadge: {
-      position: "absolute",
-      top: 37,
-      right: 3,
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: colors.primaryAccent,
-      alignItems: "center",
-      justifyContent: "center",
+    askAction: {
+      flexDirection: "row", gap: spacing.sm,
+      minHeight: layout.controlHeight, padding: spacing.sm, borderRadius: radii.sm,
+      backgroundColor: colors.primaryAccent, alignItems: "center", justifyContent: "center",
     },
     platformSection: { gap: spacing.md },
     platformHeader: {
+      flexWrap: "wrap",
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
@@ -1417,44 +969,32 @@ const createStyles = (colors) =>
     },
     platformPeriod: { color: colors.secondaryText, fontSize: 14 },
     platformMetricGrid: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: spacing.sm,
-    },
-    platformMetric: {
-      flex: 1,
-      minWidth: 140,
-      minHeight: 136,
-      padding: spacing.md,
+      overflow: "hidden",
       borderRadius: radii.md,
       backgroundColor: colors.surface,
-      gap: spacing.xs,
       ...getShadows(colors).card,
     },
-    platformMetricTop: {
+    platformMetric: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
-    },
-    platformMetricIcon: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: colors.accentBackground,
-      alignItems: "center",
-      justifyContent: "center",
+      gap: spacing.md,
+      minHeight: 58,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
     },
     platformMetricValue: {
-      marginTop: spacing.xs,
-      fontFamily: typography.family.display,
-      fontSize: 28,
-      lineHeight: 32,
       color: colors.primaryText,
+      fontFamily: typography.family.bodySemibold,
+      fontSize: 16,
     },
-    platformMetricLabel: {
-      color: colors.secondaryText,
-      fontSize: 13,
-      lineHeight: 18,
+    rowTitle: {
+      flexShrink: 1,
+      flexGrow: 1,
+      color: colors.primaryText,
+      fontFamily: typography.family.bodySemibold,
+      fontSize: 14,
     },
     recentSection: { gap: spacing.md },
     personalActivitySection: { gap: spacing.md },
@@ -1465,19 +1005,20 @@ const createStyles = (colors) =>
       lineHeight: 18,
     },
     sectionHeader: {
+      flexWrap: "wrap",
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       gap: spacing.sm,
     },
     viewAll: {
-      minHeight: 44,
+      minHeight: layout.touchTarget,
       flexDirection: "row",
       alignItems: "center",
       gap: spacing.xxs,
     },
     viewAllLabel: {
-      color: colors.orange,
+      color: colors.secondaryText,
       fontFamily: typography.family.bodySemibold,
       fontSize: 13,
     },
@@ -1498,14 +1039,13 @@ const createStyles = (colors) =>
       width: 42,
       height: 42,
       borderRadius: 21,
-      backgroundColor: colors.orangeLight,
+      backgroundColor: colors.surfaceSecondary,
       alignItems: "center",
       justifyContent: "center",
     },
     updateCopy: { flex: 1, gap: spacing.xxs },
     updateMeta: { color: colors.muted, fontSize: 12 },
     updateSummary: { color: colors.secondaryText, lineHeight: 22 },
-    guestActions: { gap: spacing.sm },
     questionDescription: { color: colors.secondaryText, lineHeight: 22 },
     recentList: { gap: spacing.sm },
     recentCard: {
@@ -1548,19 +1088,12 @@ const createStyles = (colors) =>
       borderRadius: 22,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
     },
     resourcesShortcutCopy: { flex: 1, gap: spacing.xxs },
     resourcesShortcutDescription: {
       color: colors.secondaryText,
       fontSize: 13,
       lineHeight: 18,
-    },
-    adminSection: {
-      padding: spacing.lg,
-      borderRadius: radii.lg,
-      backgroundColor: colors.surface,
-      gap: spacing.md,
-      ...getShadows(colors).card,
     },
   });

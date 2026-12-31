@@ -1,0 +1,489 @@
+{
+  "category": "article/ipv",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "Inactivated polio vaccine (IPV)",
+  "summary": "Inactivated polio vaccine (IPV) is an injection that helps prevent paralysis caused by all three types of poliovirus.",
+  "source": {
+    "authority": "WHO",
+    "name": "Poliomyelitis vaccine Q&A",
+    "url": "https://www.who.int/news-room/questions-and-answers/item/poliomyelitis",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "IPV"
+      ],
+      [
+        "Protection",
+        "Paralytic polio"
+      ],
+      [
+        "Route",
+        "Injection, product dependent"
+      ],
+      [
+        "Programme",
+        "Routine childhood"
+      ],
+      [
+        "Routine timing",
+        "14 weeks · 9 months"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "The term inactivated means the virus in the vaccine can no longer multiply. It still carries features the immune system can recognise. This allows the body to develop protective antibodies without exposure to live vaccine virus.",
+          "A vaccination card can show several polio entries even when every visit has gone as planned. In Rwanda the oral drops and injected vaccine have complementary roles. Routine bivalent drops focus on types 1 and 3 and help reduce intestinal spread. IPV also covers type 2. When reviewing the card, look for each product by name. Counting every entry labelled polio as though the doses were identical can obscure a missed injection.",
+          "The word polio may appear beside several appointments in the first year. A family can check the schedule more easily by tracing the oral entries down one column and the injected entries down another. This is especially useful after moving between facilities, when a new card may use a different abbreviation or group several vaccines under one date."
+        ],
+        "sources": [
+          "C01",
+          "RWA1",
+          "RWA4",
+          "W01",
+          "W11",
+          "W12",
+          "W14",
+          "poliomyelitis"
+        ],
+        "figure": "protection",
+        "caption": "IPV • Injection, product dependent • Protection against paralytic polio"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "Poliovirus spreads mainly when material contaminated by stool reaches the mouth. People without symptoms may carry the virus. Some develop fever, headache, vomiting or stiffness. If the virus reaches the nervous system it can damage the cells controlling muscles. A child may suddenly stop using one leg or have difficulty standing. Paralysis can be permanent and can affect breathing. Rapid reporting of new weakness helps teams investigate possible transmission.",
+          "A child with polio may initially have symptoms that resemble many common infections. Fever alone cannot identify the virus. The change that demands particular attention is a sudden loss of muscle strength. A baby may stop kicking with one leg during a nappy change. A child who could previously walk may find it difficult to stand. Weakness can develop quickly and may affect one side more than the other.",
+          "Damage to nerves that control breathing can be life-threatening. Other children may survive with lasting weakness that affects mobility, schooling and participation in everyday activities. There is no medicine that reliably reverses the nerve damage caused by polio. Supportive care and rehabilitation can help people function, which makes prevention and rapid investigation of new weakness especially important."
+        ],
+        "sources": [
+          "W11",
+          "W12",
+          "poliomyelitis"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "IPV contains inactivated virus from three poliovirus types. It stimulates antibodies in the blood that help stop the virus from reaching the nervous system. The virus in this vaccine cannot multiply. Protection in the gut is more limited, which helps explain why a programme may also use oral vaccine.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "The distinction between the blood and the intestine helps explain a common puzzle. A vaccinated child can have antibodies ready to intercept virus travelling through the body while still allowing some multiplication at the intestinal surface after exposure. The child can therefore be protected against paralysis yet potentially contribute to spread. Studies measuring virus in stool and studies measuring paralytic disease are looking at different outcomes."
+        ],
+        "sources": [
+          "IMM",
+          "W11",
+          "W12",
+          "W14",
+          "poliomyelitis"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "Paralysis can change mobility for life. IPV helps protect the individual even where few cases are visible. Surveillance and vaccination remain important because infection without obvious symptoms can continue to spread.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "IPV is especially important for maintaining protection against type 2 in a programme that uses bivalent oral vaccine. A community may have excellent attendance at appointments for oral drops but lower attendance at later injection visits. Reviewing coverage separately helps identify children who missed that part of their protection. For an individual family the same principle applies when checking the dates on a card.",
+          "Following the full recommended schedule helps protect individuals and supports community health by reducing preventable disease and complications."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "RWA1",
+          "W11",
+          "W12",
+          "W14",
+          "poliomyelitis"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Infants on national schedule. Others requiring catch-up or clinical/travel prophylaxis as assessed.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "Someone who cannot receive a live oral vaccine may still be able to receive IPV. Tell the clinician about immune conditions, treatment for cancer or medicines that reduce immune responses. An inactivated vaccine cannot multiply, although the strength of the response may depend on the person’s condition. The clinician can explain how this affects scheduling and whether advice from the treating specialist is needed."
+        ],
+        "sources": [
+          "C01",
+          "RWA1",
+          "W03",
+          "W12",
+          "W14"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "Rwanda Biomedical Centre lists the following routine timing in Table 4 of its FY 2025–26 report. Ask the clinic about more recent changes and individual eligibility.",
+          "Two doses: 14 weeks and 9 months, according to RBC FY2025–26 Table 4. Earlier references that list only one IPV dose are historical.",
+          "Product information for professional review. Typical full dose 0.5 mL. Fractional intradermal IPV is a distinct programme-specific approach. Verify national protocol and product. Do not substitute fractions on your own.",
+          "Age at vaccination and time since a previous dose are different checks. A routine calendar describes planned visits. Once a visit is delayed, ask the clinic to write down the next eligible date based on the actual record.",
+          "At the nine-month visit, check for both IPV2 and the first measles–rubella dose. A record of the measles–rubella injection alone does not establish that IPV2 was given. If the first IPV appointment was delayed, the health worker must check the interval since the actual injection. The routine age printed on a card cannot settle whether a late first dose and the planned second visit are far enough apart."
+        ],
+        "sources": [
+          "RWA1",
+          "W01",
+          "W12",
+          "W14"
+        ],
+        "table": [
+          [
+            "Visit",
+            "Rwanda · FY 2025–26"
+          ],
+          [
+            "Dose 1",
+            "14 weeks"
+          ],
+          [
+            "Dose 2",
+            "9 months"
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. A vaccinator gives full-dose IPV into muscle or under the skin according to the authorised presentation and national protocol. Only a programme with specific guidance for fractional doses should use the intradermal route.",
+          "If vomiting occurs, the route and timing matter. No repeat dose because of vomiting after injection. Persistent vomiting or serious symptoms need assessment.",
+          "Some immunisation programmes use a smaller amount placed in the skin under a specific fractional-dose protocol. A full dose and a fractional dose are documented differently. The volume, route and schedule belong together. A family arriving from another country should show the original record, including any entry marked fIPV. The receiving team can then interpret the course without assuming that a small volume was a mistake.",
+          "Health workers should confirm the vaccine product, dose, expiry date, and cold-chain condition before giving it. The vaccination should be recorded on the child or adult immunization card so future doses and follow-up are easy to track."
+        ],
+        "sources": [
+          "C01",
+          "RWA1",
+          "RWA4",
+          "W11",
+          "W12",
+          "W14"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Temporary soreness, redness, firmness at injection site. Serious allergic reactions are rare.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "A short account can help the clinician judge whether the person is improving. Compare how they are now with how they were before vaccination. Describe the first change you noticed, the most severe point and what has happened since. Mention any symptoms that began before the visit and any medicines taken afterwards, including the time they were given.",
+          "A baby with a tender thigh may cry when the area is pressed during dressing. Observe how the baby moves both legs freely when comfortable. Pain with touch and a new inability to move a limb can be difficult for a parent to distinguish. If movement seems reduced or the child develops sudden weakness, seek urgent assessment instead of waiting to see whether soreness resolves."
+        ],
+        "sources": [
+          "C01",
+          "RWA4",
+          "RWA5",
+          "W02",
+          "W11",
+          "W14"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "Urgent care for anaphylaxis or new paralysis. A symptom that starts after IPV may have another cause.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem."
+        ],
+        "sources": [
+          "RWA4",
+          "RWA5",
+          "W02",
+          "W11",
+          "W14"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "Where several vaccines are due, the vaccinator can tell you which preparation was given at each site. If swelling appears later, identifying the side and location helps the clinic interpret the event. Keep the vaccination date with that description. A photograph of the card is particularly useful when another caregiver takes the child for assessment at a different facility."
+        ],
+        "sources": [
+          "C01",
+          "PRECAUTIONS",
+          "RWA4",
+          "W03",
+          "W11",
+          "W12",
+          "W14"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Severe allergic reaction to previous dose or component is contraindication. Tell health worker of severe allergy or acute severe illness. Inactivated vaccine may generally be used in people unable to receive live vaccines.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "People who are severely ill at the time of vaccination may need to postpone the visit until they are stable. A health worker should assess allergies, previous reactions, pregnancy, and immune conditions before giving the vaccine.",
+          "A health worker should also confirm the correct polio vaccine product and schedule for the child's age and prior doses."
+        ],
+        "sources": [
+          "C01",
+          "PRECAUTIONS",
+          "W03",
+          "W12",
+          "W14"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "Return to vaccination facility. Resume the age-appropriate polio series without restarting valid doses. Clinic determines intervals and need for OPV as well.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Bring the immunization card to the nearest health facility so a health worker can check which doses were already given and plan the next safe visit. Catch-up decisions should follow the national schedule and the person's age and health status."
+        ],
+        "sources": [
+          "RWA1",
+          "W01",
+          "W12"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "Develops systemic protection against paralysis. Less effective than OPV at inducing intestinal immunity. Both have complementary roles in Rwanda.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "A blood test in a study can show whether participants developed neutralising antibodies against each virus type. This supports an assessment of protection against paralytic disease. It cannot establish whether the same people would shed virus after a later intestinal exposure. These distinctions explain why programmes continue surveillance even when many children have received inactivated vaccine and no recent paralysis has been seen locally.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person."
+        ],
+        "sources": [
+          "IMM",
+          "W11",
+          "W12"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nIPV can release live vaccine virus into the community.",
+          "EVIDENCE-BASED EXPLANATION\nThe virus in IPV is inactivated and cannot reproduce. Discussions of circulating vaccine-derived poliovirus concern live oral strains circulating for prolonged periods in underimmunised communities.",
+          "WHY IT MATTERS\nCheck which vaccine was recorded before interpreting a warning about polio. Report sudden weakness urgently regardless of which vaccine was used.",
+          "MISCONCEPTION\nAn injected polio dose can start a chain of vaccine-virus transmission.",
+          "EVIDENCE-BASED EXPLANATION\nThe poliovirus used in IPV has been inactivated. It cannot reproduce in the recipient or pass from that injection to another child. A vaccinated person can still encounter circulating virus from a separate source.",
+          "WHY IT MATTERS\nTell investigators about travel, close contacts and the dates of both oral and injected doses. The history helps them investigate an exposure without assuming the injection was the source.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "RWA1",
+          "RWA4",
+          "W01",
+          "W11",
+          "W12",
+          "W14",
+          "poliomyelitis"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "Urgent care for anaphylaxis or new paralysis. A symptom that starts after IPV may have another cause.",
+          "For other concerns, contact the vaccinating health centre in Rwanda. Explain when the vaccine was given and how the person is now. If the condition deteriorates while waiting, seek urgent help."
+        ],
+        "sources": [
+          "RWA4",
+          "RWA5",
+          "W11"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "RWA1",
+          "RWA4",
+          "RWA5",
+          "W01",
+          "W02",
+          "W03",
+          "W11",
+          "W12",
+          "W14",
+          "poliomyelitis"
+        ],
+        "faq": [
+          [
+            "Why are injections and drops both recorded?",
+            "IPV contains inactivated virus from three poliovirus types. It stimulates antibodies in the blood that help stop the virus from reaching the nervous system. The virus in this vaccine cannot multiply. Protection in the gut is more limited, which helps explain why a programme may also use oral vaccine."
+          ],
+          [
+            "Who should ask about IPV?",
+            "Infants on national schedule. Others requiring catch-up or clinical/travel prophylaxis as assessed."
+          ],
+          [
+            "How is IPV given?",
+            "A vaccinator gives full-dose IPV into muscle or under the skin according to the authorised presentation and national protocol. Only a programme with specific guidance for fractional doses should use the intradermal route."
+          ],
+          [
+            "What if someone vomits after IPV?",
+            "No repeat dose because of vomiting after injection. Persistent vomiting or serious symptoms need assessment."
+          ],
+          [
+            "What reactions can follow IPV?",
+            "Temporary soreness, redness, firmness at injection site. Serious allergic reactions are rare."
+          ],
+          [
+            "What if an IPV visit was missed?",
+            "Return to vaccination facility. Resume the age-appropriate polio series without restarting valid doses. Clinic determines intervals and need for OPV as well."
+          ],
+          [
+            "What protection can I expect from IPV?",
+            "Develops systemic protection against paralysis. Less effective than OPV at inducing intestinal immunity. Both have complementary roles in Rwanda."
+          ],
+          [
+            "When should I get help after IPV?",
+            "Urgent care for anaphylaxis or new paralysis. A symptom that starts after IPV may have another cause."
+          ],
+          [
+            "What does fIPV on a foreign record mean?",
+            "It usually indicates a fractional intradermal dose. Keep the original entry and dates so the clinic can check which programme was used and how to continue locally."
+          ],
+          [
+            "Can the nine-month measles visit also be a polio visit?",
+            "Yes. Rwanda lists IPV2 at that age alongside MR1. Ask the health worker to show you both entries or explain when to return if one was postponed."
+          ],
+          [
+            "Is IPV a replacement for OPV?",
+            "No. IPV is part of the combined polio protection strategy and is used with OPV in Rwanda's schedule. Each vaccine has a specific role."
+          ],
+          [
+            "Where can my child receive IPV in Rwanda?",
+            "IPV is offered at health facilities during routine immunization visits, usually at the 14-week contact in the national schedule."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W03": {
+        "organization": "WHO",
+        "title": "Table 1. WHO recommendations for routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-1.pdf",
+        "evidence": "WHO vaccine indications, schedules and precautions; not a replacement for Rwanda policy.",
+        "kind": "Public health guidance",
+        "published": "2026-12"
+      },
+      "W11": {
+        "organization": "WHO",
+        "title": "Poliomyelitis vaccine Q&A",
+        "url": "https://www.who.int/news-room/questions-and-answers/item/poliomyelitis",
+        "evidence": "OPV gut immunity, IPV protection and rare OPV paralysis.",
+        "kind": "Public health guidance",
+        "published": "2025-04-08"
+      },
+      "W12": {
+        "organization": "WHO",
+        "title": "Polio vaccine position paper (2022; update noted 2025)",
+        "url": "https://www.who.int/publications/i/item/who-wer9725-277-300",
+        "evidence": "Global poliovirus vaccine recommendations.",
+        "kind": "Public health guidance",
+        "published": "2022-06-24"
+      },
+      "W14": {
+        "organization": "WHO",
+        "title": "Polio position paper (2016), IPV route and safety",
+        "url": "https://cdn.who.int/media/docs/default-source/biologicals/vaccine-quality/wer9112.pdf",
+        "evidence": "Historical IPV route and safety background. Use the later position paper and national calendar for scheduling.",
+        "kind": "Public health guidance",
+        "published": "2016-03-25"
+      },
+      "poliomyelitis": {
+        "organization": "WHO",
+        "title": "Poliomyelitis",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/poliomyelitis",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2025-04-02"
+      },
+      "PRECAUTIONS": {
+        "organization": "CDC",
+        "title": "Contraindications and precautions",
+        "url": "https://www.cdc.gov/vaccines/hcp/imz-best-practices/contraindications-precautions.html",
+        "kind": "US clinical reference",
+        "published": "2024-07-25",
+        "evidence": "General clinical screening principles. Use local guidance for the actual product."
+      }
+    }
+  }
+}

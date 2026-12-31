@@ -1,7 +1,16 @@
 from html import escape
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
@@ -13,12 +22,17 @@ from app.core.security import password_strength_error
 from app.database.dependencies import get_db
 from app.models.user import User, UserRole
 from app.schemas.auth import (
+    AccountDeleteRequest,
     AccountStatusUpdate,
+    BiometricGrant,
+    DeviceSession,
     EmailVerificationRequest,
     EmailVerificationResendRequest,
     InvitationAccept,
     InvitationCreate,
     InvitationResponse,
+    LoginCodeRequest,
+    LoginCodeVerify,
     LogoutRequest,
     PasswordChange,
     PasswordResetConfirm,
@@ -40,8 +54,10 @@ from app.services.auth import (
     InvalidCredentials,
     InvalidEmailVerificationToken,
     InvalidInvitation,
+    InvalidLoginCode,
     InvalidPasswordResetToken,
     LastActiveAdministratorError,
+    LoginCodeAttemptsExceeded,
     accept_invitation,
     authenticate_user_account,
     change_account_status,
@@ -54,8 +70,10 @@ from app.services.auth import (
     register_user,
     request_email_change,
     request_email_verification,
+    request_login_code,
     request_password_reset,
     verify_email,
+    verify_login_code,
 )
 from app.services.email import (
     EmailDeliveryError,
@@ -65,8 +83,13 @@ from app.services.email import (
 from app.services.rate_limit import enforce_rate_limit
 from app.services.sessions import (
     InvalidRefreshToken,
+    active_sessions,
+    biometric_login,
+    biometric_logout,
+    device_metadata,
     issue_tokens,
     revoke_all_sessions,
+    revoke_device,
     revoke_refresh_token,
     rotate_refresh_token,
 )
@@ -116,12 +139,12 @@ def _invitation_page(
         "<h1>VaxInfo invitation</h1>"
         "<p>Your invitation is ready. Create a password to activate your account.</p>"
         f"{error_html}"
-        "<form method=\"post\" action=\"\">"
+        '<form method="post" action="">'
         f'<input type="hidden" name="token" value="{safe_token}">'
-        "<label for=\"password\">Password</label>"
+        '<label for="password">Password</label>'
         '<input id="password" name="password" type="password" '
         'minlength="12" maxlength="128" autocomplete="new-password" required>'
-        "<label for=\"confirm_password\">Confirm password</label>"
+        '<label for="confirm_password">Confirm password</label>'
         '<input id="confirm_password" name="confirm_password" type="password" '
         'minlength="12" maxlength="128" autocomplete="new-password" required>'
         '<p class="hint">Use 8 to 128 characters with uppercase, lowercase, '
@@ -139,8 +162,8 @@ def _invitation_page(
 
     return HTMLResponse(
         content=(
-            "<!doctype html><html lang=\"en\"><head>"
-            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            '<!doctype html><html lang="en"><head>'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
             "<title>VaxInfo invitation</title>"
             "<style>"
             "body{font-family:Arial,sans-serif;background:#f3eee3;color:#111;"
@@ -330,7 +353,108 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         ) from None
 
-    return issue_tokens(db, user)
+    return issue_tokens(db, user, device=device_metadata(request.headers))
+
+
+@router.post(
+    "/login-code/request",
+    response_model=MessageResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    response_description="A generic sign-in code request acknowledgement.",
+    summary="Request an email sign-in code",
+    description=(
+        "Email a six-digit single-use sign-in code to an active account. The "
+        "response is generic so it does not disclose whether an email is registered."
+    ),
+    responses=documented_responses(
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+    ),
+    tags=["Authentication"],
+)
+def request_login_code_endpoint(
+    request: Request,
+    code_data: LoginCodeRequest,
+    db: Session = Depends(get_db),
+):
+    enforce_rate_limit(
+        db,
+        request,
+        scope="login_code_request",
+        limit=settings.RESET_RATE_LIMIT,
+        identity=code_data.email,
+    )
+    try:
+        request_login_code(db, code_data.email)
+    except EmailDeliveryError:
+        db.rollback()
+
+    return {"message": "If an account exists, a sign-in code will be sent to its email"}
+
+
+@router.post(
+    "/login-code/verify",
+    response_model=TokenResponse,
+    status_code=status.HTTP_200_OK,
+    response_description="Access and refresh tokens for the authenticated account.",
+    summary="Sign in with an email code",
+    description=(
+        "Consume a valid six-digit sign-in code and establish an authenticated session."
+    ),
+    responses=documented_responses(
+        status.HTTP_400_BAD_REQUEST,
+        status.HTTP_403_FORBIDDEN,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+    ),
+    tags=["Authentication"],
+)
+def verify_login_code_endpoint(
+    request: Request,
+    code_data: LoginCodeVerify,
+    db: Session = Depends(get_db),
+):
+    enforce_rate_limit(
+        db,
+        request,
+        scope="login_code_verify",
+        limit=settings.LOGIN_RATE_LIMIT,
+        identity=code_data.email,
+    )
+    try:
+        user = verify_login_code(db, code_data.email, code_data.code)
+        return issue_tokens(
+            db,
+            user,
+            device=device_metadata(request.headers),
+            audit_action="login_code_login",
+        )
+    except InvalidLoginCode as error:
+        db.rollback()
+        add_audit_event(
+            db,
+            action="login_code_login",
+            outcome="failure",
+            request=request,
+        )
+        db.commit()
+        detail = (
+            "Too many incorrect codes. Please request a new sign-in code"
+            if isinstance(error, LoginCodeAttemptsExceeded)
+            else "The sign-in code is invalid or has expired"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=detail,
+        ) from None
+    except InvalidRefreshToken:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The account is not active",
+        ) from None
 
 
 @router.post(
@@ -376,9 +500,7 @@ def create_account_invitation(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Invitation browser link is not configured",
             )
-        account_action_base_url = (
-            f"{str(request.base_url).rstrip('/')}/api/v1/auth"
-        )
+        account_action_base_url = f"{str(request.base_url).rstrip('/')}/api/v1/auth"
 
     try:
         invitation = create_invitation(
@@ -463,7 +585,12 @@ def accept_account_invitation(
             detail="The invitation is invalid or expired",
         ) from None
 
-    return issue_tokens(db, user, audit_action="invitation_login")
+    return issue_tokens(
+        db,
+        user,
+        device=device_metadata(request.headers),
+        audit_action="invitation_login",
+    )
 
 
 @router.post(
@@ -524,6 +651,40 @@ def logout(
 ):
     revoke_refresh_token(db, token_data.refresh_token, current_user)
     return {"message": "Logout successful"}
+
+
+@router.post(
+    "/biometric/logout", response_model=BiometricGrant, tags=["Accounts"],
+    responses=documented_responses(401, 422),
+)
+def sign_out_with_biometrics(
+    request: Request, response: Response, data: LogoutRequest,
+    current_user: User = Depends(require_authenticated_user), db: Session = Depends(get_db),
+):
+    """End the current session and return a one-time credential for biometric storage."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return BiometricGrant(grant=biometric_logout(
+            db, current_user.id, request.state.session_id, data.refresh_token
+        ))
+    except InvalidRefreshToken:
+        raise HTTPException(401, "Invalid session") from None
+
+
+@router.post(
+    "/biometric/login", response_model=TokenResponse, tags=["Authentication"],
+    responses=documented_responses(401, 422, 429, 503),
+)
+def sign_in_with_biometrics(
+    request: Request, response: Response, data: BiometricGrant, db: Session = Depends(get_db),
+):
+    """Redeem a single-use credential released by the device for a new session."""
+    response.headers["Cache-Control"] = "no-store"
+    enforce_rate_limit(db, request, scope="biometric_login", limit=settings.LOGIN_RATE_LIMIT)
+    try:
+        return biometric_login(db, data.grant, device_metadata(request.headers))
+    except InvalidRefreshToken:
+        raise HTTPException(401, "Invalid or expired sign-in credential") from None
 
 
 @router.post(
@@ -704,7 +865,12 @@ def verify_email_endpoint(
             verification_data.email,
             verification_data.otp,
         )
-        return issue_tokens(db, user, audit_action="email_verification_login")
+        return issue_tokens(
+            db,
+            user,
+            device=device_metadata(request.headers),
+            audit_action="email_verification_login",
+        )
     except InvalidEmailVerificationToken:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -819,20 +985,29 @@ def update_my_profile(
     summary="Delete the current account",
     description=(
         "Permanently delete the authenticated account and all account-owned data. "
-        "This action cannot be undone, and the email address can be registered again."
+        "Requires the current password and cannot be undone; the email address can "
+        "be registered again."
     ),
     responses=documented_responses(
+        status.HTTP_400_BAD_REQUEST,
         status.HTTP_401_UNAUTHORIZED,
         status.HTTP_409_CONFLICT,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
     ),
     tags=["Accounts"],
 )
 def delete_my_account(
+    payload: AccountDeleteRequest,
     current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     try:
-        delete_account(db, current_user)
+        delete_account(db, current_user, payload.current_password)
+    except InvalidCredentials:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect",
+        ) from None
     except LastActiveAdministratorError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -879,13 +1054,25 @@ def update_account_status(
             detail="An administrator cannot deactivate their own account",
         )
 
+    if status_data.status == "deleted" and not status_data.current_password:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Your current password is required to permanently remove an account",
+        )
+
     try:
         change_account_status(
             db,
             actor=current_user,
             target=target_user,
             new_status=status_data.status,
+            current_password=status_data.current_password,
         )
+    except InvalidCredentials:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect",
+        ) from None
     except AdministratorSelfModificationError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -998,3 +1185,52 @@ def get_my_profile(current_user: User = Depends(require_authenticated_user)):
     """Retrieve the currently authenticated user's profile."""
 
     return current_user
+
+
+@router.get(
+    "/sessions",
+    response_model=list[DeviceSession],
+    tags=["Accounts"],
+    summary="List active devices",
+    description="List the signed-in account's active session families.",
+    responses=documented_responses(401),
+)
+def list_devices(
+    request: Request,
+    response: Response,
+    current_user: User = Depends(require_authenticated_user),
+    db: Session = Depends(get_db),
+):
+    response.headers["Cache-Control"] = "no-store"
+    rows = db.scalars(active_sessions(current_user.id))
+    devices = [
+        DeviceSession(
+            id=row.family_id,
+            device_type=row.device_type,
+            operating_system=row.operating_system,
+            client_name=row.client_name,
+            last_active=row.last_used_at or row.created_at,
+            current=row.family_id == request.state.session_id,
+        )
+        for row in rows
+    ]
+    return sorted(devices, key=lambda d: (d.current, d.last_active), reverse=True)
+
+
+@router.delete(
+    "/sessions/{session_id}",
+    response_model=dict[str, bool],
+    tags=["Accounts"],
+    summary="Sign out a device",
+    description="End one owned session and report whether it was current.",
+    responses=documented_responses(401, 404, 422),
+)
+def sign_out_device(
+    session_id: UUID,
+    request: Request,
+    current_user: User = Depends(require_authenticated_user),
+    db: Session = Depends(get_db),
+):
+    if not revoke_device(db, current_user.id, session_id):
+        raise HTTPException(status_code=404, detail="Active session not found")
+    return {"current": request.state.session_id == session_id}

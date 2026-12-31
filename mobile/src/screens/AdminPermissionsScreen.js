@@ -1,6 +1,7 @@
+import { RevealScreen } from "../components/FeedbackMotion";
+import { FullScreenLoader } from "../components/StateView";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { api } from "../api/client";
 import { AdminAccessDenied, AdminCard, AdminHeader } from "../components/AdminComponents";
@@ -42,13 +43,13 @@ export function AdminPermissionsScreen({ navigation }) {
   }, [load]);
 
   if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
-  if (loading && !items.length) return <ActivityIndicator color={colors.orange} style={styles.loader} />;
+  if (loading && !items.length) return <FullScreenLoader label={t.loading} />;
 
   const implemented = items.filter((item) => item.implemented);
   const reserved = items.filter((item) => !item.implemented);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <AdminHeader description={t.adminPermissionsIntro} navigation={navigation} title={t.adminPermissions} />
         {error && !items.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={load} title={t.genericError} /> : null}
@@ -60,7 +61,7 @@ export function AdminPermissionsScreen({ navigation }) {
           <PermissionGroup items={reserved} assignableLabel={t.notAssignable} label={t.reserved} tone="warning" title={t.reserved} />
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -92,7 +93,6 @@ function PermissionGroup({ items, assignableLabel, label, title, tone }) {
 
 const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  loader: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   group: { gap: spacing.sm },
   groupHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },

@@ -14,16 +14,12 @@ plotly
 
 # DATA FILE FORMATS
 openpyxl
-pyarrow
 
 # MACHINE LEARNING
 scikit-learn
-xgboost
-imbalanced-learn
 
 # EXPLAINABLE AI
 shap
-lime
 
 # JUPYTER ENVIRONMENT
 jupyterlab
@@ -56,3 +52,6 @@ httpx
 
 # CODE QUALITY
 ruff
+redis>=5,<8
+opentelemetry-sdk>=1.30,<2
+opentelemetry-exporter-otlp-proto-http>=1.30,<2

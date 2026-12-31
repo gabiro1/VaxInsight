@@ -24,7 +24,7 @@ backend contracts from work that must not be fabricated in the mobile client.
 | Guest Help and Support route              | COMPLETE | `HelpSupport` is registered in the public stack.                                                                                                                                                   |
 | Role-safe post-login destinations         | COMPLETE | Pending guest narrative/question destinations are checked against the authenticated role.                                                                                                          |
 | Professional question review              | COMPLETE | Existing queue/detail screens are registered for the legacy reviewer route; they are not part of primary Health Expert navigation.                                                                 |
-| Assignment management                     | PARTIAL  | Administrators can inspect current assignment metadata and reassign/revoke through existing contracts; creating a new assignment remains blocked by the missing eligible-narrative queue endpoint. |
+| Community narrative workflow              | DONE     | Submitted narratives are visible automatically to CHWs and Health Experts; CHW responses go to Health Expert review, while Health Experts can respond directly. |
 
 ## Existing And Verified
 

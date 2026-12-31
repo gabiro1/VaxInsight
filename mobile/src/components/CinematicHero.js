@@ -180,16 +180,16 @@ const createStyles = (width, height) => {
   return StyleSheet.create({
     root: { flex: 1, backgroundColor: "#111111" },
     scene: { flex: 1, overflow: "hidden" },
-    backgroundImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
-    fallbackBackground: { ...StyleSheet.absoluteFillObject },
-    backgroundScrim: { ...StyleSheet.absoluteFillObject },
+    backgroundImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
+    fallbackBackground: { ...StyleSheet.absoluteFill },
+    backgroundScrim: { ...StyleSheet.absoluteFill },
     contrastOverlay: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: "rgba(0, 0, 0, 0.58)",
       zIndex: 2,
     },
-    colorWash: { ...StyleSheet.absoluteFillObject, opacity: 0.72 },
-    grid: { ...StyleSheet.absoluteFillObject, opacity: 0.22 },
+    colorWash: { ...StyleSheet.absoluteFill, opacity: 0.72 },
+    grid: { ...StyleSheet.absoluteFill, opacity: 0.22 },
     gridLineVertical: {
       position: "absolute",
       top: 0,

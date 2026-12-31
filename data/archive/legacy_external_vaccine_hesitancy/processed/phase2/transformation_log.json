@@ -1,0 +1,27 @@
+{
+  "phase": "2",
+  "source_sha256": "3b4a06258217687398f323fc59a18e575f559ee73f67b1a6c22082105dc7f2a6",
+  "input_rows": 9921,
+  "kept_rows": 9921,
+  "rejected_rows": 0,
+  "rejection_counts": {},
+  "normalization_changes": {
+    "text_rows_changed": 84,
+    "label_rows_canonicalized": 0
+  },
+  "text_length_outlier_rows_review_only": 1,
+  "text_length_iqr": {
+    "q1": 163.0,
+    "q3": 284.0,
+    "lower_review_bound": -18.5,
+    "upper_review_bound": 465.5
+  },
+  "rules": [
+    "Normalize text with Unicode NFKC and collapse whitespace; preserve URLs, mentions, hashtags, punctuation, and emoji.",
+    "Reject empty IDs, empty normalized text, replacement characters, malformed labels, and conflicting duplicate text labels.",
+    "Keep the first occurrence of duplicate source IDs or normalized text-plus-label records; record later rows as rejected.",
+    "Treat text-length IQR outliers as review flags, not automatic exclusions.",
+    "Keep source IDs out of analytical features; retain only a controlled hash in the local lineage file.",
+    "Parse labels into fixed-order binary theme columns; treat none as a mutually exclusive no-theme sentinel."
+  ]
+}

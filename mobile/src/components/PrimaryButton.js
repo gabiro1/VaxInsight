@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
 
 import { useTheme } from "../context/ThemeContext";
-import { getShadows, radii, spacing, typography } from "../theme/tokens";
+import { getShadows, layout, radii, spacing, typography } from "../theme/tokens";
 import { AppText } from "./AppText";
 
 export function PrimaryButton({ label, onPress, loading = false, disabled = false, icon }) {
@@ -32,7 +32,7 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
   );
 }
 
-export function SecondaryButton({ label, onPress, loading = false, disabled = false }) {
+export function SecondaryButton({ label, onPress, loading = false, disabled = false, icon }) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   return (
@@ -51,7 +51,10 @@ export function SecondaryButton({ label, onPress, loading = false, disabled = fa
       {loading ? (
          <ActivityIndicator color={colors.primaryAccent} />
       ) : (
-        <AppText style={styles.secondaryLabel}>{label}</AppText>
+        <>
+          {icon}
+          <AppText style={styles.secondaryLabel}>{label}</AppText>
+        </>
       )}
     </Pressable>
   );
@@ -74,7 +77,7 @@ export function DangerButton({ label, onPress, loading = false, disabled = false
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.primaryButtonText} />
+        <ActivityIndicator color={colors.statusText} />
       ) : (
         <AppText style={styles.dangerLabel}>{label}</AppText>
       )}
@@ -91,7 +94,7 @@ export function TextButton({ label, onPress, inverse = false }) {
       accessibilityLabel={label}
       hitSlop={8}
       onPress={onPress}
-      style={({ pressed }) => [pressed && styles.textPressed]}
+      style={({ pressed }) => [styles.textTarget, pressed && styles.textPressed]}
     >
       <AppText style={[styles.textLabel, inverse && styles.textInverse]}>{label}</AppText>
     </Pressable>
@@ -100,9 +103,9 @@ export function TextButton({ label, onPress, inverse = false }) {
 
 const createStyles = (colors) => StyleSheet.create({
   button: {
-    minHeight: 52,
+    minHeight: layout.controlHeight,
     paddingHorizontal: spacing.lg,
-    borderRadius: radii.pill,
+    borderRadius: radii.sm,
     backgroundColor: colors.primaryAccent,
     alignItems: "center",
     justifyContent: "center",
@@ -113,44 +116,50 @@ const createStyles = (colors) => StyleSheet.create({
   label: {
     color: colors.primaryButtonText,
     fontFamily: typography.family.bodySemibold,
+    flexShrink: 1, textAlign: "center", paddingVertical: spacing.xs,
     fontSize: 15,
   },
   pressed: { opacity: 0.86, transform: [{ scale: 0.985 }] },
   disabled: { opacity: 0.48 },
   secondary: {
-    minHeight: 52,
+    flexDirection: "row",
+    gap: spacing.sm,
+    minHeight: layout.controlHeight,
     paddingHorizontal: spacing.lg,
-    borderRadius: radii.pill,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: colors.primaryAccent,
+    borderColor: colors.inputBorder,
     alignItems: "center",
     justifyContent: "center",
   },
   secondaryLabel: {
-    color: colors.primaryAccent,
+    color: colors.primaryText,
     fontFamily: typography.family.bodySemibold,
+    flexShrink: 1, textAlign: "center", paddingVertical: spacing.xs,
     fontSize: 15,
   },
-  pressedSecondary: { backgroundColor: colors.accentBackground },
+  pressedSecondary: { backgroundColor: colors.surfaceSecondary },
   disabledSecondary: { opacity: 0.45 },
   danger: {
-    minHeight: 52,
+    minHeight: layout.controlHeight,
     paddingHorizontal: spacing.lg,
-    borderRadius: radii.pill,
+    borderRadius: radii.sm,
     backgroundColor: colors.error,
     alignItems: "center",
     justifyContent: "center",
   },
   dangerLabel: {
-    color: colors.primaryButtonText,
+    color: colors.statusText,
     fontFamily: typography.family.bodySemibold,
+    flexShrink: 1, textAlign: "center", paddingVertical: spacing.xs,
     fontSize: 15,
   },
   textLabel: {
-    color: colors.primaryAccent,
+    color: colors.primaryText,
     fontFamily: typography.family.bodySemibold,
     fontSize: 14,
   },
   textInverse: { color: colors.inverseText },
+  textTarget: { minHeight: layout.touchTarget, justifyContent: "center" },
   textPressed: { opacity: 0.58 },
 });

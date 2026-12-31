@@ -31,6 +31,7 @@ class OptionsPage(BaseModel):
 @router.get("/reviews/assignment-options", response_model=OptionsPage, tags=["Narrative Reviews"])
 def list_options(kind: Literal["narratives", "experts"], db: Annotated[Session, Depends(get_db)],
                  actor: Annotated[User, Depends(manager)], offset: Annotated[int, Query(ge=0)] = 0):
+    """Find narratives or experts available for assignment."""
     if kind == "narratives":
         active = select(NarrativeAssignment.id).where(
             NarrativeAssignment.narrative_id == Narrative.id,

@@ -63,10 +63,6 @@ export function AnalysisPredictionScreen({ navigation }) {
         >
           <AnalysisHeader navigation={navigation} />
           <View style={styles.intro}>
-            <View style={styles.eyebrowRow}>
-              <Ionicons color={colors.primaryAccent} name="sparkles-outline" size={18} />
-              <AppText style={styles.eyebrow}>{t.analysisWorkspace}</AppText>
-            </View>
             <AppText accessibilityRole="header" variant="title">{t.analysisPrediction}</AppText>
             <AppText style={styles.description}>{t.analysisPredictionIntro}</AppText>
           </View>
@@ -94,7 +90,6 @@ export function AnalysisPredictionScreen({ navigation }) {
             </View>
             <PrimaryButton
               disabled={!canUseAnalysis || !text.trim()}
-              icon={<Ionicons color={colors.primaryButtonText} name="arrow-forward" size={18} />}
               label={t.analysisStart}
               loading={submitting}
               onPress={submit}
@@ -119,8 +114,6 @@ const createStyles = (colors) => StyleSheet.create({
   flex: { flex: 1 },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   intro: { marginTop: spacing.xl, gap: spacing.sm },
-  eyebrowRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  eyebrow: { color: colors.primaryAccent, fontFamily: typography.family.bodySemibold, fontSize: 13, letterSpacing: 0.5 },
   description: { color: colors.secondaryText, lineHeight: 23, maxWidth: 380 },
   formCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: spacing.md },
   counterRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.sm, marginTop: -spacing.xs },

@@ -1,0 +1,473 @@
+{
+  "category": "article/rotavirus",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "Rotarix (oral rotavirus vaccine)",
+  "summary": "Rotarix is a live oral vaccine for infants. Its main benefit is reducing severe rotavirus diarrhoea and the dehydration that can follow.",
+  "source": {
+    "authority": "WHO prequalification / GSK",
+    "name": "Rotarix liquid product information (example)",
+    "url": "https://extranet.who.int/prequal/sites/default/files/sf_files/sf_finishedvaccineproducts/Package%20Insert-pq_174_Rota-liquid_1dose_GSK_PI_applicator-2022.pdf",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "Rotarix"
+      ],
+      [
+        "Protection",
+        "Severe rotavirus diarrhoea"
+      ],
+      [
+        "Route",
+        "By mouth"
+      ],
+      [
+        "Programme",
+        "Routine childhood"
+      ],
+      [
+        "Routine timing",
+        "6 weeks · 10 weeks"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "Rotavirus affects the digestive system. An infant who is vomiting as well as passing frequent watery stools may lose fluid faster than they can drink. Preventing the most severe episodes is especially important at this age. The vaccine does not treat an illness already in progress.",
+          "In Rwanda, oral polio drops and Rotarix can appear at the same infant visit. Each has its own entry on the card. If a baby spits up during the visit, tell the vaccinator straight away which liquid was being given and how much seemed to come back. The decision depends on the product and the circumstances.",
+          "Rotarix is one brand in a group of oral rotavirus vaccines. A record that says only “rota” can be difficult to interpret after a move because some other products use three doses. Knowing the name used at the first visit helps the clinic identify the correct presentation, check the remaining time window and plan the next appointment."
+        ],
+        "sources": [
+          "C01",
+          "P06",
+          "P07",
+          "RWA1",
+          "W01",
+          "W13",
+          "rotavirus"
+        ],
+        "figure": "protection",
+        "caption": "Rotarix • By mouth • Protection against severe rotavirus diarrhoea"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "Rotavirus spreads when tiny amounts of stool reach the mouth, often by way of hands, toys or other surfaces. An infant can develop vomiting, fever and frequent watery stools. Losing water and salts faster than they can be replaced leads to dehydration. Fewer wet nappies, unusual sleepiness or difficulty drinking can signal deterioration. Babies have little reserve, so watching intake and urine output is especially important.",
+          "A baby may begin with vomiting and then develop frequent loose stools. It can be difficult to judge fluid loss when watery diarrhoea is absorbed into a nappy. Look for changes from the baby’s usual pattern, including less urine, a dry mouth, few tears when crying or unusual irritability. A child who becomes too sleepy to drink or cannot keep fluids down needs urgent medical help.",
+          "The virus can spread quickly among young children who share play spaces. A caregiver can transfer it from a nappy to a surface or toy without seeing any dirt. Careful handwashing remains important even in a vaccinated household. Infection with one strain does not ensure that a child will never have another episode of rotavirus illness."
+        ],
+        "sources": [
+          "P06",
+          "W13",
+          "rotavirus"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "Rotarix is a live weakened vaccine. Giving it by mouth introduces the immune system in the intestine to rotavirus. A later encounter with the virus can then trigger a faster response. The main aim is to prevent the severe illness that leads to dehydration and hospital care.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "Defences at the intestinal lining help the body respond where rotavirus first causes damage. The immune response after vaccination can limit the severity of a later episode even when it does not prevent every infection. A clinical study may therefore count the number of children who needed hospital treatment, alongside the number who developed diarrhoea. For a family these outcomes have very different consequences."
+        ],
+        "sources": [
+          "IMM",
+          "P06",
+          "W13",
+          "rotavirus"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "Avoiding severe diarrhoea can help an infant keep drinking and reduce the likelihood of needing hospital treatment for dehydration. Even in a household with safe water, the virus can move between hands, toys and surfaces.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "An episode that makes it impossible for a baby to keep up with fluid losses can require supervised rehydration. Reducing severe episodes helps families avoid some emergency journeys and admissions. An infant with diarrhoea today still needs an assessment based on current feeding, fluid losses and alertness. Giving a scheduled vaccine cannot replace rehydration or evaluation of an illness already under way."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "P06",
+          "P07",
+          "RWA1",
+          "W13",
+          "rotavirus"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Infants eligible by age, product and national policy. Assess premature infants by chronological age and children with immune or bowel conditions.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "Before a first dose, tell the vaccinator about bowel surgery, a previous episode of bowel obstruction, a diagnosed immune disorder or ongoing hospital care after premature birth. Bring discharge paperwork if available. The distinction between a past episode of ordinary gastroenteritis and a diagnosed intussusception matters. The latter changes eligibility for Rotarix even if the child recovered completely."
+        ],
+        "sources": [
+          "C01",
+          "P06",
+          "P07",
+          "RWA1",
+          "W13"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "Rwanda Biomedical Centre lists the following routine timing in Table 4 of its FY 2025–26 report. Ask the clinic about more recent changes and individual eligibility.",
+          "Two oral doses at 6 and 10 weeks in Rwanda.",
+          "Product information for professional review. Common ready-to-use liquid Rotarix presentation is 1.5 mL orally per dose. Presentations can differ. Minimum interval generally 4 weeks. Use the actual label.",
+          "Age at vaccination and time since a previous dose are different checks. A routine calendar describes planned visits. Once a visit is delayed, ask the clinic to write down the next eligible date based on the actual record.",
+          "The Rwanda appointments are separated by four weeks. This matches the minimum interval in the cited European product information. The European label also describes an upper age for completing its course. WHO’s public health recommendations address children who missed routine visits in a wider range of settings. If an appointment has passed, call promptly with the date of birth and earlier dose date so a local clinician can resolve which guidance applies."
+        ],
+        "sources": [
+          "P06",
+          "P07",
+          "RWA1",
+          "W01",
+          "W13"
+        ],
+        "table": [
+          [
+            "Visit",
+            "Rwanda · FY 2025–26"
+          ],
+          [
+            "Dose 1",
+            "6 weeks"
+          ],
+          [
+            "Dose 2",
+            "10 weeks"
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. The vaccinator gives Rotarix by mouth with the supplied oral applicator. Rotarix must never be injected. Breastfeeding can continue and the infant does not need to fast.",
+          "If vomiting occurs, the route and timing matter. If most of the dose is spat out or regurgitated at the visit, inform the vaccinator. Rotarix product information permits consideration of one replacement at that same visit. Ask the vaccinator to check the exact presentation and local policy. Later vomiting does not automatically mean repeat.",
+          "For example, a small dribble at the corner of the mouth and the loss of almost the entire contents of the applicator are different observations. Describe what you saw before the team moves on to another oral product. The replacement provision in the Rotarix label concerns a substantial loss at that visit. It does not instruct a caregiver to obtain another applicator or repeat the dose later that evening."
+        ],
+        "sources": [
+          "C01",
+          "P06",
+          "P07",
+          "RWA1",
+          "W13"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Irritability and diarrhoea may occur. Some infants vomit. A small increased risk of intussusception (bowel obstruction) exists, particularly during the first week after a dose.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "A short account can help the clinician judge whether the person is improving. Compare how they are now with how they were before vaccination. Describe the first change you noticed, the most severe point and what has happened since. Mention any symptoms that began before the visit and any medicines taken afterwards, including the time they were given.",
+          "Pay attention to the pattern of crying. A baby who is briefly unsettled and then feeds comfortably is different from a baby who repeatedly cries out with apparent abdominal pain, draws the legs up and then becomes quiet between episodes. Temporary calm between attacks does not rule out a bowel problem. Seek urgent care for that pattern even if no blood has appeared in the stool."
+        ],
+        "sources": [
+          "P06",
+          "P07",
+          "RWA4",
+          "RWA5",
+          "W02",
+          "W13"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "Seek emergency assessment for possible intussusception if a baby has episodes of severe abdominal pain or crying, draws the legs up, vomits repeatedly, passes bloody stool, has a swollen abdomen or becomes unusually sleepy. Also seek urgent care for dehydration.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem.",
+          "Intussusception occurs when one part of the intestine slides into the next, which can obstruct the bowel. It also occurs in infants who have never received a rotavirus vaccine. The reason clinicians ask for a recent vaccination date is that a small additional risk has been observed during a short period after vaccination. Assessment should begin as soon as symptoms suggest obstruction, whatever the timing."
+        ],
+        "sources": [
+          "P07",
+          "RWA4",
+          "RWA5",
+          "W13"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "Weakened vaccine virus can pass into the stool for a time. Wash hands thoroughly after changing nappies and before preparing food or feeding another child. Tell the vaccination team if a household member has a severely weakened immune system. They can explain precautions for that household without automatically assuming the baby must miss vaccination."
+        ],
+        "sources": [
+          "C01",
+          "P06",
+          "P07",
+          "PRECAUTIONS",
+          "RWA4",
+          "W13"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Do not give to infants with previous intussusception, severe combined immunodeficiency, severe allergy to prior dose/component or certain uncorrected bowel malformations. Ongoing diarrhoea/vomiting or severe acute illness may require postponement under product guidance.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "People who are severely ill at the time of vaccination may need to postpone the visit until they are stable. A health worker should assess allergies, previous reactions, pregnancy, and immune conditions before giving the vaccine.",
+          "Because this is an oral vaccine given to young infants, age limits and the child's current condition must be checked carefully before each dose."
+        ],
+        "sources": [
+          "C01",
+          "P07",
+          "PRECAUTIONS",
+          "W13"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "Seek catch-up promptly. WHO recommends vaccination for missed rotavirus doses in children <24 months, but Rotarix's EMA label specifies 6–24 weeks. National policy and the Rwanda-supplied product govern eligibility. Ask a clinician to check the age limit that applies to the available product in Rwanda.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Do not restart a vaccine series without advice from a health worker unless national guidance specifically requires it. The usual goal is to continue from the last documented valid dose."
+        ],
+        "sources": [
+          "P07",
+          "RWA1",
+          "W01",
+          "W13"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "Reduces severe rotavirus illness over time after the series. It cannot treat current gastroenteritis. A vaccinated child can still have diarrhoea caused by other organisms.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person.",
+          "Effectiveness can differ by setting and circulating strains, but timely vaccination remains an important way to reduce severe rotavirus diarrhoea and dehydration in infants.",
+          "Completing the doses within the recommended age window is important because the schedule is designed around both protection and product safety guidance."
+        ],
+        "sources": [
+          "IMM",
+          "P06",
+          "W13"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nAll oral vaccines follow the same rule when a baby spits up.",
+          "EVIDENCE-BASED EXPLANATION\nThe instructions for Rotarix depend on how much was lost and when it happened. Oral polio vaccine has its own product instructions. The vaccinator must identify which liquid was given.",
+          "WHY IT MATTERS\nTell the vaccinator straight away what you saw. A second dose given without checking the product could be unnecessary.",
+          "MISCONCEPTION\nA baby has to miss a breastfeed so the vaccine can work.",
+          "EVIDENCE-BASED EXPLANATION\nRotarix product information allows feeding around vaccination. Withholding breast milk is unnecessary. A baby who is repeatedly vomiting or too ill to feed needs a separate assessment of health and timing.",
+          "WHY IT MATTERS\nContinue normal feeding unless the treating team gives advice specific to the child. Describe any current feeding difficulty before the oral dose is given.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "P06",
+          "P07",
+          "RWA1",
+          "W01",
+          "W13",
+          "rotavirus"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "Seek emergency assessment for possible intussusception if a baby has episodes of severe abdominal pain or crying, draws the legs up, vomits repeatedly, passes bloody stool, has a swollen abdomen or becomes unusually sleepy. Also seek urgent care for dehydration.",
+          "For other concerns, contact the vaccinating health centre in Rwanda. Explain when the vaccine was given and how the person is now. If the condition deteriorates while waiting, seek urgent help."
+        ],
+        "sources": [
+          "P07",
+          "RWA4",
+          "RWA5"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "C01",
+          "P06",
+          "P07",
+          "RWA1",
+          "RWA4",
+          "RWA5",
+          "W01",
+          "W13",
+          "rotavirus"
+        ],
+        "faq": [
+          [
+            "Can I breastfeed around a Rotarix visit?",
+            "Breastfeeding can continue. Rotarix does not require routine fasting. Tell the vaccinator if your baby is already vomiting or has diarrhoea so that the timing can be assessed."
+          ],
+          [
+            "Who should ask about Rotarix?",
+            "Infants eligible by age, product and national policy. Assess premature infants by chronological age and children with immune or bowel conditions."
+          ],
+          [
+            "How is Rotarix given?",
+            "The vaccinator gives Rotarix by mouth with the supplied oral applicator. Rotarix must never be injected. Breastfeeding can continue and the infant does not need to fast."
+          ],
+          [
+            "What if someone vomits after Rotarix?",
+            "If most of the dose is spat out or regurgitated at the visit, inform the vaccinator. Rotarix product information permits consideration of one replacement at that same visit. Ask the vaccinator to check the exact presentation and local policy. Later vomiting does not automatically mean repeat."
+          ],
+          [
+            "What reactions can follow Rotarix?",
+            "Irritability and diarrhoea may occur. Some infants vomit. A small increased risk of intussusception (bowel obstruction) exists, particularly during the first week after a dose."
+          ],
+          [
+            "What if a Rotarix visit was missed?",
+            "Seek catch-up promptly. WHO recommends vaccination for missed rotavirus doses in children <24 months, but Rotarix's EMA label specifies 6–24 weeks. National policy and the Rwanda-supplied product govern eligibility. Ask a clinician to check the age limit that applies to the available product in Rwanda."
+          ],
+          [
+            "What protection can I expect from Rotarix?",
+            "Reduces severe rotavirus illness over time after the series. It cannot treat current gastroenteritis. A vaccinated child can still have diarrhoea caused by other organisms."
+          ],
+          [
+            "When should I get help after Rotarix?",
+            "Seek emergency assessment for possible intussusception if a baby has episodes of severe abdominal pain or crying, draws the legs up, vomits repeatedly, passes bloody stool, has a swollen abdomen or becomes unusually sleepy. Also seek urgent care for dehydration."
+          ],
+          [
+            "Should we wait for blood in the stool before getting help?",
+            "No. Repeated episodes of severe pain, vomiting or unusual lethargy warrant urgent assessment. Blood may be absent when symptoms begin."
+          ],
+          [
+            "What if the first clinic used another brand?",
+            "Bring the exact product and date. The clinic can check the course against national guidance and the available preparation. Different brands can require different numbers of doses."
+          ],
+          [
+            "What should I do if my child spits out the rotavirus vaccine?",
+            "Tell the health worker immediately. They will follow the product and national guidance on whether another dose is needed during the same visit."
+          ],
+          [
+            "Where can my child receive rotavirus vaccine in Rwanda?",
+            "Rotavirus vaccine is given at routine immunization visits in health facilities. The health worker will confirm that the child is within the eligible age window."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "P06": {
+        "organization": "WHO prequalification / GSK",
+        "title": "Rotarix liquid product information (example)",
+        "url": "https://extranet.who.int/prequal/sites/default/files/sf_files/sf_finishedvaccineproducts/Package%20Insert-pq_174_Rota-liquid_1dose_GSK_PI_applicator-2022.pdf",
+        "evidence": "Liquid oral formulation (1.5 mL); preparation and safety.",
+        "kind": "Product information"
+      },
+      "P07": {
+        "organization": "European Medicines Agency",
+        "title": "Rotarix authorised product information",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/rotarix-epar-product-information_en.pdf",
+        "evidence": "Product age label, regurgitation, diarrhoea and intussusception.",
+        "kind": "Product information"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W13": {
+        "organization": "WHO",
+        "title": "Rotavirus vaccine position paper summary, July 2021",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/position_paper_documents/rotavirus/rotavirus-summary-23july-2021.pdf",
+        "evidence": "WHO catch-up guidance, contraindications and risks.",
+        "kind": "Public health guidance",
+        "published": "2021-07"
+      },
+      "rotavirus": {
+        "organization": "CDC",
+        "title": "Rotavirus",
+        "kind": "Disease overview",
+        "url": "https://www.cdc.gov/rotavirus/about/index.html",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2024-04-22"
+      },
+      "PRECAUTIONS": {
+        "organization": "CDC",
+        "title": "Contraindications and precautions",
+        "url": "https://www.cdc.gov/vaccines/hcp/imz-best-practices/contraindications-precautions.html",
+        "kind": "US clinical reference",
+        "published": "2024-07-25",
+        "evidence": "General clinical screening principles. Use local guidance for the actual product."
+      }
+    }
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 
+import { clearAnalysis } from "../../lib/analysisDraft";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { api, ApiError, getApiErrorMessage, request } from "../../lib/api";
+import { api, clearPreferences, ApiError, getApiErrorMessage, request } from "../../lib/api";
 
 const SESSION_KEY = "vaxinfo.web.session";
 const AuthContext = createContext(null);
@@ -10,6 +11,8 @@ const AuthContext = createContext(null);
 function readStoredSession() {
   if (typeof window === "undefined") return null;
   try {
+    window.sessionStorage.removeItem("vaxinfo.analysis.text");
+    window.sessionStorage.removeItem("vaxinfo.analysis.result");
     const value = window.sessionStorage.getItem(SESSION_KEY);
     return value ? JSON.parse(value) : null;
   } catch {
@@ -20,7 +23,7 @@ function readStoredSession() {
 function saveSession(session) {
   if (typeof window === "undefined") return;
   if (session) {
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: session.access_token, refresh_token: session.refresh_token }));
   } else {
     window.sessionStorage.removeItem(SESSION_KEY);
   }
@@ -32,6 +35,8 @@ export function AuthProvider({ children }) {
   const sessionRef = useRef(null);
 
   const setSession = useCallback((nextSession) => {
+    clearPreferences();
+    clearAnalysis();
     sessionRef.current = nextSession;
     setSessionState(nextSession);
     saveSession(nextSession);

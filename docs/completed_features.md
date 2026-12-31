@@ -115,6 +115,7 @@ narratives, produce model output, or provide medical conclusions.
 - Administrators with `narrative.assign` can assign, reassign, and revoke review assignments.
 - Assignment targets must be active accounts with the `reviewer` role.
 - At most one assignment is active for a narrative; prior assignments remain in history.
+- Guest narratives are automatically claimed by the first eligible Health Expert who opens the review queue; no administrator assignment is required for account-free submissions.
 - Health Experts can list and retrieve only their active assignments.
 - Assignment managers receive assignment metadata and review history without narrative content.
 - Health Experts can explicitly move an assignment into review or escalation.

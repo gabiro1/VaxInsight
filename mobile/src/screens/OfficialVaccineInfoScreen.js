@@ -1,18 +1,20 @@
+import { RevealScreen } from "../components/FeedbackMotion";
+import { SettingsRow } from "../components/SettingsGroup";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Linking, Pressable, RefreshControl, FlatList, StyleSheet, View } from "react-native";
 
 import { api } from "../api/client";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
+import { PreviewControl, useArticlePreview } from "../context/ArticlePreview";
 import { useAuth } from "../context/AuthContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
 import { EmptyState, ErrorState, FullScreenLoader } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
-import { PrimaryButton, SecondaryButton, TextButton } from "../components/PrimaryButton";
+import { PrimaryButton } from "../components/PrimaryButton";
 import { ScreenHeader } from "../components/ScreenPrimitives";
 import { formatDate, getPublicContentErrorMessage } from "../utils/errors";
 
@@ -20,8 +22,10 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
   const { language, t } = useLanguage();
   const { colors } = useTheme();
   const { user } = useAuth();
+  const preview = useArticlePreview()?.articles;
   const styles = createStyles(colors);
   const contentLanguage = language === "rw" ? "rw" : "en";
+  const articleLanguage = ["en", "rw", "fr"].includes(language) ? language : "en";
   const canManageContent = ["administrator", "reviewer"].includes(user?.role);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,15 +41,26 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
       else setLoading(true);
       setError("");
       try {
-        const result = isLearningMaterials
-          ? await api.listVaccineContent({
-              language: contentLanguage,
-              ...(contentCategory ? { category: contentCategory } : {}),
-            })
-          : await api.listVaxInfoKnowledge({
-              ...(contentCategory ? { topic: contentCategory } : {}),
-            });
-        setItems(result || []);
+        const [library, editions] = await Promise.allSettled([
+          isLearningMaterials
+            ? api.listVaccineContent({ language: contentLanguage, category: contentCategory })
+            : api.listVaxInfoKnowledge(contentCategory ? { topic: contentCategory } : {}),
+          isLearningMaterials ? [] : api.listArticles(articleLanguage),
+        ]);
+        const guides = editions.value || [];
+        if (library.status === "rejected" && (!guides.length || contentCategory)) throw library.reason;
+        const result = library.value;
+        const aliases = { tt: "tt-td", td: "tt-td", "tt/td": "tt-td", pentavalent: "dtp-hepb-hib",
+          "measles-rubella": "mr", rotarix: "rotavirus", ervebo: "ebola" };
+        const records = (result || []).map(row => {
+          if (row.title) return row;
+          const name = row.vaccine?.trim().toLowerCase();
+          const guide = guides.find(g => g.slug === (aliases[name] || name));
+          return guide ? { ...guide, evidence_status: guide.reviewed_by } : row;
+        });
+        setItems(contentCategory ? records : [...guides.map(g => ({
+          ...g, category: g.language.toUpperCase(), evidence_status: g.reviewed_by,
+        })), ...records.filter(row => !row.slug)]);
       } catch (requestError) {
         setError(getPublicContentErrorMessage(requestError, t));
       } finally {
@@ -53,7 +68,7 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
         setRefreshing(false);
       }
     },
-    [contentCategory, contentLanguage, t],
+    [contentCategory, contentLanguage, articleLanguage, t],
   );
 
   useEffect(() => {
@@ -70,11 +85,20 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
     }
   };
 
-  if (loading && !items.length) return <FullScreenLoader label={t.loading} />;
+  const reviewing = !contentCategory && !!preview;
+  const visibleItems = reviewing ? preview : items;
+  const noteIndex = visibleItems.findIndex(row => !row.slug && !row.title);
+  const notesLabel = ({ rw: "Ingingo z’ubuzima", fr: "Fiches thématiques" })[language] || "Topic notes";
+  if (!reviewing && isLearningMaterials && loading && !items.length) return <FullScreenLoader label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
+    <RevealScreen style={styles.safeArea}>
+      <FlatList
+        data={visibleItems}
+        keyboardShouldPersistTaps="handled"
+        keyExtractor={item => String(item.id)}
+        initialNumToRender={5}
+        windowSize={7}
         contentContainerStyle={styles.scroll}
         refreshControl={
           <RefreshControl
@@ -84,7 +108,7 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
           />
         }
         showsVerticalScrollIndicator={false}
-      >
+        ListHeaderComponent={<>
         <ScreenHeader
           navigation={navigation}
           right={<LanguageSelector />}
@@ -95,7 +119,8 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
           <AppText style={styles.description}>
             {isLearningMaterials ? t.learningMaterialsIntro : t.officialVaccineInfoIntro}
           </AppText>
-          {!isLearningMaterials && canManageContent ? (
+          {__DEV__ && !contentCategory && <PreviewControl />}
+          {!reviewing && !isLearningMaterials && canManageContent ? (
             <PrimaryButton
               icon={<Ionicons color={colors.primaryButtonText} name="add-outline" size={19} />}
               label={t.adminAddAnotherContent}
@@ -104,8 +129,9 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
           ) : null}
         </View>
 
-        {error && items.length ? <InlineNotice message={error} /> : null}
-        {error && !items.length ? (
+        {!reviewing && loading && !items.length && <AppText>{t.loading}</AppText>}
+        {!reviewing && error && items.length ? <InlineNotice message={error} /> : null}
+        {!reviewing && error && !items.length ? (
           <ErrorState
             actionLabel={t.retry}
             description={error}
@@ -113,7 +139,7 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
             title={error === t.serviceUnavailable ? t.serviceUnavailable : t.genericError}
           />
         ) : null}
-        {!error && !items.length ? (
+        {!reviewing && !loading && !error && !items.length ? (
           <EmptyState
             description={isLearningMaterials ? t.learningMaterialsEmptyDescription : t.officialVaccineInfoEmptyDescription}
             icon={isLearningMaterials ? "school-outline" : "shield-checkmark-outline"}
@@ -122,22 +148,23 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
         ) : null}
         {sourceError ? <InlineNotice message={sourceError} /> : null}
 
-        <View style={styles.list}>
-          {items.map((item) => (
+        </>}
+        renderItem={({ item, index }) => (<>
+            {index === noteIndex && <AppText variant="section" style={{ marginBottom: spacing.md }}>{notesLabel}</AppText>}
             <View key={item.id} style={styles.card}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={item.title || item.vaccine}
                 onPress={() => navigation.navigate(
                   "VaccineArticleDetail",
-                  item.title ? { contentId: item.id } : { knowledge: item },
+                  item.slug ? { slug: item.slug, preview: reviewing } : item.title ? { contentId: item.id } : { knowledge: item },
                 )}
                 style={({ pressed }) => [styles.articlePressable, pressed && styles.pressed]}
               >
                 <View style={styles.cardHeading}>
                   <View style={styles.iconCircle}>
                     <Ionicons
-                      color={colors.primaryAccent}
+                      color={colors.icon}
                       name={isLearningMaterials ? "school-outline" : "shield-checkmark-outline"}
                       size={22}
                     />
@@ -145,34 +172,35 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
                   <View style={styles.headingCopy}>
                     <AppText variant="card">{item.title || item.vaccine}</AppText>
                     <AppText style={styles.category}>
-                      {t.vaccineCategory}: {item.category || item.topic}
+                      {item.slug ? [item.slug.toUpperCase(), item.language.toUpperCase(), item.reading_minutes + " min"].join("  ·  ") : t.vaccineCategory + ": " + (item.category || item.topic)}
                     </AppText>
                   </View>
                 </View>
                 <AppText style={styles.summary}>{item.summary || item.detail}</AppText>
                 {!item.title && item.practical_note ? <AppText style={styles.body}>{item.practical_note}</AppText> : null}
               </Pressable>
-              <View style={styles.meta}>
+              {item.slug ? <AppText style={styles.metaText}>
+                {reviewing ? "Draft · Medical review pending" : item.reviewed_by}
+              </AppText> : <View style={styles.meta}>
                 <AppText style={styles.metaText}>
                   {t.vaccineSource}: {item.source?.name || item.evidence_status || t.sourceLinkUnavailable}
                 </AppText>
                 {item.published_at || item.created_at ? <AppText style={styles.metaText}>
                   {t.publishedAt}: {formatDate(item.published_at || item.created_at, language)}
                 </AppText> : null}
-              </View>
+              </View>}
               {item.source?.authority ? <AppText style={styles.authority}>
                 {t.vaccineAuthority}: {item.source.authority}
               </AppText> : null}
-              {(item.source?.url || item.source_urls) ? (
-                <SecondaryButton label={t.openSourceLink} onPress={() => openSource((item.source?.url || item.source_urls).split("|")[0].trim())} />
+              {item.slug ? null : (item.source?.url || item.source_urls) ? (
+                <SettingsRow icon="link-outline" trailing="open-outline" label={t.openSourceLink} onPress={() => openSource((item.source?.url || item.source_urls).split("|")[0].trim())} />
               ) : (
                 <AppText style={styles.authority}>{t.sourceLinkUnavailable}</AppText>
               )}
             </View>
-          ))}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        </>)}
+      />
+    </RevealScreen>
   );
 }
 
@@ -189,12 +217,12 @@ const createStyles = (colors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  intro: { marginTop: spacing.xl, gap: spacing.sm },
-  description: { maxWidth: 370 },
-  list: { gap: spacing.md },
+  intro: { gap: spacing.sm },
+  description: { color: colors.secondaryText, fontSize: 14, lineHeight: 20 },
+
   card: {
-    padding: spacing.lg,
-    borderRadius: radii.lg,
+    padding: spacing.md,
+    borderRadius: radii.md,
      backgroundColor: colors.surface,
     gap: spacing.md,
     ...getShadows(colors).card,
@@ -203,17 +231,16 @@ const createStyles = (colors) => StyleSheet.create({
    pressed: { opacity: 0.82 },
    cardHeading: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
   iconCircle: {
-    width: 44,
-    height: 44,
+    width: 30,
+    height: 30,
     borderRadius: 22,
-    backgroundColor: colors.orangeLight,
     alignItems: "center",
     justifyContent: "center",
   },
   headingCopy: { flex: 1, gap: spacing.xxs },
-  category: { color: colors.orange, fontSize: 12 },
-   summary: { color: colors.primaryText, fontFamily: "DMSans_600SemiBold", lineHeight: 23 },
-   body: { color: colors.secondaryText, lineHeight: 24 },
+  category: { color: colors.secondaryText, fontSize: 12 },
+   summary: { color: colors.primaryText, fontSize: 15, lineHeight: 22 },
+   body: { color: colors.secondaryText, fontSize: 14, lineHeight: 21 },
   meta: {
     gap: spacing.xs,
     paddingTop: spacing.md,

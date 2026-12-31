@@ -1,6 +1,7 @@
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Query, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import allow_guest_or_permission, require_permissions
@@ -20,7 +21,7 @@ from app.schemas.questions import (
     PublicQuestionDetailResponse,
     PublicQuestionResponse,
     QuestionAnalysisResponse,
-    AssistantQuestionCreate,
+    AnalysisConsent, AssistantQuestionCreate,
     QuestionDetailResponse,
     VaccineQuestionResponse,
 )
@@ -31,6 +32,7 @@ from app.services.questions import (
     get_public_question_detail,
     get_review_question_detail,
     list_owned_questions,
+    list_owned_threads,
     list_review_questions,
     publish_professional_response,
     request_question_analysis,
@@ -147,6 +149,7 @@ def ask_question(
         content=question_data.content,
         language=question_data.language,
         topic=question_data.topic,
+        external_ai=question_data.external_ai,
         request=request,
     )
     return (
@@ -212,8 +215,22 @@ def get_public_question(
 def list_questions(
     current_user: User = Depends(question_read_dependency),
     db: Session = Depends(get_db),
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
 ):
-    return list_owned_questions(db, owner_id=current_user.id)
+    return list_owned_questions(db, offset=offset, limit=limit, owner_id=current_user.id)
+
+
+@router.get("/questions/threads", response_model=list[QuestionDetailResponse], tags=["Questions"])
+def question_threads(
+    current_user: User = Depends(question_detail_dependency),
+    db: Session = Depends(get_db),
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+):
+    """List the signed-in user's question threads."""
+    return [_question_detail_response(item, owner_view=True)
+            for item in list_owned_threads(db, offset=offset, limit=limit, owner_id=current_user.id)]
 
 
 @router.get(
@@ -276,6 +293,7 @@ def request_analysis(
     request: Request,
     current_user: User = Depends(question_analysis_dependency),
     db: Session = Depends(get_db),
+    consent: AnalysisConsent | None = None,
 ):
     enforce_rate_limit(
         db,
@@ -286,6 +304,7 @@ def request_analysis(
     )
     analysis = request_question_analysis(
         db,
+        external_ai=bool(consent and consent.external_ai),
         actor=current_user,
         question_id=question_id,
     )
@@ -317,8 +336,10 @@ def request_analysis(
 def list_questions_for_review(
     _current_user: User = Depends(question_review_dependency),
     db: Session = Depends(get_db),
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
 ):
-    return [_question_detail_response(item) for item in list_review_questions(db)]
+    return [_question_detail_response(item) for item in list_review_questions(db, offset=offset, limit=limit)]
 
 
 @router.get(

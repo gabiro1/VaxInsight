@@ -9,18 +9,19 @@ function read(relativePath) {
   return fs.readFileSync(path.join(projectRoot, relativePath), "utf8");
 }
 
-test("Health Experts get assigned narrative review in shared navigation", () => {
+test("Health Experts get automatic community-narrative review in shared navigation", () => {
   const tabs = read("src/components/BottomTabBar.js");
   const navigator = read("src/navigation/RootNavigator.js");
 
   assert.match(tabs, /primaryRoute === "ReviewQueue"/);
   assert.doesNotMatch(tabs, /questionRoute/);
   assert.doesNotMatch(tabs, /questionsAwaitingResponse/);
-  assert.match(tabs, /label: t\.assignments/);
+  assert.match(tabs, /label: t\.reviewQueue/);
+  assert.doesNotMatch(tabs, /Assignment management/);
   assert.match(tabs, /route: "NarrativeList"/);
   assert.match(
     navigator,
-    /user\?\.role === "reviewer"\s+\? "ReviewQueue"\s+: user\?\.role === "administrator"\s+\? "Admin"\s+: "NarrativeList"/,
+    /user\?\.role === "reviewer"\s+\? "ReviewQueue"\s+: user\?\.role === "chw"\s+\? "PrivateFactChecks"\s+: user\?\.role === "administrator"\s+\? "Admin"\s+: "NarrativeList"/,
   );
   assert.match(navigator, /ApprovedNarratives/);
   assert.match(navigator, /QuestionReviewQueue/);
@@ -28,7 +29,7 @@ test("Health Experts get assigned narrative review in shared navigation", () => 
   assert.match(navigator, /isMainRoute\(routeName, primaryRoute\)/);
 });
 
-test("Health Expert dashboard and queue use assigned-workload APIs and statuses", () => {
+test("Health Expert dashboard and queue use automatic-workload APIs and statuses", () => {
   const home = read("src/screens/HomeScreen.js");
   const queue = read("src/screens/ReviewQueueScreen.js");
   const reviewer = read("src/utils/reviewer.js");
@@ -54,7 +55,7 @@ test("Health Expert decisions require confirmation and evidence links stay exter
 
   assert.match(detail, /ConfirmDialog/);
   assert.match(detail, /confirmReviewSubmissionTitle/);
-  assert.match(detail, /confirmEscalationTitle/);
+  assert.doesNotMatch(detail, /confirmEscalationTitle/);
   assert.match(detail, /setNotice\(t\.reviewSubmitted\)/);
   assert.match(detail, /public_message/);
   assert.match(history, /Linking\.openURL/);

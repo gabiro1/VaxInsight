@@ -1,4 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap");
+@font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url("/fonts/DMSans_400Regular.ttf") format("truetype"); }
+@font-face { font-family: "DM Sans"; font-weight: 500; font-display: swap; src: url("/fonts/DMSans_500Medium.ttf") format("truetype"); }
+@font-face { font-family: "DM Sans"; font-weight: 600; font-display: swap; src: url("/fonts/DMSans_600SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-display: swap; src: url("/fonts/DMSans_700Bold.ttf") format("truetype"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; font-display: swap; src: url("/fonts/SpaceGrotesk_600SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("/fonts/SpaceGrotesk_700Bold.ttf") format("truetype"); }
+
 
 :root {
   --background: #f3eee3;
@@ -7,10 +13,10 @@
   --elevated-surface: #ffffff;
   --primary-text: #111111;
   --secondary-text: #55514b;
-  --muted-text: #89837a;
+  --muted-text: #686159;
   --border: #e5ded3;
-  --accent: #d9541e;
-  --accent-strong: #bb4215;
+  --accent: #ae3d12;
+  --accent-strong: #92300c;
   --accent-background: #f8e4da;
   --success: #2f7d5a;
   --success-background: #e4f1ea;
@@ -605,7 +611,7 @@ img {
   gap: 20px;
   padding-top: 24px;
   border-top: 1px solid var(--white-scrim);
-  color: var(--muted-text);
+  color: var(--workspace-secondary);
   font-size: 12px;
 }
 
@@ -3880,3 +3886,28 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+:where(a,button,input,select,textarea,[tabindex]):focus-visible { outline: 3px solid #126ac5 !important; outline-offset: 4px; box-shadow: 0 0 0 4px white; }
+.policyPage { max-width: 760px; margin: auto; padding: 48px 24px 96px; line-height: 1.65; overflow-wrap: anywhere; }
+.policyPage h1 { margin: 28px 0 16px; font-size: clamp(2rem,5vw,3rem); line-height: 1.15; }
+.policyPage h2 { font-size: 1.3rem; margin: 32px 0 8px; }
+.policyPage nav { display:flex; gap: 12px 22px; flex-wrap:wrap; padding-bottom: 20px; border-bottom: 1px solid #aabdb9; }
+.policyPage a, .privacyBar a, .formConsent a { text-decoration: underline; text-underline-offset: 3px; }
+.policyPage [aria-current] { font-weight: 700; }
+.policyPage button { margin-top: 20px; }
+.privacyBar { position:relative; z-index: 100; display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding: 20px max(5vw,20px); background:#123b39; color:#fff; font-size: 1rem; line-height:1.5; }
+.privacyBar div { flex:1 1 380px; }
+.privacyBar button { padding: 12px 18px; background:white; color:#123b39; border:0; border-radius:24px; font-weight:600; cursor:pointer; min-height:44px; }
+.formConsent { display:flex; flex-wrap:wrap; gap:6px 18px; font-size: .94rem; line-height:1.45; padding: 8px 0; }
+.formConsent label { display:flex; align-items:flex-start; gap:12px; width:100%; cursor:pointer; }
+.formConsent input { width:20px; height:20px; flex:none; margin-top:2px; accent-color:#17665a; }
+.formConsent a { margin-left:32px; }
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; animation-iteration-count:1 !important; }
+}
+
+body:has(.privacyBar) .siteHeader { position: sticky; top: 0; }
+.privacyBar a { color: inherit; }
+
+:root[data-theme="dark"] :is(.sectionLabel, .textLink, .eyebrow) { color: #ffad86; }
+:root[data-theme="dark"] .formHint { color: #d0cbc2; }

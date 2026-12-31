@@ -9,7 +9,7 @@ This guide prepares the Expo mobile app for a directly installable Android APK. 
 - Android application ID: `com.VaxInfo.mobile`.
 - App version: `1.0.6`.
 - Android version code: `8`.
-- Production API: `https://VaxInfo-api.onrender.com/api/v1`.
+- Production API: `https://vaxinsight-api.onrender.com/api/v1`.
 - Android permissions: `INTERNET` for API connectivity.
 - Deep-link scheme: `VaxInfo://`.
 - Splash/adaptive background: `#F3EEE3`.

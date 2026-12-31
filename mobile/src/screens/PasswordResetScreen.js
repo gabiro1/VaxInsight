@@ -1,6 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
@@ -43,24 +48,53 @@ export function PasswordResetScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.resetPasswordTitle} />
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.flex}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          <ScreenHeader
+            navigation={navigation}
+            right={<LanguageSelector />}
+            title={t.resetPasswordTitle}
+          />
           <View style={styles.intro}>
             <AppText style={styles.description}>{t.resetPasswordIntro}</AppText>
           </View>
           <View style={styles.form}>
             {error ? <InlineNotice message={error} /> : null}
-            {sent ? <InlineNotice message={t.resetSentDescription} tone="success" /> : null}
+            {sent ? (
+              <InlineNotice message={t.resetSentDescription} tone="success" />
+            ) : null}
             {!sent ? (
               <>
-                <InputField autoCapitalize="none" keyboardType="email-address" label={t.email} onChangeText={setEmail} placeholder="you@example.com" value={email} />
-                <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="arrow-forward" size={18} />} label={t.sendResetLink} loading={loading} onPress={submit} />
+                <InputField
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  label={t.email}
+                  onChangeText={(value) => {
+                    setEmail(value);
+                    setError("");
+                  }}
+                  placeholder="Enter your email"
+                  value={email}
+                />
+                <PrimaryButton
+                  label={t.sendResetLink}
+                  loading={loading}
+                  onPress={submit}
+                />
               </>
             ) : null}
           </View>
           <View style={styles.footer}>
-            <TextButton label={t.signIn} onPress={() => navigation.navigate("Login")} />
+            <TextButton
+              label={t.signIn}
+              onPress={() => navigation.navigate("Login")}
+            />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -68,12 +102,17 @@ export function PasswordResetScreen({ navigation }) {
   );
 }
 
-const createStyles = (colors) => StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.creamLight },
-  flex: { flex: 1 },
-  scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
-  intro: { marginTop: spacing.md },
-  description: { marginTop: spacing.sm, maxWidth: 360 },
-  form: { gap: spacing.md, marginTop: spacing.xxl },
-  footer: { alignItems: "center", marginTop: "auto", paddingTop: spacing.xxl },
-});
+const createStyles = (colors) =>
+  StyleSheet.create({
+    safeArea: { flex: 1, backgroundColor: colors.creamLight },
+    flex: { flex: 1 },
+    scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
+    intro: { marginTop: spacing.md },
+    description: { marginTop: spacing.sm, maxWidth: 360 },
+    form: { gap: spacing.md, marginTop: spacing.xxl },
+    footer: {
+      alignItems: "center",
+      marginTop: "auto",
+      paddingTop: spacing.xxl,
+    },
+  });

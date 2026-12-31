@@ -3,8 +3,9 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload
 
+from app.core.config import settings
 from app.models.user import User
 from app.models.vaccine_content import (
     ContentLanguage,
@@ -74,6 +75,7 @@ def create_vaccine_content(
             body=body,
             version=version,
             status=status.value,
+            push_pending_at=now if published and settings.EXPO_PUSH_ENABLED else None,
             published_at=now if published else None,
             created_by_user_id=actor.id,
             approved_by_user_id=actor.id if published else None,
@@ -107,7 +109,10 @@ def list_published_content(
 ) -> list[VaccineContent]:
     """Return only published registry rows with optional safe filters."""
 
-    filters = [VaccineContent.status == VaccineContentStatus.PUBLISHED.value]
+    filters = [
+        VaccineContent.status == VaccineContentStatus.PUBLISHED.value,
+        ~VaccineContent.category.like("article/%"),
+    ]
     if language is not None:
         filters.append(VaccineContent.language == language.value)
     if category is not None:
@@ -117,7 +122,7 @@ def list_published_content(
         return list(
             db.scalars(
                 select(VaccineContent)
-                .options(selectinload(VaccineContent.source))
+                .options(joinedload(VaccineContent.source))
                 .where(*filters)
                 .order_by(
                     VaccineContent.published_at.desc(),
@@ -146,7 +151,7 @@ def list_managed_content(
         return list(
             db.scalars(
                 select(VaccineContent)
-                .options(selectinload(VaccineContent.source))
+                .options(joinedload(VaccineContent.source))
                 .where(*filters)
                 .order_by(
                     VaccineContent.updated_at.desc(),
@@ -182,9 +187,9 @@ def update_vaccine_content(
     try:
         content = db.scalar(
             select(VaccineContent)
-            .options(selectinload(VaccineContent.source))
+            .options(joinedload(VaccineContent.source))
             .where(VaccineContent.id == content_id)
-            .with_for_update()
+            .with_for_update(of=VaccineContent)
         )
         if content is None:
             return None
@@ -218,6 +223,10 @@ def update_vaccine_content(
         content.summary = summary
         content.body = body
         content.version = version
+        if status != VaccineContentStatus.PUBLISHED:
+            content.push_pending_at = None
+        elif content.status != status.value and settings.EXPO_PUSH_ENABLED:
+            content.push_pending_at = now
         content.status = status.value
         content.published_at = now if status == VaccineContentStatus.PUBLISHED else None
         content.approved_by_user_id = actor.id if status == VaccineContentStatus.PUBLISHED else None
@@ -253,7 +262,7 @@ def delete_vaccine_content(
         content = db.scalar(
             select(VaccineContent)
             .where(VaccineContent.id == content_id)
-            .with_for_update()
+            .with_for_update(of=VaccineContent)
         )
         if content is None:
             return False
@@ -283,12 +292,64 @@ def get_published_content(
     try:
         return db.scalar(
             select(VaccineContent)
-            .options(selectinload(VaccineContent.source))
+            .options(joinedload(VaccineContent.source))
             .where(
                 VaccineContent.id == content_id,
+                ~VaccineContent.category.like("article/%"),
                 VaccineContent.status == VaccineContentStatus.PUBLISHED.value,
             )
         )
     except SQLAlchemyError as error:
         db.rollback()
         raise VaccineContentPersistenceError from error
+
+
+def import_local_article_drafts(db: Session, *, actor: User) -> list[VaccineContent]:
+    """Import on-disk article drafts as managed draft records (idempotent)."""
+
+    import json
+    from pathlib import Path
+
+    from app.services.vaccine_articles import PREFIX, SLUGS
+
+    drafts = Path(__file__).resolve().parents[1] / "articles"
+    created: list[VaccineContent] = []
+    for slug in SLUGS:
+        path = drafts / f"{slug}.json"
+        if not path.exists():
+            continue
+        row = json.loads(path.read_text(encoding="utf-8"))
+        body = row["body"]
+        category = row.get("category") or f"{PREFIX}{slug}"
+        language = row.get("language", "en")
+        version = int(row.get("version", 1))
+        existing = db.scalar(
+            select(VaccineContent.id).where(
+                VaccineContent.category == category,
+                VaccineContent.language == language,
+                VaccineContent.version == version,
+            )
+        )
+        if existing is not None:
+            continue
+        source = row.get("source") or {}
+        try:
+            content = create_vaccine_content(
+                db,
+                actor=actor,
+                source_authority=source.get("authority", "Rwanda Ministry of Health / RBC"),
+                source_name=source.get("name", "VaxInfo vaccine article draft"),
+                source_url=source.get("url", "https://rbc.gov.rw"),
+                source_jurisdiction=source.get("jurisdiction", "Rwanda / international evidence"),
+                language=ContentLanguage(language),
+                category=category,
+                title=row["title"],
+                summary=row["summary"],
+                body=json.dumps(body, ensure_ascii=False),
+                version=version,
+                status=VaccineContentStatus.DRAFT,
+            )
+        except VaccineContentConflict:
+            continue
+        created.append(content)
+    return created

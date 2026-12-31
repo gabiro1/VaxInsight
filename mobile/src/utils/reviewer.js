@@ -10,16 +10,15 @@ export async function loadAllReviewerAssignments(authenticatedRequest) {
 
   if (totalPages === 1) return firstPage?.items || [];
 
-  const remainingPages = await Promise.all(
-    Array.from({ length: totalPages - 1 }, (_, index) =>
-      authenticatedRequest((token) =>
-        api.listAssignments(token, {
-          page: index + 2,
-          page_size: REVIEWER_PAGE_SIZE,
-        }),
+  const remainingPages = [];
+  for (let start = 2; start <= totalPages; start += 4) {
+    const batch = Array.from({ length: Math.min(4, totalPages - start + 1) }, (_, index) =>
+      authenticatedRequest(token =>
+        api.listAssignments(token, { page: start + index, page_size: REVIEWER_PAGE_SIZE }),
       ),
-    ),
-  );
+    );
+    remainingPages.push(...await Promise.all(batch));
+  }
 
   return [firstPage, ...remainingPages].flatMap((page) => page?.items || []);
 }

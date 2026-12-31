@@ -68,21 +68,25 @@ def locked(db,faq_id,version):
 
 @router.get("/faqs")
 def public(locale: Locale,db: Database):
+    """Browse published frequently asked questions."""
     return list(db.scalars(select(FAQ.published).where(FAQ.locale==locale, FAQ.published.is_not(None)).order_by(FAQ.id)))
 
 
 @router.get("/admin/faqs")
 def editorial(locale: Locale,actor: Editor,db: Database):
+    """List FAQ entries for editorial management."""
     return [view(row) for row in db.scalars(select(FAQ).where(FAQ.locale==locale).order_by(FAQ.id))]
 
 
 @router.get("/review/faqs")
 def reviews(locale: Locale,actor: Reviewer,db: Database):
+    """List FAQs available for expert review."""
     return [view(row) for row in db.scalars(select(FAQ).where(FAQ.locale==locale,FAQ.kind=="health",FAQ.state=="draft").order_by(FAQ.id))]
 
 
 @router.post("/admin/faqs",status_code=201)
 def create(body: Draft,actor: Editor,db: Database):
+    """Create an FAQ draft."""
     row=FAQ(locale=body.locale,kind=body.kind,version=1,state="draft",draft=body.model_dump(mode="json"))
     db.add(row)
     db.flush()
@@ -91,6 +95,7 @@ def create(body: Draft,actor: Editor,db: Database):
 
 @router.put("/admin/faqs/{faq_id}")
 def edit(faq_id: UUID,body: Edit,actor: Editor,db: Database):
+    """Update an FAQ using its current version."""
     row=locked(db,faq_id,body.version)
     if row.state=="archived" or (row.locale,row.kind)!=(body.locale,body.kind):
         raise HTTPException(409,"FAQ unavailable for this edit")
@@ -102,6 +107,7 @@ def edit(faq_id: UUID,body: Edit,actor: Editor,db: Database):
 
 @router.post("/review/faqs/{faq_id}/approve")
 def approve(faq_id: UUID,body: Version,actor: Reviewer,db: Database):
+    """Approve an FAQ after expert review."""
     row=locked(db,faq_id,body.version)
     if row.kind!="health" or row.state!="draft":
         raise HTTPException(409,"Revision unavailable for review")
@@ -111,6 +117,7 @@ def approve(faq_id: UUID,body: Version,actor: Reviewer,db: Database):
 
 @router.post("/admin/faqs/{faq_id}/{decision}")
 def decide(faq_id: UUID,decision: Literal["publish","archive"],body: Version,actor: Editor,db: Database):
+    """Publish or archive the selected FAQ version."""
     row=locked(db,faq_id,body.version)
     if decision=="archive" and row.state!="archived":
         row.published=None

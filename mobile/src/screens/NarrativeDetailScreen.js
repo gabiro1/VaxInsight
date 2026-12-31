@@ -1,7 +1,7 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { formatDate, getErrorMessage, ownerNarrativeStatusLabel, ownerNarrativeTone } from "../utils/errors";
@@ -45,26 +45,25 @@ export function NarrativeDetailScreen({ navigation, route }) {
   }, [load]);
 
 
-  if (loading) return <FullScreenLoader label={t.loading} />;
+  if (loading) return <FullScreenLoader variant="detail" label={t.loading} />;
 
   if (error || !narrative) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ErrorState actionLabel={t.retry} description={error || t.notFound} onRetry={load} title={t.genericError} />
         <View style={styles.backRow}><TextButton label={t.back} onPress={() => navigation.goBack()} /></View>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.narrativeDetails} />
         <View style={styles.intro}>
           <View style={styles.statusRow}>
             <StatusPill label={ownerNarrativeStatusLabel(narrative, t)} tone={ownerNarrativeTone(narrative)} />
             <AppText style={styles.meta}>{t.version} {narrative.version}</AppText>
-            <AppText style={styles.meta}>{narrative.reference}</AppText>
           </View>
         </View>
         <View style={styles.contentCard}>
@@ -91,7 +90,7 @@ export function NarrativeDetailScreen({ navigation, route }) {
         ) : null}
         {narrative.review_status ? (
           <View style={styles.lockNotice}>
-            <Ionicons color={colors.primaryAccent} name="lock-closed-outline" size={19} />
+            <Ionicons color={colors.secondaryText} name="lock-closed-outline" size={19} />
             <AppText style={styles.lockNoticeText}>{t.editLockedDescription}</AppText>
           </View>
         ) : null}
@@ -103,7 +102,7 @@ export function NarrativeDetailScreen({ navigation, route }) {
         </View>
         {error ? <InlineNotice message={error} /> : null}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -115,12 +114,12 @@ const createStyles = (colors) => StyleSheet.create({
   statusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   meta: { color: colors.muted, fontSize: 12 },
   contentCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, ...getShadows(colors).card },
-  publishedCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.accentBackground, borderWidth: 1, borderColor: colors.primaryAccent, gap: spacing.md },
+  publishedCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border, gap: spacing.md },
   content: { color: colors.ink, fontSize: 17, lineHeight: 27 },
   metadata: { gap: spacing.sm, marginTop: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   actions: { gap: spacing.sm },
-  lockNotice: { flexDirection: "row", alignItems: "flex-start", gap: spacing.xs, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.accentBackground, borderWidth: 1, borderColor: colors.border },
+  lockNotice: { flexDirection: "row", alignItems: "flex-start", gap: spacing.xs, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border },
   lockNoticeText: { flex: 1, color: colors.secondaryText, lineHeight: 19 },
   backRow: { alignItems: "center", paddingBottom: spacing.xl },
 });

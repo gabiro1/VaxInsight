@@ -649,6 +649,7 @@ def _admin_user_response(user) -> AdminUserResponse:
 def list_users_for_admin(
     _current_user: User = Depends(user_read_dependency),
     query: UserDirectoryQuery = Depends(get_user_directory_query),
+    exclude_deleted: bool = Query(False, description="Exclude deleted accounts from the directory."),
     db: Session = Depends(get_db),
 ):
     """Return a filtered page of approved user account fields."""
@@ -661,6 +662,7 @@ def list_users_for_admin(
         role=query.role.value if query.role is not None else None,
         status=query.status.value if query.status is not None else None,
         email_verified=query.email_verified,
+        **({"exclude_deleted": True} if exclude_deleted else {}),
         sort_by=query.sort_by,
         sort_order=query.sort_order,
     )

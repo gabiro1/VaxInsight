@@ -26,6 +26,7 @@ def require_manager(actor):
 
 @router.get("")
 def queue(db: Database, actor: Staff, offset: Offset = 0):
+    """List private fact-checks visible to the requesting staff member."""
     role = actor.role
     if role == UserRole.ADMINISTRATOR:
         require_manager(actor)
@@ -54,6 +55,7 @@ def queue(db: Database, actor: Staff, offset: Offset = 0):
 
 @router.get("/{narrative_id}/eligible")
 def eligible(narrative_id: UUID, db: Database, actor: Manager, offset: Offset = 0):
+    """List eligible reviewers for this narrative."""
     require_manager(actor)
     narrative, current = load_work(db, narrative_id)
     query = select(User.id, User.role, User.full_name).where(

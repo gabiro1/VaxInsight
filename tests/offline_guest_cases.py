@@ -43,6 +43,77 @@ class GuestCaseTests(unittest.TestCase):
         self.enterContext(patch.object(routes.settings, "GUEST_CASE_FOLLOWUP_ENABLED", True))
         self.limit = self.enterContext(patch.object(routes, "enforce_rate_limit"))
 
+    def test_completed_review_can_be_reopened_but_not_submitted_twice(self):
+        from app.api.routes import reviews
+        from app.models.auth import AuditEvent
+        from app.models.review import NarrativeAssignment, NarrativeReview
+        from fastapi import HTTPException
+
+        AuditEvent.__table__.create(self.db.get_bind(), checkfirst=True)
+        other = NarrativeAssignment(narrative_id=self.case.id, reviewer_id=self.peer.id)
+        self.db.add(other)
+        self.db.commit()
+        data = reviews.ReviewCreate(outcome="insufficient_evidence", notes="Fixture")
+        reviews.submit_narrative_review(self.assignment.id, data, self.expert, self.db)
+        for read in (reviews.get_review_assignment, reviews.get_review_status):
+            result = read(self.assignment.id, self.expert, self.db)
+            self.assertEqual(result.review_status.value, "reviewed")
+            with self.assertRaises(HTTPException) as denied:
+                read(self.assignment.id, self.peer, self.db)
+            self.assertEqual(denied.exception.status_code, 404)
+        for assignment, actor in [(self.assignment, self.expert), (other, self.peer)]:
+            with self.assertRaises(HTTPException) as conflict:
+                reviews.submit_narrative_review(assignment.id, data, actor, self.db)
+            self.assertEqual(conflict.exception.status_code, 409)
+        self.assertEqual(self.db.query(NarrativeReview).count(), 1)
+        detail = reviews.get_review_assignment(self.assignment.id, self.expert, self.db)
+        first = detail.latest_review
+        self.assertEqual(first.notes, "Fixture")
+        page = reviews.list_review_assignments(reviews.ReviewPageQuery(), self.expert, self.db, include_reviewed=True)
+        self.assertIn(self.assignment.id, [row.id for row in page.items])
+        revision = reviews.ReviewCreate(outcome="evidence_supports_claim", public_message="Correction",
+                                        previous_review_id=first.id)
+        second = reviews.submit_narrative_review(self.assignment.id, revision, self.expert, self.db)
+        self.assertEqual(second.public_message, "Correction")
+        with self.assertRaises(HTTPException) as stale:
+            reviews.submit_narrative_review(self.assignment.id, revision, self.expert, self.db)
+        self.assertEqual(stale.exception.status_code, 409)
+        with self.assertRaises(HTTPException) as denied:
+            reviews.submit_narrative_review(other.id, revision, self.peer, self.db)
+        self.assertEqual(denied.exception.status_code, 409)
+        third = reviews.submit_narrative_review(self.assignment.id, reviews.ReviewCreate(
+            outcome="evidence_supports_claim", public_message="New reply", previous_review_id=second.id
+        ), self.expert, self.db)
+        self.assertEqual(reviews.get_review_assignment(self.assignment.id, self.expert, self.db).latest_review.id, third.id)
+        self.assertEqual(self.db.query(NarrativeReview).count(), 3)
+        self.assertEqual(self.db.get(NarrativeReview, first.id).notes, "Fixture")
+        self.assertEqual(self.case.published_content, "New reply")
+
+    def test_tracking_existing_receipts(self):
+        from app.api.routes import narratives
+        from app.schemas.narrative import GuestTrackingLookup
+        from fastapi import HTTPException
+        from pydantic import ValidationError
+
+        def track(**fields):
+            with patch.object(narratives, "enforce_rate_limit"):
+                return narratives.track_guest_narrative(
+                    self.req, GuestTrackingLookup(**fields), self.db
+                )
+
+        original_hash = self.case.tracking_secret_hash
+        self.assertEqual(track(tracking_code=" a" + "a"*39 + " ").reference, self.case.reference)
+        self.assertEqual(track(**self.keys).reference, self.case.reference)
+        self.assertEqual(track(tracking_code="b"*40).reference, self.other.reference)
+        self.assertEqual(self.case.tracking_secret_hash, original_hash)
+        with self.assertRaises(ValidationError):
+            track(reference=self.case.reference)
+        for fields in [dict(tracking_code="x"*40),
+                       dict(tracking_code="a"*40, reference=self.other.reference)]:
+            with self.assertRaises(HTTPException) as error:
+                track(**fields)
+            self.assertEqual(error.exception.status_code, 404)
+
     def read(self, **keys):
         return self.r.guest_read(self.r.NarrativeTrackingRequest(**(self.keys | keys)), self.req,self.res,self.db)
 

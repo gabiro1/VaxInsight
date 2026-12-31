@@ -112,7 +112,31 @@ Health Experts, and administrators must be invited by an administrator.
 - Self-service hard account deletion with dependent-data cleanup and email reuse
 - PostgreSQL-backed audit events and authentication rate limits
 
-Apply migrations before starting the API:
+For local development, start the complete local stack from the repository root:
+
+```powershell
+npm start
+```
+
+This starts PostgreSQL if needed, applies all pending migrations, starts the API
+on `0.0.0.0:8000`, detects the computer's current LAN IP, configures the mobile
+client with that address, and then starts Expo with LAN access. To start only the
+API with automatic reload:
+
+```powershell
+npm run api
+```
+
+The underlying stack script is also available directly:
+
+```powershell
+.\tools\start-local.ps1
+```
+
+The script defaults to PostgreSQL 18 in its standard Windows installation path.
+If PostgreSQL is installed elsewhere, pass `-PostgresBin` and `-PostgresData`.
+
+The manual equivalent is:
 
 ```text
 alembic upgrade head
@@ -206,7 +230,7 @@ Configure SMTP settings before using invitations, email verification, or
 password reset. Production configuration also requires `DEBUG=false`,
 `DB_SSL_MODE=require`, and a secret key of at least 32 characters.
 Set `ACCOUNT_ACTION_BASE_URL` to the hosted API auth path, for example
-`https://VaxInfo-api.onrender.com/api/v1/auth`. The API serves the browser
+`https://vaxinsight-api.onrender.com/api/v1/auth`. The API serves the browser
 invitation page at `/accept-invitation`; leave the native `VaxInfo://` links
 enabled for mobile users as well.
 

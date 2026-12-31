@@ -9,7 +9,7 @@ export function StatusPill({ label, tone = "neutral" }) {
   const styles = createStyles(colors);
   const tones = {
     neutral: { background: colors.surfaceSecondary, text: colors.secondaryText },
-    accent: { background: colors.accentBackground, text: colors.primaryAccent },
+    accent: { background: colors.accentBackground, text: colors.accentText },
     success: { background: colors.successBackground, text: colors.success },
     warning: { background: colors.warningBackground, text: colors.warning },
   };
@@ -22,6 +22,6 @@ export function StatusPill({ label, tone = "neutral" }) {
 }
 
 const createStyles = (colors) => StyleSheet.create({
-  pill: { alignSelf: "flex-start", borderRadius: radii.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
-  label: { fontFamily: typography.family.bodySemibold, fontSize: 11 },
+  pill: { maxWidth: "100%", alignSelf: "flex-start", borderRadius: radii.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  label: { fontFamily: typography.family.bodySemibold, fontSize: 12 },
 });

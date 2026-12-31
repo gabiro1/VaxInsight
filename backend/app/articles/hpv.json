@@ -1,0 +1,478 @@
+{
+  "category": "article/hpv",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "Human papillomavirus vaccine (HPV)",
+  "summary": "Human papillomavirus vaccination helps prevent persistent infections that can lead to cervical cancer and other cancers years later.",
+  "source": {
+    "authority": "US FDA",
+    "name": "Gardasil 9 package insert (example)",
+    "url": "https://www.fda.gov/media/90064/download",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "HPV"
+      ],
+      [
+        "Protection",
+        "HPV-related cancers"
+      ],
+      [
+        "Route",
+        "Into muscle"
+      ],
+      [
+        "Programme",
+        "Routine adolescent / expanded adult programme"
+      ],
+      [
+        "Routine timing",
+        "12 years for girls · 30–45 years if eligible under the expanded programme"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "HPV refers to a family of viruses. Different products protect against different combinations of types. The vaccine uses noninfectious particles that resemble the outside of the virus. It cannot remove an established infection or treat changes already present in the cervix.",
+          "Two records matter over a lifetime. A vaccination card documents prevention against future infection with covered types. A cervical screening result helps identify risk or changes that may already be present. An earlier vaccination does not cancel the need for screening. In Rwanda, check which programme applies because routine adolescent vaccination and the later adult expansion have different schedules.",
+          "The prevention pathway begins long before someone develops cancer. A school vaccination programme can reach young people before exposure is likely. A later programme for adults can reach people who did not have access as adolescents. The questions at the two visits differ, particularly when an adult already has screening results or a history of treatment for cervical changes."
+        ],
+        "sources": [
+          "C01",
+          "P09",
+          "RWA1",
+          "RWA2",
+          "RWA4",
+          "W01",
+          "W15",
+          "cervical-cancer"
+        ],
+        "figure": "protection",
+        "caption": "HPV • Into muscle • Protection against hpv-related cancers"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "Human papillomavirus spreads through intimate skin contact. Most infections cause no symptoms and clear on their own. Persistent infection with certain types can change cells on the cervix over many years. Precancerous changes often have no warning signs. Abnormal bleeding, including after sex, needs assessment. People living with HIV are at greater risk of persistent infection and cervical cancer. Vaccination and screening address different stages of this long process.",
+          "The cervix is the lower part of the uterus that opens into the vagina. Persistent infection with a high-risk HPV type can cause abnormal changes in cells on its surface. These changes can often be detected and treated before cancer develops. A positive HPV screening result means the test found a type of virus it looks for. It does not establish that the person has cervical cancer.",
+          "A person may carry HPV for a long time without knowing it. A new positive test does not reliably identify when exposure happened or from whom. This matters because fear of blame can discourage people from discussing results or attending follow-up. Ask what the test measured, whether another examination is needed and when the next visit should take place."
+        ],
+        "sources": [
+          "P09",
+          "W15",
+          "cervical-cancer"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "The vaccine presents particles that resemble the outer shell of HPV. They contain no infectious HPV. Antibodies can recognise the outer surface when a covered type is encountered later. This is why vaccination before exposure offers a particularly useful opportunity for prevention.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "The particles in HPV vaccines are made from proteins that assemble into shapes resembling a virus shell. The immune system can recognise those shapes without the particles carrying the genetic material needed to cause HPV infection. A vaccine covering several types presents several versions of the target. The number in a name such as Gardasil 9 refers to the range of types covered, not the number of visits."
+        ],
+        "sources": [
+          "IMM",
+          "P09",
+          "RWA2",
+          "W15",
+          "cervical-cancer"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "The benefit of preventing persistent infection may only become visible many years later. Vaccination early in life and screening later offer two opportunities to prevent cervical cancer at different stages.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "Someone previously exposed to one HPV type may still be susceptible to another. The potential benefit depends on the types included in the vaccine, earlier exposure and programme eligibility. An adult with a previous abnormal screening result should discuss prevention and follow-up separately. Receiving a dose cannot remove the need to return for an examination or treatment that has already been recommended.",
+          "Following the full recommended schedule helps protect individuals and supports community health by reducing preventable disease and complications."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "P09",
+          "RWA1",
+          "RWA2",
+          "W15",
+          "cervical-cancer"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Routine 12-year-old girls. Rwanda expanded eligibility to women/girls aged 30–45 in November 2026. Additional age groups, immunocompromised persons and pregnancy need programme/clinical eligibility review.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "For people living with HIV or another condition that affects immunity, a single-dose entry on a school card may need individual review. WHO recommends at least two doses for known immunocompromise, with three when feasible. This is international guidance. Ask the HIV care team or vaccination clinic to reconcile it with the national programme, earlier doses and product available locally."
+        ],
+        "sources": [
+          "C01",
+          "P09",
+          "RWA1",
+          "RWA2",
+          "W15"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "Rwanda Biomedical Centre lists the following routine timing in Table 4 of its FY 2025–26 report. Ask the clinic about more recent changes and individual eligibility.",
+          "The routine programme for girls aged 12 and the expanded programme announced on 16 November 2026 cover different groups. The Rwanda Biomedical Centre announcement describes two doses six months apart for eligible women and girls aged 30–45. Ask about immune status and any earlier doses before using either schedule.",
+          "Product information for professional review. Typically 0.5 mL IM per dose (e.g. Gardasil 9). Confirm actual product. National schedule can differ from a foreign regulator's product label.",
+          "Age at vaccination and time since a previous dose are different checks. A routine calendar describes planned visits. Once a visit is delayed, ask the clinic to write down the next eligible date based on the actual record.",
+          "For the expanded programme, record the date of the first injection and ask the clinic to mark the appointment six months later. If the second appointment is missed, take that first record to the facility. Do not interpret a younger relative’s one-dose school course as evidence that the adult course is complete. Programme eligibility and local availability should be checked at the time of the visit."
+        ],
+        "sources": [
+          "P09",
+          "RWA1",
+          "RWA2",
+          "W01",
+          "W15"
+        ],
+        "table": [
+          [
+            "Programme",
+            "Timing"
+          ],
+          [
+            "Routine",
+            "One dose at 12 years for girls"
+          ],
+          [
+            "Expanded",
+            "Ages 30–45 if eligible. Two doses six months apart."
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. A vaccinator usually gives the injection into the deltoid muscle of the upper arm. The Gardasil 9 label recommends observation for 15 minutes afterwards because a faint can lead to a fall, particularly in adolescents.",
+          "If vomiting occurs, the route and timing matter. Vomiting after HPV injection does not invalidate the dose. No automatic repeat. If persistent or accompanied by other serious symptoms, seek medical assessment.",
+          "If an adolescent has fainted during an injection or blood test before, tell the vaccinator before the visit begins. The team can arrange a safe seated or lying position and observe the person afterwards. Ask for help immediately if vision becomes dim, hearing changes or the person feels about to fall. Waiting in a safe position can prevent an injury from a sudden collapse.",
+          "Health workers should confirm the vaccine product, dose, expiry date, and cold-chain condition before giving it. The vaccination should be recorded on the child or adult immunization card so future doses and follow-up are easy to track."
+        ],
+        "sources": [
+          "C01",
+          "P09",
+          "RWA1",
+          "RWA4"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Pain, redness or swelling at injection. Headache, fever, tiredness, dizziness or nausea. Fainting may occur. Rare severe allergic reaction.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "A short account can help the clinician judge whether the person is improving. Compare how they are now with how they were before vaccination. Describe the first change you noticed, the most severe point and what has happened since. Mention any symptoms that began before the visit and any medicines taken afterwards, including the time they were given.",
+          "Some recipients feel dizzy or nauseated around the time of vaccination. A faint can happen in connection with the injection experience. Staff need to assess a collapse promptly because a severe allergic reaction can also affect consciousness. Describe whether there was a rash, swelling or difficulty breathing and how quickly the person recovered. A witness can often supply details the person who fainted cannot remember."
+        ],
+        "sources": [
+          "P09",
+          "RWA4",
+          "RWA5",
+          "W02"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "Urgent care for severe allergy, collapse that does not resolve, breathing difficulty or other serious symptoms.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem."
+        ],
+        "sources": [
+          "P09",
+          "RWA4",
+          "RWA5",
+          "W02"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "Bring a record of any earlier HPV product if the first appointment was at school and the next assessment is at a different clinic. Gardasil 9 is a product example in these references. The brand and dosing instructions in its US label should not be taken as proof of which vaccine was supplied by a particular school programme in Rwanda."
+        ],
+        "sources": [
+          "C01",
+          "P09",
+          "PRECAUTIONS",
+          "RWA2",
+          "RWA4",
+          "W15"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Avoid after severe allergy to previous dose/component. Defer vaccination in pregnancy per guidance and discuss with provider. Not a live vaccine. Cervical cancer screening remains important even after vaccination.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "The Gardasil 9 insert identifies severe allergy to yeast among the contraindications for that product. Someone with a history of a serious reaction should describe the actual trigger and symptoms to the clinician. A concern about a food, medicine or earlier injection needs assessment against the ingredients of the product on offer. A different brand may have different components."
+        ],
+        "sources": [
+          "C01",
+          "P09",
+          "PRECAUTIONS",
+          "RWA2",
+          "W15"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "Missed routine visit: ask health centre about catch-up eligibility. For a two-dose course, get missing dose as soon as feasible at appropriate interval. Do not restart valid doses. Immune status affects number of doses.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Bring the immunization card to the nearest health facility so a health worker can check which doses were already given and plan the next safe visit. Catch-up decisions should follow the national schedule and the person's age and health status."
+        ],
+        "sources": [
+          "RWA1",
+          "RWA2",
+          "W01",
+          "W15"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "Protects against future infections by covered types, especially before exposure. Does not remove existing HPV or immediately eliminate cancer risk. Continue screening as eligible.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "Because cervical cancer develops over years, studies can measure earlier steps in the pathway, including persistent infection and high-grade precancerous changes. Longer follow-up can then examine cancer rates. A finding about prevention of infection with a covered type does not describe treatment of an existing lesion. The distinction is particularly important when interpreting a screening result obtained soon after vaccination.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person."
+        ],
+        "sources": [
+          "IMM",
+          "P09",
+          "RWA2",
+          "W15",
+          "cervical-cancer"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nVaccination means cervical screening can stop.",
+          "EVIDENCE-BASED EXPLANATION\nHPV vaccines target particular types and cannot reverse cell changes that have already developed. Screening looks for risk or changes that may still need follow-up.",
+          "WHY IT MATTERS\nKeep screening appointments recommended by the local service. A vaccination card and a screening result answer different questions about prevention.",
+          "MISCONCEPTION\nA positive HPV test after vaccination means the injection gave me HPV.",
+          "EVIDENCE-BASED EXPLANATION\nThe particles used in the vaccine cannot produce HPV infection. Screening can detect an infection acquired before vaccination or a type outside the protection offered by the product. The test alone cannot establish when infection began.",
+          "WHY IT MATTERS\nFollow the screening service’s advice about repeat testing or examination. Dismissing a result as a vaccine reaction can delay care.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "P09",
+          "RWA1",
+          "RWA2",
+          "RWA4",
+          "W01",
+          "W15",
+          "cervical-cancer"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "Urgent care for severe allergy, collapse that does not resolve, breathing difficulty or other serious symptoms.",
+          "For other concerns, contact the vaccinating health centre in Rwanda. Explain when the vaccine was given and how the person is now. If the condition deteriorates while waiting, seek urgent help."
+        ],
+        "sources": [
+          "P09",
+          "RWA4",
+          "RWA5"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "C01",
+          "P09",
+          "RWA1",
+          "RWA2",
+          "RWA4",
+          "RWA5",
+          "W01",
+          "W02",
+          "W15",
+          "cervical-cancer"
+        ],
+        "faq": [
+          [
+            "Can vaccination clear an existing HPV infection?",
+            "No. Vaccination helps prevent future infection with the types it covers. It cannot clear an existing infection or treat precancerous changes, so continue recommended screening and follow-up."
+          ],
+          [
+            "Who should ask about HPV vaccination?",
+            "The routine cohort in the cited calendar is girls aged 12. Confirm any expanded eligibility and immune status considerations with the programme."
+          ],
+          [
+            "How is the HPV vaccine given?",
+            "A vaccinator usually gives the injection into the deltoid muscle of the upper arm. The Gardasil 9 label recommends observation for 15 minutes afterwards because a faint can lead to a fall, particularly in adolescents."
+          ],
+          [
+            "What if someone vomits after HPV vaccination?",
+            "Vomiting after HPV injection does not invalidate the dose. No automatic repeat. If persistent or accompanied by other serious symptoms, seek medical assessment."
+          ],
+          [
+            "What reactions can follow HPV vaccination?",
+            "Pain, redness or swelling at injection. Headache, fever, tiredness, dizziness or nausea. Fainting may occur. Rare severe allergic reaction."
+          ],
+          [
+            "What if an HPV visit was missed?",
+            "Missed routine visit: ask health centre about catch-up eligibility. For a two-dose course, get missing dose as soon as feasible at appropriate interval. Do not restart valid doses. Immune status affects number of doses."
+          ],
+          [
+            "What protection can I expect from HPV vaccination?",
+            "The vaccine presents particles that resemble the outer shell of HPV. They contain no infectious HPV. Antibodies can recognise the outer surface when a covered type is encountered later. This is why vaccination before exposure offers a particularly useful opportunity for prevention."
+          ],
+          [
+            "When should I get help after HPV vaccination?",
+            "Urgent care for severe allergy, collapse that does not resolve, breathing difficulty or other serious symptoms."
+          ],
+          [
+            "Can I use my daughter’s school schedule to plan my adult doses?",
+            "The expanded adult programme has its own timing. Ask the facility to check your earlier doses and give you the next appointment for your eligibility group."
+          ],
+          [
+            "Can I wait for routine screening if I have unusual bleeding?",
+            "Arrange a clinical assessment for unexplained bleeding, including bleeding after sex. Routine screening is intended to find risks before symptoms develop and should not delay investigation."
+          ],
+          [
+            "Can boys receive HPV vaccine?",
+            "Some countries include boys in HPV programmes, but eligibility depends on national policy and vaccine supply. In Rwanda, follow the current RBC/MOH guidance for the target group."
+          ],
+          [
+            "Where can eligible girls receive HPV vaccine in Rwanda?",
+            "HPV vaccination is offered through Rwanda's national programme, often through schools and health facilities. Local health workers can confirm the current delivery approach."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "P09": {
+        "organization": "US FDA",
+        "title": "Gardasil 9 package insert (example)",
+        "url": "https://www.fda.gov/media/90064/download",
+        "evidence": "0.5 mL IM, adverse reactions, syncope precautions; not Rwanda schedule.",
+        "kind": "Product information",
+        "published": "2025-03"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA2": {
+        "organization": "RBC",
+        "title": "Expanded HPV vaccination announcement, 16 Nov 2026",
+        "url": "https://rbc.gov.rw/media/details?cHash=e63034103b76a8e36a34017bb14c4572&tx_news_pi1%5Baction%5D=detail&tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Bnews%5D=1423",
+        "evidence": "Women aged 30–45, two doses six months apart.",
+        "kind": "National programme",
+        "published": "2026-11-16"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W15": {
+        "organization": "WHO",
+        "title": "HPV position paper summary, December 2022",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/position_paper_documents/hpv/summary-of-who-position-on-hpv-final.pdf",
+        "evidence": "Indications, WHO schedule options, special groups.",
+        "kind": "Public health guidance",
+        "published": "2022-12"
+      },
+      "cervical-cancer": {
+        "organization": "WHO",
+        "title": "Cervical cancer",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/cervical-cancer",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2026-11-10"
+      },
+      "PRECAUTIONS": {
+        "organization": "CDC",
+        "title": "Contraindications and precautions",
+        "url": "https://www.cdc.gov/vaccines/hcp/imz-best-practices/contraindications-precautions.html",
+        "kind": "US clinical reference",
+        "published": "2024-07-25",
+        "evidence": "General clinical screening principles. Use local guidance for the actual product."
+      }
+    }
+  }
+}

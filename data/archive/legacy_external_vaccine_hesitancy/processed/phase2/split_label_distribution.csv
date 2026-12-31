@@ -1,0 +1,12 @@
+label,test,train,validation
+label_conspiracy,77,334,76
+label_country,30,136,34
+label_ineffective,252,1172,248
+label_ingredients,65,305,65
+label_mandatory,117,549,117
+label_pharma,191,892,188
+label_political,95,439,91
+label_religious,9,45,10
+label_rushed,222,1032,220
+label_side_effect,570,2662,572
+label_unnecessary,107,505,108

@@ -306,3 +306,20 @@ def test_empty_directory_returns_empty_page_and_missing_detail():
     assert page.users == []
     assert page.total == 0
     assert missing is None
+
+def test_removed_users_can_be_hidden_without_losing_the_deleted_filter():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        db.add_all([
+            make_user(email="active@example.com"),
+            make_user(email="removed@example.com", status=AccountStatus.DELETED.value),
+        ])
+        db.commit()
+        options = dict(page=1, page_size=1, exclude_deleted=True)
+        visible = list_admin_users(db, **options)
+        removed = list_admin_users(db, status="deleted", **options)
+        assert visible.total == removed.total == 1
+        assert visible.users[0].email == "active@example.com"
+        assert removed.users[0].email == "removed@example.com"
+        assert list_admin_users(db, page=1, page_size=1).total == 2

@@ -10,8 +10,10 @@ from app.database.dependencies import get_db
 from app.models.narrative import NarrativeStatus
 from app.models.review import AssignmentStatus, ReviewOutcome, ReviewStatus
 from app.models.user import User
+from app.api.routes.guest_cases import followup_available
 from app.schemas.review import (
     AssignedNarrativeResponse,
+    AssignmentDetailResponse,
     NarrativeAssignmentCreate,
     NarrativeAssignmentPageResponse,
     NarrativeAssignmentReassign,
@@ -64,6 +66,7 @@ def _assignment_response(
         narrative_response = AssignedNarrativeResponse(
             id=narrative.id,
             is_guest=narrative.is_guest,
+            followup_available=narrative.is_guest and followup_available(),
             content=narrative.content,
             language=narrative.language,
             topic=narrative.topic,
@@ -283,6 +286,7 @@ def list_review_assignments(
     query: ReviewPageQuery = Depends(),
     current_user: User = Depends(reviewer_read_dependency),
     db: Session = Depends(get_db),
+    include_reviewed: bool = False,
 ):
     can_manage = _is_assignment_manager(current_user)
     result = list_assignments(
@@ -291,6 +295,7 @@ def list_review_assignments(
         page=query.page,
         page_size=query.page_size,
         include_narratives=not can_manage,
+        include_reviewed=include_reviewed and not can_manage,
     )
     return NarrativeAssignmentPageResponse(
         items=[
@@ -309,7 +314,7 @@ def list_review_assignments(
 
 @router.get(
     "/reviews/assignments/{assignment_id}",
-    response_model=NarrativeAssignmentResponse,
+    response_model=AssignmentDetailResponse,
     status_code=status.HTTP_200_OK,
     response_description="Assignment metadata and, for the Health Expert, assigned content.",
     summary="Get a review assignment",
@@ -343,7 +348,18 @@ def get_review_assignment(
             detail="Review assignment not found",
         )
     assignment, narrative = result
-    return _assignment_response(assignment, narrative=narrative)
+    detail = _assignment_response(assignment, narrative=narrative)
+    latest = None
+    if not can_manage and detail.review_status == ReviewStatus.REVIEWED:
+        history = list_review_history(
+            db, assignment_id=assignment.id, reviewer_id=current_user.id,
+            can_manage_assignments=False, page=1, page_size=1, newest_first=True,
+        )
+        if history and history.reviews:
+            row = history.reviews[0]
+            if row.assignment_id == assignment.id and row.reviewer_id == current_user.id:
+                latest = _review_response(row, history.evidence.get(row.id, []))
+    return AssignmentDetailResponse(**detail.model_dump(), latest_review=latest)
 
 
 @router.get(
@@ -468,6 +484,7 @@ def submit_narrative_review(
             notes=review_data.notes,
             public_message=review_data.public_message,
             evidence=review_data.evidence,
+            previous_review_id=review_data.previous_review_id,
         )
     except ReviewStateConflict as error:
         raise HTTPException(

@@ -1,93 +1,43 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const test = require("node:test");
+const { translations } = require("../src/i18n/translations.js");
+const { getErrorMessage, getPublicContentErrorMessage, formatErrorForLog } = require("../src/utils/errors.js");
 
-const mobileRoot = path.resolve(__dirname, "..");
-
-function loadExportedFunction(relativePath, functionName) {
-  const source = fs
-    .readFileSync(path.join(mobileRoot, relativePath), "utf8")
-    .replaceAll("export ", "");
-  return new Function(`${source}; return ${functionName};`)();
-}
-
-const getErrorMessage = loadExportedFunction(
-  "src/utils/errors.js",
-  "getErrorMessage",
-);
-const getPublicContentErrorMessage = loadExportedFunction(
-  "src/utils/errors.js",
-  "getPublicContentErrorMessage",
-);
-
-const normalizeDetailSource = fs.readFileSync(
-  path.join(mobileRoot, "src/api/client.js"),
-  "utf8",
-);
-const normalizeDetail = new Function(
-  `${normalizeDetailSource.match(/function normalizeDetail[\s\S]*?\n}\n/)[0]}; return normalizeDetail;`,
-)();
-
-const translations = {
-  genericError: "GENERIC",
-  serviceUnavailable: "UNAVAILABLE",
-};
-
-test("API errors preserve the exact backend message for every HTTP status", () => {
-  const backendMessage = "The email verification code is invalid or expired";
-
-  for (const status of [400, 401, 403, 404, 408, 409, 422, 429, 500, 503]) {
-    const displayed = getErrorMessage({ status, message: backendMessage }, translations);
-    assert.match(displayed, new RegExp(`HTTP ${status}: ${backendMessage}`));
-    assert.match(displayed, /Explanation:/);
+test("all languages give readable messages without server or device details", () => {
+  for (const t of Object.values(translations)) {
+    for (const [status, key] of [[0,"networkError"], [400,"invalidRequest"], [401,"sessionExpiredDescription"],
+      [403,"notAuthorized"], [404,"notFound"], [408,"requestTimeout"], [409,"conflict"], [422,"invalidRequest"],
+      [429,"rateLimited"], [500,"serviceUnavailable"], [503,"serviceUnavailable"], [504,"requestTimeout"]]) {
+      const message = getErrorMessage({ status, message:"SQL exception at http://192.168.1.2:8000", code:"JAVA_EXCEPTION" }, t);
+      assert.ok(message);
+      assert.equal(message, t[key]);
+      assert.doesNotMatch(message, /HTTP|SQL|exception|JAVA|192\.168|Explanation:/i);
+    }
   }
 });
 
-test("structured backend validation details are preserved exactly", () => {
-  const detail = [{
-    type: "string_too_short",
-    loc: ["body", "password"],
-    msg: "String should have at least 8 characters",
-  }];
-
-  assert.equal(normalizeDetail(detail), JSON.stringify(detail));
+test("login errors are distinct from expired sessions", () => {
+  const t = translations.en;
+  assert.equal(getErrorMessage({ status:401 }, t, "login"), t.invalidCredentials);
+  assert.equal(getErrorMessage({ status:401 }, t), t.sessionExpiredDescription);
+  assert.equal(getErrorMessage({ status:409, detail:"An account with this email already exists" }, t), t.emailAlreadyRegistered);
+  assert.equal(getErrorMessage({ status:400, detail:"The email verification code is invalid or expired" }, t), t.emailVerificationFailed);
 });
 
-test("local errors still return their own exact message", () => {
-  assert.equal(
-    getErrorMessage(new TypeError("Network request failed"), translations),
-    "type TypeError: Network request failed — Explanation: The app could not complete the network connection.",
-  );
-  assert.equal(
-    getErrorMessage({ message: "Request timed out", status: 408 }, translations),
-    "HTTP 408: Request timed out — Explanation: The request took too long and was stopped before a response completed.",
-  );
+test("validation and unexpected failures never echo submitted values", () => {
+  const t = translations.en;
+  const detail = [{loc:["body","email"], msg:"invalid", input:"private@example.org"}];
+  assert.equal(getErrorMessage({ status:422, detail }, t), t.invalidEmail);
+  assert.equal(getErrorMessage({ status:422, detail:[{loc:["body","password"],input:"private"}] },t),t.invalidRequest);
+  assert.equal(getErrorMessage(new Error("Internal error with private data"),t),t.genericError);
+  assert.equal(getErrorMessage(new TypeError("Network request failed"),t),t.networkError);
+  assert.equal(getErrorMessage({name:"AbortError"},t),t.requestTimeout);
 });
 
-test("API transport errors preserve the raw cause and explain physical-device setup", () => {
-  const displayed = getErrorMessage(
-    {
-      status: 0,
-      code: "NETWORK_ERROR",
-      message:
-        "Cannot reach the VaxInfo API at http://192.168.0.141:8000/api/v1: Fetch failed: java.net.ConnectException",
-    },
-    translations,
-  );
-
-  assert.match(displayed, /java\.net\.ConnectException/);
-  assert.match(displayed, /--host 0\.0\.0\.0/);
-  assert.match(displayed, /current LAN IP/);
-});
-
-test("public content reports unavailable services without exposing a generic failure", () => {
-  assert.equal(
-    getPublicContentErrorMessage({ status: 503, message: "Request failed" }, translations),
-    "UNAVAILABLE",
-  );
-  assert.equal(
-    getPublicContentErrorMessage(new TypeError("Network request failed"), translations),
-    "UNAVAILABLE",
-  );
+test("public pages do not prompt for sign-in and logs exclude response bodies", () => {
+  const t = translations.en;
+  assert.equal(getPublicContentErrorMessage({status:403},t),t.serviceUnavailable);
+  const log = formatErrorForLog({status:500,message:"private", detail:"private"});
+  assert.match(log, /500/);
+  assert.doesNotMatch(log, /private/);
 });

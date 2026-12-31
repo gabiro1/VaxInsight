@@ -56,7 +56,7 @@ def test_protected_endpoint_accepts_valid_token():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         response = client.get(
             "/api/v1/auth/token-check",
@@ -96,7 +96,7 @@ def test_logout_returns_success_message():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         with patch("app.api.routes.auth.revoke_refresh_token") as revoke_token:
             response = client.post(
@@ -125,7 +125,7 @@ def test_logout_all_returns_success_message():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         with patch("app.api.routes.auth.revoke_all_sessions") as revoke_all:
             response = client.post(
@@ -149,17 +149,27 @@ def test_delete_account_returns_success_message():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         with patch("app.api.routes.auth.delete_account") as delete:
-            response = client.delete(
+            missing = client.request(
+                "DELETE",
                 "/api/v1/auth/me",
                 headers={"Authorization": f"Bearer {token}"},
+            )
+            assert missing.status_code == 422
+            delete.assert_not_called()
+
+            response = client.request(
+                "DELETE",
+                "/api/v1/auth/me",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"current_password": "StrongPassword123!"},
             )
 
         assert response.status_code == 200
         assert response.json() == {"message": "Account deleted successfully"}
-        delete.assert_called_once_with(mock_db, test_user)
+        delete.assert_called_once_with(mock_db, test_user, "StrongPassword123!")
     finally:
         app.dependency_overrides.clear()
 
@@ -172,15 +182,17 @@ def test_delete_account_rejects_deleting_last_administrator():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         with patch(
             "app.api.routes.auth.delete_account",
             side_effect=LastActiveAdministratorError,
         ):
-            response = client.delete(
+            response = client.request(
+                "DELETE",
                 "/api/v1/auth/me",
                 headers={"Authorization": f"Bearer {token}"},
+                json={"current_password": "StrongPassword123!"},
             )
 
         assert response.status_code == 409
@@ -199,7 +211,7 @@ def test_password_change_returns_success_message():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         with patch("app.api.routes.auth.change_password") as change_password:
             response = client.post(
@@ -263,7 +275,7 @@ def test_me_endpoint_returns_authenticated_user_profile():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         response = client.get(
             "/api/v1/auth/me",
@@ -289,7 +301,7 @@ def test_me_endpoint_updates_full_name_without_ending_the_session():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         response = client.patch(
             "/api/v1/auth/me",
@@ -314,7 +326,7 @@ def test_me_endpoint_rejects_inactive_user():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         response = client.get(
             "/api/v1/auth/me",
@@ -337,7 +349,7 @@ def test_me_endpoint_rejects_suspended_user_even_if_is_active_true():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         response = client.get(
             "/api/v1/auth/me",
@@ -360,7 +372,7 @@ def test_me_endpoint_rejects_deactivated_user_even_if_is_active_true():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         response = client.get(
             "/api/v1/auth/me",
@@ -401,7 +413,7 @@ def test_me_endpoint_rejects_token_issued_before_password_change():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
         test_user.password_changed_at = datetime.now(UTC) + timedelta(seconds=1)
 
         response = client.get(
@@ -422,7 +434,7 @@ def test_me_endpoint_rejects_token_when_password_changes_within_same_second():
     override_database(mock_db)
 
     try:
-        token = create_access_token(str(test_user.id))
+        token = create_access_token(str(test_user.id), session_id=str(uuid4()))
 
         payload = jwt.decode(
             token,

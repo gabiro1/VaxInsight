@@ -1,7 +1,11 @@
+import { useArticlePreview } from "../context/ArticlePreview";
+import { PrivateVaccineReader, VaccineReader } from "./VaccineReader";
+import { ArticleBody, ArticleHeading, ArticleScroll } from "../components/RouteMotion";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { RevealScreen } from "../components/FeedbackMotion";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
-import { Linking, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Linking, StyleSheet, View } from "react-native";
 
 import { api } from "../api/client";
 import { ReportArticle } from "./ArticleReportScreens";
@@ -17,6 +21,18 @@ import { SecondaryButton, TextButton } from "../components/PrimaryButton";
 import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function VaccineArticleDetailScreen({ navigation, route }) {
+  const drafts = useArticlePreview()?.articles;
+  const { slug, preview, knowledge } = route?.params || {};
+  const name = knowledge?.vaccine?.trim().toLowerCase();
+  const aliases = { "measles-rubella": "mr", pentavalent: "dtp-hepb-hib", tt: "tt-td" };
+  const draftSlug = preview ? slug : aliases[name] || name;
+  const draft = drafts?.find(item => item.slug === draftSlug);
+  if (preview || draft) return <PrivateVaccineReader navigation={navigation} article={draft} list={drafts} />;
+  if (slug) return <VaccineReader navigation={navigation} slug={slug} />;
+  return <LegacyDetail navigation={navigation} route={route} />;
+}
+
+function LegacyDetail({ navigation, route }) {
   const { language, t } = useLanguage();
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -43,23 +59,8 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
           vaccine: knowledge.vaccine,
         });
         const rows = entries?.length ? entries : [knowledge];
-        const firstSource = (rows[0]?.source_urls || "").split("|")[0].trim();
         setKnowledgeEntries(rows);
-        setItem({
-          id: knowledge.id,
-          title: `${knowledge.topic}: ${knowledge.vaccine}`,
-          category: knowledge.topic,
-          summary: "Detailed, source-backed vaccine information for this topic.",
-          body: "",
-          source: {
-            name: "VaxInfo authoritative knowledge",
-            authority: rows[0]?.evidence_status || "Authoritative vaccine information",
-            jurisdiction: "VaxInfo knowledge library",
-            url: firstSource,
-          },
-          published_at: null,
-          version: 1,
-        });
+        setItem({ id: knowledge.id, title: knowledge.vaccine, category: knowledge.topic });
       } else {
         const result = await api.getVaccineContent(contentId);
         setItem(result);
@@ -86,57 +87,73 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
     }
   };
 
-  if (loading) return <FullScreenLoader label={t.loading} />;
+  const preview = route?.params?.previewTitle;
+  if (loading && !preview) return <FullScreenLoader variant="detail" label={t.loading} />;
 
-  if (error || !item) {
+  if (!loading && (error || !item)) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ErrorState actionLabel={t.retry} description={error || t.notFound} onRetry={load} title={error === t.serviceUnavailable ? t.serviceUnavailable : t.genericError} />
         <View style={styles.backRow}><TextButton label={t.back} onPress={() => navigation.goBack()} /></View>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ArticleScroll contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.articleDetails} />
 
-        <View style={styles.intro}>
+        {knowledge ? (
+          <ArticleBody style={{ gap: spacing.lg }}>
+            <AppText variant="label" style={{ color: colors.accentText }}>{knowledge.topic}</AppText>
+            <ArticleHeading title={knowledge.vaccine} titleStyle={styles.articleTitle} />
+            {loading && <ActivityIndicator accessibilityLabel={t.loading} color={colors.accentText} />}
+            {knowledgeEntries.map(entry => (
+              <View key={entry.id} style={styles.knowledgeSection}>
+                <AppText selectable style={styles.body}>{entry.detail}</AppText>
+                {!!entry.practical_note && <AppText style={styles.practicalNote}>{entry.practical_note}</AppText>}
+                <AppText style={styles.meta}>{entry.evidence_status}</AppText>
+              </View>
+            ))}
+            <AppText variant="section">{t.sourceAttribution}</AppText>
+            {[...new Set(knowledgeEntries.flatMap(entry => (entry.source_urls || "").split("|").map(url => url.trim()).filter(url => /^https?:\/\//i.test(url))))].map(url =>
+              <AppText key={url} accessibilityRole="link" style={{ color: colors.accentText, lineHeight: 23 }}
+                onPress={() => Linking.openURL(url).catch(error => setLinkError(getErrorMessage(error, t)))}>
+                {url}
+              </AppText>
+            )}
+            {!!linkError && <InlineNotice message={linkError} />}
+          </ArticleBody>
+        ) : <View style={styles.articleCard}>
+          <ArticleHeading title={item?.title || preview} titleStyle={styles.articleTitle} />
+          <ArticleBody style={{ gap: spacing.md }}>
+          {loading ? <ActivityIndicator accessibilityLabel={t.loading} color={colors.accentText} /> : <>
           <AppText style={styles.category}>{item.category}</AppText>
-        </View>
-
-        <View style={styles.articleCard}>
-          <AppText variant="title" style={styles.articleTitle}>{item.title}</AppText>
           <View style={styles.metadata}>
             <View style={styles.metaRow}>
-              <Ionicons color={colors.primaryAccent} name="business-outline" size={17} />
+              <Ionicons color={colors.secondaryText} name="business-outline" size={17} />
               <AppText style={styles.meta}>{item.source?.name || item.source?.authority}</AppText>
             </View>
-            <View style={styles.metaRow}>
-              <Ionicons color={colors.primaryAccent} name="calendar-outline" size={17} />
-              {item.published_at ? <AppText style={styles.meta}>{t.publishedAt}: {formatDate(item.published_at, language)}</AppText> : null}
-            </View>
+            {item.published_at ? (
+              <View style={styles.metaRow}>
+                <Ionicons color={colors.secondaryText} name="calendar-outline" size={17} />
+                <AppText style={styles.meta}>{t.publishedAt}: {formatDate(item.published_at, language)}</AppText>
+              </View>
+            ) : null}
           </View>
           <View style={styles.rule} />
-          <AppText variant="card">{item.summary}</AppText>
-          {knowledgeEntries.length ? (
-            <View style={styles.knowledgeSections}>
-              {knowledgeEntries.map((entry) => (
-                <View key={entry.id} style={styles.knowledgeSection}>
-                  <AppText variant="card">{entry.vaccine}</AppText>
-                  <AppText style={styles.body}>{entry.detail}</AppText>
-                  {entry.practical_note ? <AppText style={styles.practicalNote}>{entry.practical_note}</AppText> : null}
-                </View>
-              ))}
-            </View>
-          ) : <AppText style={styles.body}>{item.body}</AppText>}
-        </View>
+          {item.summary ? <AppText variant="card">{item.summary}</AppText> : null}
+          <AppText style={styles.body}>{item.body}</AppText>
+          </>}
+          </ArticleBody>
+        </View>}
 
+        {!loading && !knowledge && <ArticleBody style={{ gap: spacing.lg }}>
         {!knowledgeEntries.length ? <ReportArticle key={item.id + ':' + item.version} article={item} reload={load} /> : null}
         <View style={styles.sourceCard}>
           <View style={styles.sourceHeading}>
-            <Ionicons color={colors.primaryAccent} name="shield-checkmark-outline" size={22} />
+            <Ionicons color={colors.secondaryText} name="shield-checkmark-outline" size={22} />
             <AppText variant="card">{t.sourceAttribution}</AppText>
           </View>
           <AppText style={styles.meta}>{item.source?.authority}</AppText>
@@ -148,7 +165,8 @@ export function VaccineArticleDetailScreen({ navigation, route }) {
             <AppText style={styles.meta}>{t.sourceLinkUnavailable}</AppText>
           )}
         </View>
-      </ScrollView>
+        </ArticleBody>}
+      </ArticleScroll>
     </SafeAreaView>
   );
 }
@@ -158,16 +176,15 @@ const createStyles = (colors) => StyleSheet.create({
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   intro: { marginTop: spacing.xl, gap: spacing.xs },
-  category: { color: colors.primaryAccent, fontFamily: typography.family.bodySemibold, textTransform: "capitalize" },
+  category: { color: colors.secondaryText, fontFamily: typography.family.bodySemibold, textTransform: "capitalize" },
   articleCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, gap: spacing.md, ...getShadows(colors).card },
   articleTitle: { fontSize: 25, lineHeight: 31 },
   metadata: { gap: spacing.xs },
   metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   meta: { color: colors.secondaryText, fontSize: 13, lineHeight: 19 },
   rule: { height: 1, backgroundColor: colors.border },
-  body: { color: colors.secondaryText, lineHeight: 25 },
+  body: { color: colors.primaryText, fontSize: 17, lineHeight: 28 },
   practicalNote: { color: colors.primaryText, lineHeight: 25, fontFamily: typography.family.bodySemibold },
-  knowledgeSections: { gap: spacing.lg },
   knowledgeSection: { gap: spacing.sm, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   sourceCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border, gap: spacing.sm },
   sourceHeading: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

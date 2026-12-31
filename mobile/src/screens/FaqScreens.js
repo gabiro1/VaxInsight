@@ -1,3 +1,5 @@
+import { InlineNotice } from "../components/InlineNotice";
+import { Skeleton } from "../components/Skeleton";
 import { useEffect,useRef,useState } from "react";
 import { ScrollView,View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -55,7 +57,7 @@ function Entries({scope,locale}) {
   }
   const button=(label,fn,key=label)=><SecondaryButton key={key} label={label} onPress={fn} disabled={busy}/>;
   return <View style={{gap:10}}>
-    {!!error && <><AppText accessibilityRole="alert">{error}</AppText>{button(t.retry,()=>{set(null);reload(n=>n+1);})}</>}
+    {!!error && <><InlineNotice message={error} />{button(t.retry,()=>{set(null);reload(n=>n+1);})}</>}
     {scope==="admin" && !form && button(c.new,()=>set({kind:"support",question:"",answer:"",citations:[]}))}
     {form ? <>
       {!form.id && ["support","health"].map(k=><ChoiceChip key={k} label={c[k]} selected={form.kind===k} onPress={()=>field("kind",k)}/>)}
@@ -68,9 +70,9 @@ function Entries({scope,locale}) {
       {form.citations.length<5 && button(c.add,()=>field("citations",[...form.citations,{title:"",publisher:"",url:""}]))}
       {button(c.save,()=>act("save"))}{button(t.back,()=>set(null))}
     </> : <>
-      {rows===null && !error && <AppText>{t.loading}</AppText>}
+      {rows===null && !error && <Skeleton label={t.loading} />}
       {rows?.length===0 && <AppText>{c.empty}</AppText>}
-      {rows?.map(row=><View key={row.id} style={{gap:5}}><AppText>{c[row.kind]} Â· {row.locale} Â· {t.version} {row.version} {c[row.state] || ""}</AppText>
+      {rows?.map(row=><View key={row.id} style={{gap:5}}><AppText>{c[row.kind]}, {row.locale}, {t.version} {row.version} {c[row.state] || ""}</AppText>
         <AppText variant="card">{row.question}</AppText><AppText>{row.answer}</AppText>
         <FactCheckSources sources={row.citations} validateUrl={citationUrl}/>
         {scope==="review" && button(c.approve,()=>act("approve",row))}

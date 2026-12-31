@@ -9,15 +9,19 @@ test("staff navigation and actions respect role, active status and revision stat
   assert.equal(staffRole({role:"community_member"}),null);
   assert.equal(staffRole({role:"administrator",permissions:[]}),null);
   assert.equal(staffRole({role:"chw",status:"suspended"}),null);
-  for (const role of ["administrator","chw","reviewer"]) assert.equal(staffRole({role}),role);
+  assert.equal(staffRole({role:"administrator"}), null);
+  for (const role of ["chw","reviewer"]) assert.equal(staffRole({role}),role);
   assert.deepEqual(actions("reviewer","draft"),[]);
   assert.deepEqual(actions("reviewer","submitted"),["approved","returned","rejected"]);
   assert.deepEqual(actions("chw","returned"),["draft","submit"]);
-  assert.deepEqual(actions("administrator","submitted"),["assignment"]);
+  assert.deepEqual(actions("administrator","submitted"),[]);
   for (const role of ["administrator","chw","reviewer"]) assert.deepEqual(actions(role,"approved"),[]);
   const read = name => fs.readFileSync(path.join(__dirname,"../src",name),"utf8");
   assert.match(read("navigation/RootNavigator.js"), /staffRole\(user\).*name="PrivateFactChecks"/);
-  for (const screen of ["Home","AdminDashboard","ReviewQueue"]) assert.match(read("screens/"+screen+"Screen.js"), /navigate\("PrivateFactChecks"\)/);
+  assert.match(read("navigation/RootNavigator.js"), /user\?\.role === "chw"\s+\? "PrivateFactChecks"/);
+  assert.doesNotMatch(read("screens/AdminDashboardScreen.js"), /navigate\("PrivateFactChecks"\)/);
+  assert.match(read("screens/ReviewQueueScreen.js"), /navigate\("PrivateFactChecks"\)/);
+  assert.match(read("components/BottomTabBar.js"), /route: "PrivateFactChecks"/);
 });
 
 test("owner presentation only consumes approved reply and allowlisted source fields", () => {
@@ -44,4 +48,6 @@ test("assigned expert can explicitly resolve only an eligible approval", () => {
   assert.match(screen, /actions\(role, page.state, page.can_resolve\)/);
   assert.match(screen, /expected_version: page.version/);
   assert.match(screen, /action !== "resolve"/);
+  assert.match(screen, /row\.narrative/);
+  assert.doesNotMatch(screen, /row\.reference|item\.reference/);
 });

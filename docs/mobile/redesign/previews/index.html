@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," /><title>VaxInfo — Phase 13 Visual Proposal & Motion Demonstrations (Interactive Preview Mockups)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!--
+    IMPORTANT LABELING:
+    Everything rendered inside the phone frames in this page is an INTERACTIVE HTML/SVG/Rive-WASM
+    MOTION DESIGN PREVIEW (a self-contained mockup of the proposed React Native design).
+    It is NOT a screenshot of the compiled React Native app and must never be cited as proof
+    that native Android/iOS animations or native Rive views have already been implemented.
+  -->
+  <div class="studio-banner" id="studio-banner">
+    <div>
+      <span class="badge">Motion design preview · Mockup</span>
+      <strong style="margin-left:10px;">Interactive HTML/SVG + live Rive WASM previews — not running React Native app screenshots</strong>
+    </div>
+    <div class="banner-right" id="data-source-badge">Data: bundled snapshot from live API</div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-lockup">
+      <h1>VaxInfo · Phase 13</h1>
+      <span>Visual proposal, spatial transitions &amp; Rive state feedback</span>
+    </div>
+    <div class="controls-row">
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" id="theme-light" class="active" aria-pressed="true">Light #F3EEE3</button>
+        <button type="button" id="theme-dark" aria-pressed="false">Dark</button>
+      </div>
+      <div class="seg" role="group" aria-label="Role label only">
+        <button type="button" class="role-btn" data-role="guest">Guest</button>
+        <button type="button" class="role-btn" data-role="community_member">Community</button>
+        <button type="button" class="role-btn" data-role="chw">CHW</button>
+        <button type="button" class="role-btn" data-role="reviewer">Reviewer</button>
+        <button type="button" class="role-btn" data-role="administrator">Admin</button>
+      </div>
+      <button type="button" class="toggle-btn" id="toggle-reduce-motion" aria-pressed="false" title="Emulate accessibility Reduce Motion">Reduce motion: Off</button>
+      <button type="button" class="toggle-btn" id="toggle-annotations" aria-pressed="false" title="Show Show gutters and button boundaries">Geometry guides</button>
+    </div>
+  </header>
+
+  <nav class="subnav" id="subnav" aria-label="Proposal sections"></nav>
+
+  <main class="workspace" id="workspace">
+    <div class="stage-col">
+      <div class="stage-caption">
+        <span id="stage-title">Screen 1 · Home</span>
+        <span>390 × 844 dp · gutter 20</span>
+      </div>
+      <div class="phone" id="phone" data-theme="light">
+        <!-- Populated by screens.js / demos.js -->
+      </div>
+      <div class="transport" id="transport">
+        <!-- Populated per section -->
+      </div>
+      <pre class="telemetry" id="telemetry" style="width:412px;max-width:100%;margin:0;">Initializing…</pre>
+    </div>
+    <div class="details-col" id="details">
+      <!-- Specification panels -->
+    </div>
+  </main>
+
+  <!-- Gooey surface-tension filter used by Demo B liquid reveal -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="liquid-goo" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+
+  <script src="assets/rive.js"></script>
+  <script src="real-data.js"></script>
+  <script src="icons.js"></script>
+  <script src="screens.js"></script>
+  <script src="demos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

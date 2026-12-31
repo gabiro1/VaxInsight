@@ -22,12 +22,9 @@ const PICKER_TYPES = [
 function importErrorMessage(error, t) {
   const rowErrors = error?.detail?.errors;
   if (Array.isArray(rowErrors) && rowErrors.length) {
-    const summary = rowErrors
-      .slice(0, 5)
-      .map((item) => `Row ${item.row}: ${item.message}`)
-      .join("\n");
-    const remaining = rowErrors.length > 5 ? `\n+${rowErrors.length - 5} more row errors` : "";
-    return `${error.detail.message || t.genericError}\n${summary}${remaining}`;
+    const rows = [...new Set(rowErrors.map(item => item?.row).filter(Number.isInteger))];
+    if (rows.length) return t.checkImportRows + ", " + rows.slice(0, 5).join(", ") +
+      (rows.length > 5 ? " …" : "");
   }
   return getErrorMessage(error, t);
 }
@@ -90,7 +87,7 @@ export function AdminNarrativeImportScreen({ navigation }) {
         <AdminCard>
           <View style={styles.heading}>
             <View style={styles.iconCircle}>
-              <Ionicons color={colors.orange} name="cloud-upload-outline" size={24} />
+              <Ionicons color={colors.secondaryText} name="cloud-upload-outline" size={24} />
             </View>
             <View style={styles.headingCopy}>
               <AppText variant="card">{t.chooseNarrativeFile}</AppText>
@@ -115,8 +112,8 @@ const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.huge, gap: spacing.lg },
   heading: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
-  iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
+  iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   headingCopy: { flex: 1, gap: spacing.xs },
   helper: { color: colors.secondaryText, lineHeight: 20 },
-  fileName: { padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.accentBackground, color: colors.primaryText },
+  fileName: { padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surfaceSecondary, color: colors.primaryText },
 });

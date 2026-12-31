@@ -35,7 +35,7 @@ from app.schemas.narrative import (
     NarrativePageResponse,
     NarrativeResponse,
     NarrativeRevisionPageResponse,
-    NarrativeTrackingRequest,
+    GuestTrackingLookup,
     NarrativeTrackingResponse,
     NarrativeUpdate,
     PublishedNarrativePageResponse,
@@ -231,6 +231,7 @@ def _tracking_response(tracking) -> NarrativeTrackingResponse:
     return NarrativeTrackingResponse(
         reference=tracking.narrative.reference,
         is_guest=tracking.narrative.is_guest,
+        followup_available=tracking.narrative.is_guest and guest_cases.followup_available(),
         content=tracking.narrative.content,
         language=tracking.narrative.language,
         topic=tracking.narrative.topic,
@@ -266,8 +267,7 @@ def _tracking_response(tracking) -> NarrativeTrackingResponse:
     summary="Track a narrative submission",
     description=(
         "Return submission progress and explicitly submitter-facing review content "
-        "when the supplied human-readable reference and guest tracking credential match. "
-        "Invalid credentials return the same not-found response as an unknown reference."
+        "using the private tracking code. Legacy clients may also supply a matching reference."
     ),
     responses=documented_responses(
         status.HTTP_404_NOT_FOUND,
@@ -277,7 +277,7 @@ def _tracking_response(tracking) -> NarrativeTrackingResponse:
 )
 def track_guest_narrative(
     request: Request,
-    tracking_data: NarrativeTrackingRequest,
+    tracking_data: GuestTrackingLookup,
     db: Session = Depends(get_db),
 ):
     enforce_rate_limit(

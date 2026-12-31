@@ -16,8 +16,9 @@ personal_dashboard_dependency = require_permissions(Permission.NARRATIVE_READ_OW
 question_counts_dependency = require_permissions(Permission.QUESTION_READ_OWN)
 
 
-@router.get("/dashboard/question-counts", response_model=OwnerQuestionCounts)
+@router.get("/dashboard/question-counts", response_model=OwnerQuestionCounts, tags=["Dashboard"])
 def personal_question_counts(current_user: User = Depends(question_counts_dependency), db: Session = Depends(get_db)):
+    """Get question counts for the signed-in user."""
     return get_owner_question_counts(db, current_user.id)
 
 

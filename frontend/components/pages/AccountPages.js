@@ -19,6 +19,8 @@ export function SettingsPage() {
   const [theme, setTheme] = useState("light");
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
 
   useEffect(() => {
     const stored = typeof window !== "undefined" ? window.localStorage.getItem("vaxinfo.theme") : null;
@@ -33,22 +35,31 @@ export function SettingsPage() {
     }
   }
 
-  async function deleteAccount() {
-    if (!window.confirm("Delete your VaxInfo account permanently? This cannot be undone.")) return;
+  async function deleteAccount(event) {
+    event?.preventDefault();
+    if (!deletePassword || deleting) return;
     setDeleting(true);
     setDeleteError("");
     try {
-      await api.deleteAccount(token);
+      await api.deleteAccount(token, deletePassword);
+      setDeletePassword("");
       await logout();
       router.replace("/");
     } catch (requestError) {
       setDeleteError(getApiErrorMessage(requestError));
-    } finally {
       setDeleting(false);
     }
   }
 
-  return <AppShell role="community"><PageHeader eyebrow="Account settings" title="Make VaxInfo yours." description={`Manage ${user?.email || "your account"}, how the workspace looks, and how notification preferences are stored.`} /><div className="workspaceGrid"><section className="workspacePanel"><div className="panelHeader"><div><h2>Account</h2><p>Personal information and access.</p></div><UserRound size={20} color="var(--accent)" /></div><div className="dataList"><Link className="dataRow" href="/account/edit"><div className="dataRowCopy"><div className="dataRowTitle">Edit personal details</div><div className="dataRowMeta">Update your name or email address</div></div><ArrowRight size={16} color="var(--muted-text)" /></Link><Link className="dataRow" href="/notifications/settings"><div className="dataRowCopy"><div className="dataRowTitle">Notifications</div><div className="dataRowMeta">Choose the cadence saved for your account</div></div><ArrowRight size={16} color="var(--muted-text)" /></Link></div></section><section className="workspacePanel"><div className="panelHeader"><div><h2>Preferences</h2><p>Reading preferences are stored in this browser.</p></div><Sun size={20} color="var(--accent)" /></div><div className="dataRow"><div className="dataRowCopy"><div className="dataRowTitle">Appearance</div><div className="dataRowMeta">{theme === "dark" ? "Dark mode" : "Light mode"}</div></div><div className="buttonRow"><button className={`iconButton${theme === "light" ? " selected" : ""}`} aria-label="Light mode" type="button" onClick={() => changeTheme("light")}><Sun size={16} /></button><button className={`iconButton${theme === "dark" ? " selected" : ""}`} aria-label="Dark mode" type="button" onClick={() => changeTheme("dark")}><Moon size={16} /></button></div></div>{loading ? <LoadingState label="Loading notification preference" /> : null}{error ? <ErrorState error={error} onRetry={reload} /> : null}{preferences ? <div className="dataRow" style={{ marginTop: 10 }}><div className="dataRowCopy"><div className="dataRowTitle">Notification cadence</div><div className="dataRowMeta">Saved on the server</div></div><strong>{humanize(preferences.frequency)}</strong></div> : null}</section></div><PasswordChangePanel token={token} /><section className="workspacePanel" style={{ marginTop: 18 }}><div className="panelHeader"><div><h2>Danger zone</h2><p>Account deletion is permanent and cannot be undone.</p></div><Trash2 size={20} color="var(--error)" /></div>{deleteError ? <div className="formError" role="alert">{deleteError}</div> : null}<button className="secondaryButton" type="button" disabled={deleting} style={{ color: "var(--error)", borderColor: "var(--error)" }} onClick={deleteAccount}>{deleting ? "Deleting..." : "Delete account"}</button></section></AppShell>;
+  return <AppShell role="community"><PageHeader eyebrow="Account settings" title="Make VaxInfo yours." description={`Manage ${user?.email || "your account"}, how the workspace looks, and how notification preferences are stored.`} /><div className="workspaceGrid"><section className="workspacePanel"><div className="panelHeader"><div><h2>Account</h2><p>Personal information and access.</p></div><UserRound size={20} color="var(--accent)" /></div><div className="dataList"><Link className="dataRow" href="/account/edit"><div className="dataRowCopy"><div className="dataRowTitle">Edit personal details</div><div className="dataRowMeta">Update your name or email address</div></div><ArrowRight size={16} color="var(--muted-text)" /></Link><Link className="dataRow" href="/notifications/settings"><div className="dataRowCopy"><div className="dataRowTitle">Notifications</div><div className="dataRowMeta">Choose the cadence saved for your account</div></div><ArrowRight size={16} color="var(--muted-text)" /></Link></div></section><section className="workspacePanel"><div className="panelHeader"><div><h2>Preferences</h2><p>Reading preferences are stored in this browser.</p></div><Sun size={20} color="var(--accent)" /></div><div className="dataRow"><div className="dataRowCopy"><div className="dataRowTitle">Appearance</div><div className="dataRowMeta">{theme === "dark" ? "Dark mode" : "Light mode"}</div></div><div className="buttonRow"><button className={`iconButton${theme === "light" ? " selected" : ""}`} aria-label="Light mode" type="button" onClick={() => changeTheme("light")}><Sun size={16} /></button><button className={`iconButton${theme === "dark" ? " selected" : ""}`} aria-label="Dark mode" type="button" onClick={() => changeTheme("dark")}><Moon size={16} /></button></div></div>{loading ? <LoadingState label="Loading notification preference" /> : null}{error ? <ErrorState error={error} onRetry={reload} /> : null}{preferences ? <div className="dataRow" style={{ marginTop: 10 }}><div className="dataRowCopy"><div className="dataRowTitle">Notification cadence</div><div className="dataRowMeta">Saved on the server</div></div><strong>{humanize(preferences.frequency)}</strong></div> : null}</section></div><section className="workspacePanel" style={{ marginTop: 18 }}>
+    <h2>Privacy and terms</h2>
+    <nav className="buttonRow" aria-label="Privacy settings">
+      <Link className="secondaryButton" href="/legal/privacy">Privacy policy</Link>
+      <Link className="secondaryButton" href="/legal/cookies">Cookie preferences</Link>
+      <Link className="secondaryButton" href="/legal/terms">Terms</Link>
+      <Link className="secondaryButton" href="/legal/business">Business details</Link>
+    </nav>
+  </section><PasswordChangePanel token={token} /><section className="workspacePanel" style={{ marginTop: 18 }}><div className="panelHeader"><div><h2>Danger zone</h2><p>Account deletion is permanent and cannot be undone.</p></div><Trash2 size={20} color="var(--error)" /></div>{deleteError ? <div className="formError" role="alert">{deleteError}</div> : null}{!confirmingDelete ? <button className="secondaryButton" type="button" style={{ color: "var(--error)", borderColor: "var(--error)" }} onClick={() => { setConfirmingDelete(true); setDeletePassword(""); setDeleteError(""); }}>Delete account</button> : <form className="authForm" onSubmit={deleteAccount}><label className="formField"><span className="formLabel">Enter your current password to confirm</span><input className="formInput" type="password" value={deletePassword} onChange={(event) => { setDeletePassword(event.target.value); setDeleteError(""); }} required autoComplete="current-password" disabled={deleting} /></label><div className="buttonRow"><button className="secondaryButton" type="submit" disabled={deleting || !deletePassword} style={{ color: "var(--error)", borderColor: "var(--error)" }}>{deleting ? "Deleting..." : "Confirm permanent deletion"}</button><button className="quietButton" type="button" disabled={deleting} onClick={() => { setConfirmingDelete(false); setDeletePassword(""); setDeleteError(""); }}>Cancel</button></div></form>}</section></AppShell>;
 }
 
 function PasswordChangePanel({ token }) {
@@ -122,6 +133,22 @@ export function NotificationSettingsPage() {
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
   useEffect(() => { if (data?.frequency) setFrequency(data.frequency); }, [data]);
-  async function save() { setSaving(true); setSaved(false); setSaveError(""); try { await api.updateNotificationPreferences(token, { frequency }); setSaved(true); reload(); } catch (requestError) { setSaveError(getApiErrorMessage(requestError)); } finally { setSaving(false); } }
-  return <AppShell role="community"><PageHeader eyebrow="Notification settings" title="Choose your rhythm." description="Control the cadence saved for your account. Push delivery still requires a registered mobile device." />{loading ? <LoadingState label="Loading notification preference" /> : null}{error ? <ErrorState error={error} onRetry={reload} /> : null}{!loading && !error ? <section className="workspacePanel"><div className="panelHeader"><div><h2>Push notifications</h2><p>Frequency is stored in your VaxInfo account.</p></div><Bell size={20} color="var(--accent)" /></div>{saveError ? <div className="formError" role="alert">{saveError}</div> : null}<label className="formField"><span className="formLabel">Notification frequency</span><select className="formSelect" value={frequency} onChange={(event) => setFrequency(event.target.value)}><option value="hourly">Hourly</option><option value="daily">Daily</option><option value="two_days">Every two days</option><option value="monthly">Monthly</option></select></label>{saved ? <div className="formNotice" style={{ marginTop: 17 }}><CheckCircle2 size={17} /><span>Notification frequency updated.</span></div> : null}<button className="primaryButton" type="button" style={{ marginTop: 18 }} onClick={save} disabled={saving}>{saving ? "Saving..." : "Save preferences"} <Save size={16} /></button></section> : null}</AppShell>;
+  async function save(next) {
+    if (saving || next === frequency) return;
+    const previous = frequency;
+    setFrequency(next);
+    setSaving(true);
+    setSaved(false);
+    setSaveError("");
+    try {
+      await api.updateNotificationPreferences(token, { frequency: next });
+      setSaved(true);
+    } catch (requestError) {
+      setFrequency(previous);
+      setSaveError(getApiErrorMessage(requestError));
+    } finally {
+      setSaving(false);
+    }
+  }
+  return <AppShell role="community"><PageHeader eyebrow="Notification settings" title="Choose your rhythm." description="Control the cadence saved for your account. Push delivery still requires a registered mobile device." />{loading ? <LoadingState label="Loading notification preference" /> : null}{error ? <ErrorState error={error} onRetry={reload} /> : null}{!loading && !error ? <section className="workspacePanel"><div className="panelHeader"><div><h2>Push notifications</h2><p>Frequency is stored in your VaxInfo account.</p></div><Bell size={20} color="var(--accent)" /></div>{saveError ? <div className="formError" role="alert">{saveError}</div> : null}<label className="formField"><span className="formLabel">Notification frequency</span><select className="formSelect" value={frequency} disabled={saving} onChange={(event) => save(event.target.value)}><option value="hourly">Hourly</option><option value="daily">Daily</option><option value="two_days">Every two days</option><option value="monthly">Monthly</option></select></label>{saved ? <div className="formNotice" style={{ marginTop: 17 }}><CheckCircle2 size={17} /><span>Notification frequency updated.</span></div> : null}{saving ? <span role="status">Saving...</span> : null}</section> : null}</AppShell>;
 }

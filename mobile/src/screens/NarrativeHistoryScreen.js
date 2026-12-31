@@ -1,6 +1,6 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { formatDate, getErrorMessage } from "../utils/errors";
@@ -66,7 +66,7 @@ export function NarrativeHistoryScreen({ navigation, route }) {
   if (loading && !items.length) return <FullScreenLoader label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl onRefresh={() => load({ isRefresh: true })} refreshing={refreshing} tintColor={colors.orange} />}
@@ -98,7 +98,7 @@ export function NarrativeHistoryScreen({ navigation, route }) {
           />
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 

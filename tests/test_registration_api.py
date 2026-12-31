@@ -310,6 +310,7 @@ def test_email_verification_returns_tokens_for_direct_home_redirect(monkeypatch)
         issue.assert_called_once_with(
             mock_db,
             user,
+            device=(None, None, None),
             audit_action="email_verification_login",
         )
     finally:

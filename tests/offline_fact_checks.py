@@ -28,7 +28,7 @@ def isolated_main():
 
 
 class OfflineContractTests(unittest.TestCase):
-    def test_route_access_and_missing_assignment_without_database(self):
+    def test_route_access_and_unassigned_chw_access_without_database(self):
         from app.api.dependencies import require_authenticated_user
         from app.api.routes.fact_checks import router
         from app.models.user import UserRole
@@ -44,9 +44,7 @@ class OfflineContractTests(unittest.TestCase):
             require_authenticated_user(None)
         self.assertEqual(error.exception.status_code, 401)
         actor = SimpleNamespace(id=uuid4(), role="chw", is_active=True, status="active")
-        with self.assertRaises(HTTPException) as error:
-            require_assignee(actor, SimpleNamespace(submitted_by_id=uuid4()), None, UserRole.CHW)
-        self.assertEqual(error.exception.status_code, 404)
+        require_assignee(actor, SimpleNamespace(submitted_by_id=uuid4()), None, UserRole.CHW)
 
     def test_migration_round_trip_in_memory(self):
         from alembic.migration import MigrationContext
@@ -250,10 +248,16 @@ class PrivateWorkflowTests(unittest.TestCase):
         from app.api.routes.fact_check_queue import queue, eligible
         from fastapi import HTTPException
         from app.models.narrative import Narrative
-        self.db.add(Narrative(id=uuid4(), submitted_by_id=None, content="guest", is_guest=True))
+        guest = Narrative(id=uuid4(), submitted_by_id=None, content="guest", is_guest=True)
+        self.db.add(guest)
         self.db.commit()
-        self.assertEqual([r["id"] for r in queue(self.db, self.admin)["items"]], [self.n.id])
-        self.assertEqual(queue(self.db, self.chw)["items"], [])
+        self.assertEqual(
+            {r["id"] for r in queue(self.db, self.admin)["items"]},
+            {self.n.id, guest.id},
+        )
+        chw_rows = queue(self.db, self.chw)["items"]
+        self.assertEqual({r["id"] for r in chw_rows}, {self.n.id, guest.id})
+        self.assertTrue(all(set(row) == {"id", "narrative", "version", "state"} for row in chw_rows))
         with self.assertRaises(HTTPException):
             queue(self.db, self.owner)
         with self.assertRaises(HTTPException):
@@ -263,10 +267,13 @@ class PrivateWorkflowTests(unittest.TestCase):
         self.write(1, "synthetic")
         self.assertEqual(queue(self.db, self.expert)["items"][0]["version"], 2)
         self.assign(2, self.second, self.peer)
-        self.assertEqual(queue(self.db, self.chw)["items"], [])
+        self.assertEqual(
+            {r["id"] for r in queue(self.db, self.chw)["items"]},
+            {self.n.id, guest.id},
+        )
         self.assertEqual(queue(self.db, self.expert)["items"], [])
-        row, = queue(self.db, self.second)["items"]
-        self.assertEqual(set(row), {"id", "reference", "version", "state"})
+        row = next(r for r in queue(self.db, self.second)["items"] if r["id"] == self.n.id)
+        self.assertEqual(row["narrative"], self.n.content)
         self.owner.role = "reviewer"
         self.expert.is_active = False
         self.db.commit()

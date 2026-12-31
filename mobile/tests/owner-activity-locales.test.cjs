@@ -23,8 +23,8 @@ test("three locales compose distinct dashboard, staff, asker and error labels", 
   }
 });
 test("personal activity applies only to active asking roles", () => {
-  for (const role of ["community_member","chw","reviewer"]) assert.equal(mayAsk({role}),true);
-  for (const user of [null,{role:"administrator"},{role:"chw",is_active:false}]) assert.equal(mayAsk(user),false);
+  for (const role of ["community_member","chw"]) assert.equal(mayAsk({role}),true);
+  for (const user of [null,{role:"administrator"},{role:"reviewer"},{role:"chw",is_active:false}]) assert.equal(mayAsk(user),false);
 });
 
 test("affected screen keys resolve in each assembled catalog", () => {

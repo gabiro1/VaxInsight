@@ -78,6 +78,37 @@ class GuestQuestions(unittest.TestCase):
             questions.get_public_question(first.reference,self.db)
         self.assertEqual({call.kwargs["scope"] for call in self.limit.call_args_list},{"guest_question_write","guest_question_track"})
 
+    def test_existing_guest_code_without_reference(self):
+        from fastapi import HTTPException
+        from app.schemas.questions import PrivateAnswerCreate
+        from app.models.questions import VaccineQuestion
+
+        first, other = self.ask(), self.ask()
+        row = self.db.get(VaccineQuestion, first.reference)
+        stored = row.guest_tracking_hash
+        def lookup(code):
+            body = self.h.GuestLookup(tracking_code=code)
+            return self.h.guest_track(body, None, self.res, self.db)
+
+        self.assertEqual(lookup(first.tracking_code), self.track(first))
+        self.h.answer(first.reference, PrivateAnswerCreate(response="Existing reply", citations=[
+            dict(title="Fixture", publisher="Fixture", url="https://example.invalid/source")
+        ]), self.expert, self.db)
+        self.assertEqual(lookup(first.tracking_code).answer, "Existing reply")
+        self.assertIsNone(lookup(other.tracking_code).answer)
+        self.assertEqual(row.guest_tracking_hash, stored)
+        with self.assertRaises(HTTPException) as invalid:
+            lookup("x"*43)
+        self.assertEqual(invalid.exception.status_code, 404)
+        with patch.object(self.h.settings, "GUEST_EXPERT_QUESTIONS_ENABLED", False), patch.object(
+            self.h.settings, "GUEST_QUESTION_TRACKING_ENABLED", True
+        ):
+            self.assertEqual(lookup(first.tracking_code).answer, "Existing reply")
+            with self.assertRaises(HTTPException):
+                self.ask()
+            with patch.object(self.h.settings, "RATE_LIMIT_ENABLED", False), self.assertRaises(HTTPException):
+                lookup(first.tracking_code)
+
     def test_switch_and_abuse_failure(self):
         from fastapi import HTTPException
         from app.models.questions import VaccineQuestion

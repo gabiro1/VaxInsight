@@ -59,3 +59,26 @@ mobile/dist/
 # Operating system
 .DS_Store
 Thumbs.db
+
+/work/clean_stage/
+/work/vax_backup_*/
+/work/vax_run/
+/data/authoritative/VaxInfo_Dataset/*
+!/data/authoritative/VaxInfo_Dataset/03_MEDICAL_KNOWLEDGE/
+/data/authoritative/VaxInfo_Dataset/03_MEDICAL_KNOWLEDGE/*
+!/data/authoritative/VaxInfo_Dataset/03_MEDICAL_KNOWLEDGE/medical_sources.csv
+!/data/authoritative/VaxInfo_Dataset/03_MEDICAL_KNOWLEDGE/vaccine_knowledge.csv
+!/data/authoritative/VaxInfo_Dataset/03_MEDICAL_KNOWLEDGE/27_vaccine_basics.csv
+
+!/mobile/.env.example
+
+# Local frontend build artifacts
+frontend/.next-dev/
+frontend/.next-stale-*/
+
+# Local scratch work
+/work/
+
+# Local promotional video/media production assets (not part of the app)
+/vaxinfo-promo/
+

@@ -1,0 +1,533 @@
+{
+  "category": "article/dtp-hepb-hib",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "Pentavalent vaccine (DTP-HepB-Hib)",
+  "summary": "One pentavalent injection introduces the immune system to five different targets while reducing the number of injections a baby needs at a visit.",
+  "source": {
+    "authority": "WHO prequalification / Panacea",
+    "name": "Easyfive-TT pentavalent product insert (example)",
+    "url": "https://extranet.who.int/prequal/sites/default/files/vwa_vaccine/FVP-P-87_230_DTP-HB_Hib_Panacea_PI-2025_0.pdf",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "DTP-HepB-Hib"
+      ],
+      [
+        "Protection",
+        "Diphtheria, tetanus, pertussis, hepatitis B and Hib"
+      ],
+      [
+        "Route",
+        "Into muscle"
+      ],
+      [
+        "Programme",
+        "Routine childhood"
+      ],
+      [
+        "Routine timing",
+        "6 weeks · 10 weeks · 14 weeks"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "The letters DTP stand for diphtheria, tetanus and pertussis, also called whooping cough. HepB stands for hepatitis B. Hib means Haemophilus influenzae type b, a bacterium that can cause meningitis and pneumonia. Despite its name, Hib is different from the virus that causes seasonal influenza.",
+          "Look for two distinct kinds of entries when checking hepatitis B protection. A dose recorded at birth has a particular role in early protection. Pentavalent doses begin later in infancy and continue building the response to hepatitis B alongside protection against the other four diseases. A product called pentavalent should always be checked for its actual components.",
+          "The name pentavalent means five components, but the five can vary across countries. For example, a record that simply says “five in one” may leave uncertainty about polio or hepatitis B. In Rwanda the letters DTP-HepB-Hib identify the combination in the routine calendar. Ask for the full name if a previous dose was given elsewhere."
+        ],
+        "sources": [
+          "C01",
+          "P04",
+          "RWA1",
+          "RWA3",
+          "RWA4",
+          "W01",
+          "W03",
+          "diphtheria",
+          "hepatitis-b",
+          "hib",
+          "pertussis",
+          "tetanus"
+        ],
+        "figure": "protection",
+        "caption": "DTP-HepB-Hib • Into muscle • Protection against diphtheria, tetanus, pertussis, hepatitis b and hib"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "Diphtheria can obstruct the throat and damage the heart. Pertussis causes prolonged coughing and can interrupt breathing in babies. Both can spread through respiratory secretions. Hib is a bacterium that can invade the bloodstream or cause meningitis. Hepatitis B spreads through infected blood and body fluids, including around birth. Early infection can lead to lifelong liver disease. Tetanus follows contamination of wounds and causes painful muscle spasms. These different routes explain why a single prevention measure such as handwashing cannot address all five risks.",
+          "A baby with pertussis may have pauses in breathing without making the whooping sound associated with the disease in older children. Diphtheria can begin with a sore throat and fever before a thick coating forms in the throat. Toxin from diphtheria bacteria can also affect organs far from the original infection. Breathing difficulty needs emergency assessment, even if an infant has already received the first pentavalent dose.",
+          "Hepatitis B infection acquired early in life can remain silent for years. Persistent infection may eventually lead to scarring of the liver or liver cancer. Hib can follow a very different course, with a previously well child becoming severely ill over a short period. Preventing both infections during infancy addresses risks on very different timescales."
+        ],
+        "sources": [
+          "P04",
+          "W03",
+          "diphtheria",
+          "hepatitis-b",
+          "hib",
+          "pertussis",
+          "tetanus"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "Each component presents a different target to immune cells. For example the tetanus and diphtheria components teach the body to neutralise toxins, while the hepatitis B component shows a surface protein. The Hib component links a bacterial sugar to a protein to improve the infant response.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "The Easyfive-TT product cited here uses a whole-cell pertussis component. This means it contains inactivated pertussis bacteria. Other preparations use selected parts of the bacteria and may be described as acellular. The letters wP and aP on some records distinguish them. These differences can affect the expected pattern of reactions. A product example from a reference document does not identify which brand a particular clinic has in stock."
+        ],
+        "sources": [
+          "IMM",
+          "P04",
+          "W03",
+          "diphtheria",
+          "hepatitis-b",
+          "hib",
+          "pertussis",
+          "tetanus"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "One clinic visit can address five risks during infancy while limiting separate injections. Protection against hepatitis B has a long horizon because preventing an early persistent infection can also reduce the later burden of chronic liver disease.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "Hepatitis B passed around delivery presents a risk before the first pentavalent appointment. Rwanda recommends the birth dose within the first 24 hours, including for babies born outside a facility. If the mother is known to have hepatitis B, tell the maternity team promptly so they can assess the baby under the national prevention programme. Waiting until the six-week visit to discuss a known exposure can miss an early opportunity for prevention."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "P04",
+          "RWA1",
+          "RWA3",
+          "W03",
+          "diphtheria",
+          "hepatitis-b",
+          "hib",
+          "pertussis",
+          "tetanus"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Infants. Missed infant doses are assessed using age-appropriate products and catch-up schedules.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "A child who starts late may be older than the usual age for a particular combination. The team can review each component individually. It may find that some protection is documented through separate vaccines given elsewhere. The child’s age, number of prior doses and history of reactions help determine whether to continue with a combined product or arrange individual components under local guidance."
+        ],
+        "sources": [
+          "C01",
+          "P04",
+          "RWA1",
+          "W01",
+          "W03"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "Rwanda Biomedical Centre lists the following routine timing in Table 4 of its FY 2025–26 report. Ask the clinic about more recent changes and individual eligibility.",
+          "Three doses at 6, 10 and 14 weeks. Separate hepatitis B birth dose within 24 hours is also part of Rwanda's programme.",
+          "Product information for professional review. Typically 0.5 mL per dose. Confirm actual product (whole-cell/acellular pertussis and formulation may differ).",
+          "Age at vaccination and time since a previous dose are different checks. A routine calendar describes planned visits. Once a visit is delayed, ask the clinic to write down the next eligible date based on the actual record.",
+          "The routine ages in the table are four weeks apart. If a child received the first injection at ten weeks, that visit is still the child’s first documented pentavalent dose. It does not become dose two because it happened at the age printed for the second appointment. The clinic should identify the next valid interval and update the remaining dates."
+        ],
+        "sources": [
+          "P04",
+          "RWA1",
+          "RWA3",
+          "W01"
+        ],
+        "table": [
+          [
+            "Visit",
+            "Rwanda · FY 2025–26"
+          ],
+          [
+            "Dose 1",
+            "6 weeks"
+          ],
+          [
+            "Dose 2",
+            "10 weeks"
+          ],
+          [
+            "Dose 3",
+            "14 weeks"
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. A vaccinator gives the pentavalent injection into muscle, usually on the front and outer side of the infant’s thigh. Other injections at the visit need separate sites.",
+          "If vomiting occurs, the route and timing matter. No dose repeat if vomiting occurs after injection. Recurrent vomiting, dehydration or severe illness warrants assessment.",
+          "At six and ten weeks, the visit may include pneumococcal vaccine and oral vaccines as well. The pentavalent preparation already contains its five intended components. A separate pneumococcal vaccine has its own entry and injection site. Ask which thigh received each injection so you can describe the location accurately if soreness develops. A caregiver can also check that oral products have been recorded separately.",
+          "Health workers should confirm the vaccine product, dose, expiry date, and cold-chain condition before giving it. The vaccination should be recorded on the child or adult immunization card so future doses and follow-up are easy to track."
+        ],
+        "sources": [
+          "C01",
+          "P04",
+          "RWA1",
+          "RWA4"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Pain, redness, swelling, fever, irritability, sleepiness and reduced appetite may occur. Rare serious reactions include allergic reaction, febrile seizures and hypotonic-hyporesponsive episodes. Clinical assessment is needed.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "A short account can help the clinician judge whether the person is improving. Compare how they are now with how they were before vaccination. Describe the first change you noticed, the most severe point and what has happened since. Mention any symptoms that began before the visit and any medicines taken afterwards, including the time they were given.",
+          "An infant may be unsettled when touched, sleep more than usual or feed less eagerly after the visit. Notice whether the baby wakes normally for feeds, responds to you and continues to drink. A baby who is difficult to wake, becomes unusually limp or has a seizure needs urgent care. Avoid assuming that all sleepiness is harmless just because it started after vaccination."
+        ],
+        "sources": [
+          "P04",
+          "RWA4",
+          "RWA5",
+          "W02"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "Emergency care for breathing difficulty, collapse, seizure, persistent high fever or a baby who is very difficult to wake. Report the event to the vaccinating facility once the child is safe.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem.",
+          "A hypotonic-hyporesponsive episode is a term clinicians use for a sudden spell in which a child becomes floppy and responds much less than usual, sometimes with a marked change in colour. A caregiver does not need to name the episode. Seek immediate help and describe what the child was doing beforehand, any change in breathing or colour and how long it lasted."
+        ],
+        "sources": [
+          "P04",
+          "RWA4",
+          "RWA5",
+          "W02"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "After vaccination, people should follow the advice given at the health facility and report any unexpected or severe reaction through local health services. Reporting supports Rwanda's vaccine safety monitoring and helps experts review rare events."
+        ],
+        "sources": [
+          "C01",
+          "P04",
+          "PRECAUTIONS",
+          "RWA4",
+          "W03"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Do not give after severe allergy to previous dose/component. Unexplained encephalopathy within seven days of a pertussis-containing vaccine is a contraindication to further pertussis-containing doses. A specialist can assess the diagnosis and plan protection against the other diseases separately. Moderate/severe acute illness may warrant deferral. Minor illness generally does not.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "People who are severely ill at the time of vaccination may need to postpone the visit until they are stable. A health worker should assess allergies, previous reactions, pregnancy, and immune conditions before giving the vaccine."
+        ],
+        "sources": [
+          "C01",
+          "P04",
+          "PRECAUTIONS",
+          "W03"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "Resume remaining valid doses. Usually ≥4 weeks apart for infant primary series. At older ages, vaccine choice and number of Hib/pertussis doses may differ. Clinic must determine.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Bring the immunization card to the nearest health facility so a health worker can check which doses were already given and plan the next safe visit. Catch-up decisions should follow the national schedule and the person's age and health status."
+        ],
+        "sources": [
+          "P04",
+          "RWA1",
+          "W01"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "Antibodies develop against each component. The full primary series builds protection. Does not treat existing hepatitis B infection or any other listed illness.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "There is no single measure of protection that describes all five components equally well. Protection against toxin-mediated disease, prevention of invasive Hib infection and prevention of chronic hepatitis B are different outcomes. Later recommendations for one component may differ from those for another. A school-age tetanus-containing dose, for example, does not imply that the entire infant combination must be repeated.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person."
+        ],
+        "sources": [
+          "IMM",
+          "P04",
+          "W03",
+          "hepatitis-b",
+          "hib"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nFive components mean the child has completed five visits at once.",
+          "EVIDENCE-BASED EXPLANATION\nThe name describes the number of diseases covered in one injection. The infant series still gives the immune system repeated opportunities to respond to each component.",
+          "WHY IT MATTERS\nCheck each visit separately on the child’s card. Ask about the separate hepatitis B birth dose as well as the dates for pentavalent vaccine.",
+          "MISCONCEPTION\nHib vaccination protects a child against seasonal flu.",
+          "EVIDENCE-BASED EXPLANATION\nThe word influenzae is part of the bacterium’s scientific name. Hib disease is caused by a particular type of that bacterium, whereas influenza is caused by viruses. Their names reflect a historical source of confusion.",
+          "WHY IT MATTERS\nAsk for the precise name when checking a record. A Hib entry cannot establish that someone received an influenza vaccine, and influenza vaccination cannot replace a missing Hib dose.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "P04",
+          "RWA1",
+          "RWA3",
+          "RWA4",
+          "W01",
+          "W03",
+          "diphtheria",
+          "hepatitis-b",
+          "hib",
+          "pertussis",
+          "tetanus"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "Emergency care for breathing difficulty, collapse, seizure, persistent high fever or a baby who is very difficult to wake. Report the event to the vaccinating facility once the child is safe.",
+          "For other concerns, contact the vaccinating health centre in Rwanda. Explain when the vaccine was given and how the person is now. If the condition deteriorates while waiting, seek urgent help."
+        ],
+        "sources": [
+          "RWA4",
+          "RWA5",
+          "W02"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "C01",
+          "P04",
+          "RWA1",
+          "RWA3",
+          "RWA4",
+          "RWA5",
+          "W01",
+          "W02",
+          "W03",
+          "diphtheria",
+          "hepatitis-b",
+          "hib",
+          "pertussis",
+          "tetanus"
+        ],
+        "faq": [
+          [
+            "Does pentavalent vaccine replace the hepatitis B birth dose?",
+            "No. Rwanda lists a separate hepatitis B dose at birth. The first pentavalent visit comes later, so a record of one cannot establish that the other was given."
+          ],
+          [
+            "Who should ask about DTP-HepB-Hib?",
+            "Infants. Missed infant doses are assessed using age-appropriate products and catch-up schedules."
+          ],
+          [
+            "How is DTP-HepB-Hib given?",
+            "A vaccinator gives the pentavalent injection into muscle, usually on the front and outer side of the infant’s thigh. Other injections at the visit need separate sites."
+          ],
+          [
+            "What if someone vomits after DTP-HepB-Hib?",
+            "No dose repeat if vomiting occurs after injection. Recurrent vomiting, dehydration or severe illness warrants assessment."
+          ],
+          [
+            "What reactions can follow DTP-HepB-Hib?",
+            "Pain, redness, swelling, fever, irritability, sleepiness and reduced appetite may occur. Rare serious reactions include allergic reaction, febrile seizures and hypotonic-hyporesponsive episodes. Clinical assessment is needed."
+          ],
+          [
+            "What if a DTP-HepB-Hib visit was missed?",
+            "Resume remaining valid doses. Usually ≥4 weeks apart for infant primary series. At older ages, vaccine choice and number of Hib/pertussis doses may differ. Clinic must determine."
+          ],
+          [
+            "What protection can I expect from DTP-HepB-Hib?",
+            "Antibodies develop against each component. The full primary series builds protection. Does not treat existing hepatitis B infection or any other listed illness."
+          ],
+          [
+            "When should I get help after DTP-HepB-Hib?",
+            "Emergency care for breathing difficulty, collapse, seizure, persistent high fever or a baby who is very difficult to wake. Report the event to the vaccinating facility once the child is safe."
+          ],
+          [
+            "What if an earlier card lists DTP without the other letters?",
+            "The entry may document only some components. The clinic can check the original product or register before deciding whether the hepatitis B and Hib doses are accounted for."
+          ],
+          [
+            "Does a separate PCV13 injection duplicate the Hib component?",
+            "No. Pneumococcus and Hib are different bacteria. Both can cause meningitis, but an immune response to one does not substitute for protection against the other."
+          ],
+          [
+            "Can DTP-HepB-Hib be given with other routine vaccines?",
+            "Yes. In Rwanda it is given as part of the routine infant schedule alongside other age-appropriate vaccines. The health worker will follow the national schedule."
+          ],
+          [
+            "Where can my child receive pentavalent vaccine in Rwanda?",
+            "Pentavalent vaccine is available through routine immunization services at health centers and other approved vaccination sites."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "P04": {
+        "organization": "WHO prequalification / Panacea",
+        "title": "Easyfive-TT pentavalent product insert (example)",
+        "url": "https://extranet.who.int/prequal/sites/default/files/vwa_vaccine/FVP-P-87_230_DTP-HB_Hib_Panacea_PI-2025_0.pdf",
+        "evidence": "DTP-HepB-Hib formulation, dosing and adverse reactions.",
+        "kind": "Product information",
+        "published": "2025-04"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA3": {
+        "organization": "RBC",
+        "title": "Universal hepatitis B birth dose",
+        "url": "https://www.rbc.gov.rw/media/details?cHash=dd3986d1b53d8c32c741407df7c39173&tx_news_pi1%5Baction%5D=detail&tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Bnews%5D=1257",
+        "evidence": "Within 24 hours of birth.",
+        "kind": "National programme",
+        "published": "2026-01-02"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W03": {
+        "organization": "WHO",
+        "title": "Table 1. WHO recommendations for routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-1.pdf",
+        "evidence": "WHO vaccine indications, schedules and precautions; not a replacement for Rwanda policy.",
+        "kind": "Public health guidance",
+        "published": "2026-12"
+      },
+      "diphtheria": {
+        "organization": "WHO",
+        "title": "Diphtheria",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/diphtheria",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2026-07-15"
+      },
+      "hepatitis-b": {
+        "organization": "WHO",
+        "title": "Hepatitis b",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2026-12-11"
+      },
+      "hib": {
+        "organization": "CDC",
+        "title": "Hib",
+        "kind": "Disease overview",
+        "url": "https://www.cdc.gov/hi-disease/about/",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2026-10-27"
+      },
+      "pertussis": {
+        "organization": "CDC",
+        "title": "Pertussis",
+        "kind": "Disease overview",
+        "url": "https://www.cdc.gov/pertussis/signs-symptoms/",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2025-12-02"
+      },
+      "tetanus": {
+        "organization": "WHO",
+        "title": "Tetanus",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/tetanus",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2026-07-15"
+      },
+      "PRECAUTIONS": {
+        "organization": "CDC",
+        "title": "Contraindications and precautions",
+        "url": "https://www.cdc.gov/vaccines/hcp/imz-best-practices/contraindications-precautions.html",
+        "kind": "US clinical reference",
+        "published": "2024-07-25",
+        "evidence": "General clinical screening principles. Use local guidance for the actual product."
+      }
+    }
+  }
+}

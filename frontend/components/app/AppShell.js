@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 import { useAuth } from "../auth/AuthProvider";
 import { BrandMark } from "../brand/BrandMark";
@@ -48,8 +48,8 @@ export function AppShell({ children, role = "community" }) {
   const { user, loading, logout } = useAuth();
   const effectiveRole = user?.role || role;
   const copy = roleCopy[effectiveRole] || roleCopy.community;
-  const navigation = getNavigation(effectiveRole);
-  const navigationGroups = groupNavigation(navigation);
+  const navigation = useMemo(() => getNavigation(effectiveRole), [effectiveRole]);
+  const navigationGroups = useMemo(() => groupNavigation(navigation), [navigation]);
   const displayName = user?.full_name || user?.email || copy.name;
   const initials = getInitials(displayName);
 

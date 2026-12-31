@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import require_authenticated_user
@@ -107,6 +107,7 @@ def update_preferences(
     tags=["Notifications"],
 )
 def register_device(
+    request: Request,
     device_data: NotificationDeviceRegistration,
     current_user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
@@ -117,6 +118,7 @@ def register_device(
             user_id=current_user.id,
             token=device_data.token,
             platform=device_data.platform,
+            session_family_id=getattr(request.state, "session_id", None),
         )
     except NotificationPersistenceError:
         raise HTTPException(

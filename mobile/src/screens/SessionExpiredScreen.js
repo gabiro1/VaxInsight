@@ -19,7 +19,7 @@ export function SessionExpiredScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.content}>
          <View style={styles.iconCircle}>
-           <Ionicons color={colors.primaryAccent} name="lock-closed-outline" size={28} />
+           <Ionicons color={colors.secondaryText} name="lock-closed-outline" size={28} />
         </View>
         <AppText accessibilityRole="header" variant="title" style={styles.title}>{t.sessionExpiredTitle}</AppText>
         <AppText style={styles.description}>{t.sessionExpiredDescription}</AppText>
@@ -32,7 +32,7 @@ export function SessionExpiredScreen() {
 const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   content: { flex: 1, padding: layout.gutter, justifyContent: "center", alignItems: "stretch" },
-  iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.accentBackground, alignItems: "center", justifyContent: "center", marginTop: spacing.huge, alignSelf: "center" },
+  iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.surfaceSecondary, alignItems: "center", justifyContent: "center", marginTop: spacing.huge, alignSelf: "center" },
   title: { textAlign: "center", marginTop: spacing.lg },
   description: { textAlign: "center", marginTop: spacing.sm, marginBottom: spacing.xl },
 });

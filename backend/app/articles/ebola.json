@@ -1,0 +1,463 @@
+{
+  "category": "article/ebola",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "ERVEBO (Ebola vaccine)",
+  "summary": "ERVEBO is a vaccine for Ebola virus disease caused by Zaire ebolavirus. Eligibility depends on the outbreak and the person’s risk of exposure.",
+  "source": {
+    "authority": "US FDA",
+    "name": "ERVEBO package insert",
+    "url": "https://www.fda.gov/media/133748/download",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "ERVEBO"
+      ],
+      [
+        "Protection",
+        "Ebola virus disease caused by Zaire ebolavirus"
+      ],
+      [
+        "Route",
+        "Into muscle"
+      ],
+      [
+        "Programme",
+        "Outbreak / occupational risk-based, not routine EPI"
+      ],
+      [
+        "Timing to confirm",
+        "Outbreak team assessment"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "This live vector vaccine is also known as rVSV-ZEBOV. Other viruses can cause Ebola disease, and protection against one species cannot be assumed for another. Protection against Sudan or Bundibugyo virus disease has not been established here. WHO’s 24 December 2026 emergency guidance limits use against Bundibugyo virus disease to research protocols.",
+          "If a response worker calls about a possible exposure, the most important information is when contact occurred, what it involved and whether symptoms have appeared. Vaccination is one part of the response. It cannot diagnose infection, replace monitoring or treat an illness that has already begun.",
+          "Evidence snapshot, 30 December 2026. The product example in this guide does not establish current availability in Rwanda. Confirm the specific product and current national instructions before a visit.",
+          "An invitation to a vaccination site, a request to monitor symptoms and an invitation to join a research study are different communications. Ask which one you have received, which virus has been identified and whom to call if you become unwell. A person who already has symptoms should contact the response team before travelling to a vaccination site."
+        ],
+        "sources": [
+          "C01",
+          "P10",
+          "RWA1",
+          "RWA5",
+          "W01",
+          "W16",
+          "W17",
+          "ebola-virus-disease"
+        ],
+        "figure": "protection",
+        "caption": "ERVEBO • Into muscle • Protection against ebola virus disease caused by zaire ebolavirus"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "Contact with blood or other body fluids of a person sick with Ebola can spread infection, including through contaminated materials. Fever, weakness, headache and muscle pain may be followed by vomiting, diarrhoea and organ damage. Bleeding is possible but is not required for suspicion. Household caregivers and frontline workers can be exposed. Early notification allows response teams to arrange safe testing, care and follow-up of contacts.",
+          "Exposure can occur while caring for a sick person, handling soiled bedding or taking part in funeral practices involving direct contact with a body. A person may become ill several days after the exposure. WHO describes an interval of two to twenty-one days between infection and the onset of symptoms. A response team uses the date of the last relevant contact to plan monitoring.",
+          "Early illness can resemble other infections that cause fever, including malaria. A symptom checklist alone cannot distinguish them. The safest way to help the clinical team is to report the possible exposure as well as the symptoms. Mention direct contact with a sick person, work in a treatment setting or attendance at a funeral if relevant. Follow the team’s arrangements for safe assessment."
+        ],
+        "sources": [
+          "W16",
+          "W17",
+          "ebola-virus-disease"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "ERVEBO uses a modified live virus vector that displays a surface protein of Zaire ebolavirus. Immune cells learn to recognise this target. The species matters because other viruses that cause Ebola disease have different targets. The response team must identify the outbreak before selecting a vaccine.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "A vector is a carrier used to present a target to the immune system. In ERVEBO the carrier is based on vesicular stomatitis virus and displays the surface glycoprotein of Zaire ebolavirus. Recognition of this protein can help the body respond later. A related virus may carry a sufficiently different surface protein that the response does not reliably protect against it. That question requires separate clinical evidence."
+        ],
+        "sources": [
+          "IMM",
+          "P10",
+          "W16",
+          "W17",
+          "ebola-virus-disease"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "Response teams can identify people around a confirmed case and offer eligible contacts and their contacts vaccination. This approach is called ring vaccination. It depends on rapid contact tracing and cooperation with monitoring.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "In a ring strategy, investigators start with a person known to have the disease and work outward through relevant contacts. A contact of a contact might be a household member of someone who provided direct care. Being invited does not mean the person has tested positive. The invitation reflects an opportunity to reduce risk in a connected group while teams continue monitoring and arranging care for people who are ill."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "P10",
+          "RWA1",
+          "W16",
+          "W17",
+          "ebola-virus-disease"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Contacts and contacts of contacts in an eligible Zaire Ebola outbreak, plus health/frontline workers at risk per WHO and RBC instructions. ERVEBO label is for age ≥12 months. Outbreak protocols may have distinct criteria.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "A worker being considered for preventive vaccination before deployment has a different exposure history from a household caregiver contacted after a confirmed case. Both may need assessment, but the responsible programme and urgency differ. Tell the team about previous Ebola vaccination, the date, the country and any documentation of the product. A vaccine used during another outbreak may have been part of a different regimen or study."
+        ],
+        "sources": [
+          "C01",
+          "P10",
+          "RWA1",
+          "W16",
+          "W17"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "No general Rwanda schedule has been confirmed for this product. Ask the responsible programme about current availability.",
+          "Not in Rwanda's routine childhood schedule. Follow the current RBC/MOH outbreak or preventive occupational programme. No general national dose-by-age schedule confirmed. Product and virus species must be identified.",
+          "Product information for professional review. ERVEBO is typically a single 1 mL IM dose. Other historical or investigational Ebola vaccine products/regimens are not interchangeable. Only follow authorised programme instructions.",
+          "The US product information describes one dose for its licensed indication. A response programme must still decide whether a person who has already been vaccinated needs any additional action. A missed invitation during an active response should be reported promptly. Do not wait for a familiar annual clinic date or borrow the interval used for another occupational vaccine.",
+          "Only trained teams should decide who needs Ebola vaccination, which product to use, and when a dose should be given."
+        ],
+        "sources": [
+          "P10",
+          "RWA1",
+          "W01",
+          "W16",
+          "W17"
+        ],
+        "table": [
+          [
+            "Visit",
+            "Timing to verify"
+          ],
+          [
+            "Eligibility",
+            "Outbreak team assessment"
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. An authorised vaccination team gives ERVEBO into muscle. The team manages the cold chain and follows outbreak infection-control procedures while recording the dose and monitoring for reactions.",
+          "If vomiting occurs, the route and timing matter. No dose repeat due solely to vomiting following an injection. Vomiting, fever or other symptoms after possible Ebola exposure require immediate notification to public health. Do not assume vaccine reaction.",
+          "The team checks the product, confirms eligibility and explains observation and reporting before the injection. Ask how to contact the team outside normal clinic hours. If you move between districts during follow-up, keep the contact instructions and tell the monitoring team about the move. A vaccination record and a contact-monitoring record have different purposes, and the response team may need both.",
+          "Health workers should confirm the vaccine product, dose, expiry date, and cold-chain condition before giving it. The vaccination should be recorded on the child or adult immunization card so future doses and follow-up are easy to track."
+        ],
+        "sources": [
+          "C01",
+          "P10",
+          "RWA1",
+          "RWA5",
+          "W16"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Injection pain, headache, fever, fatigue, muscle or joint pain. Some recipients may have rash or joint symptoms. Severe allergy is rare. Fever after exposure could be infection rather than vaccination.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "When reporting a symptom, give two dates if you know them. One is the date of vaccination and the other is the most recent possible exposure. A fever starting soon after the injection could still fall within the incubation period of an earlier infection. Waiting at home to see whether it behaves like an ordinary vaccine reaction can delay safe assessment. Contact the response team immediately and follow its instructions.",
+          "People receiving Ebola vaccination should stay for observation as advised and report any unexpected or severe symptoms to the vaccination team or health facility."
+        ],
+        "sources": [
+          "P10",
+          "RWA4",
+          "RWA5",
+          "W02",
+          "W16",
+          "ebola-virus-disease"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "For a possible Ebola exposure or symptoms, contact the response team immediately. Avoid close contact with others and tell emergency staff about the exposure before arrival.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem.",
+          "A rash or painful joint after vaccination should be described to the clinical team, especially if there are blisters, marked swelling or difficulty using a limb. Tell the clinician if a rash is accompanied by fever or other new symptoms. The clinician can assess the need for infection precautions and document a suspected adverse event without assuming that one explanation excludes the other."
+        ],
+        "sources": [
+          "P10",
+          "RWA4",
+          "RWA5",
+          "W16"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "The ERVEBO label reports detection of vaccine-virus genetic material in some body fluids after vaccination. Detection of genetic material alone cannot establish that transmission occurred. If blisters develop, seek specific advice from the vaccination team about care and precautions. Make sure anyone assessing a new illness knows which vaccine was given and when, because vaccination history may matter when interpreting certain laboratory tests."
+        ],
+        "sources": [
+          "C01",
+          "P10",
+          "RWA4",
+          "W16",
+          "W17"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Severe allergy to ingredient including rice protein contraindicates ERVEBO. Pregnancy, breastfeeding and immunocompromise require outbreak-specific clinical/public-health assessment. Continue strict exposure prevention and reporting. Vaccine cannot replace infection control.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "People who are severely ill at the time of vaccination may need to postpone the visit until they are stable. A health worker should assess allergies, previous reactions, pregnancy, and immune conditions before giving the vaccine.",
+          "Because Ebola vaccines are used in specific risk contexts, eligibility screening by trained health workers is essential before vaccination."
+        ],
+        "sources": [
+          "C01",
+          "P10",
+          "W16",
+          "W17"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "If invited and missed an appointment, contact the official response team urgently. Ask the team whether another appointment is needed. Prior vaccination and exposure type determine next steps.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Bring the immunization card to the nearest health facility so a health worker can check which doses were already given and plan the next safe visit. Catch-up decisions should follow the national schedule and the person's age and health status."
+        ],
+        "sources": [
+          "RWA1",
+          "W01",
+          "W16",
+          "W17"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "For Zaire Ebola, immunity develops over time and vaccination can reduce the risk of EVD. Protection against other Ebola species is not proven. Continue exposure precautions even after vaccination.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "The December 2026 WHO review considered several kinds of evidence about Bundibugyo virus disease. A laboratory response to a related target can justify further investigation, but it cannot tell a family whether vaccination prevents illness after a real exposure. The recommendation confines this use to well-designed research. Evidence supporting the licensed indication against Zaire ebolavirus cannot be transferred to that separate question.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person."
+        ],
+        "sources": [
+          "IMM",
+          "P10",
+          "W16",
+          "W17"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nReceiving ERVEBO ends the need for contact monitoring.",
+          "EVIDENCE-BASED EXPLANATION\nProtection takes time to develop and exposure may already have occurred. A fever can have several causes. Only the response team can decide how to evaluate it safely.",
+          "WHY IT MATTERS\nContinue monitoring and report symptoms immediately through the response team, even when they resemble a listed vaccine reaction.",
+          "MISCONCEPTION\nA person who receives a contact-tracing call must already have Ebola.",
+          "EVIDENCE-BASED EXPLANATION\nA contact list records possible exposure. A clinical assessment and appropriate testing are needed to determine whether a person who develops symptoms has the disease. Many people on a monitoring list will remain well.",
+          "WHY IT MATTERS\nRespond promptly to the call and give accurate information. Early contact helps the team arrange prevention and safe follow-up without waiting for illness.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "P10",
+          "RWA1",
+          "RWA5",
+          "W16",
+          "W17",
+          "ebola-virus-disease"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "For a possible Ebola exposure or symptoms, contact the response team immediately. Avoid close contact with others and tell emergency staff about the exposure before arrival.",
+          "If you cannot reach the outbreak team, call the Rwanda Biomedical Centre for directions. Describe the exposure and symptoms before travelling so the team can arrange safe care."
+        ],
+        "sources": [
+          "RWA4",
+          "RWA5",
+          "W16"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "P10",
+          "RWA1",
+          "RWA5",
+          "W16",
+          "W17",
+          "ebola-virus-disease"
+        ],
+        "faq": [
+          [
+            "Does ERVEBO protect against every Ebola species?",
+            "No. ERVEBO targets Zaire ebolavirus. A response to a different species requires advice from the official outbreak team. Do not rely on a previous dose to rule out infection."
+          ],
+          [
+            "Who should ask about ERVEBO?",
+            "Contacts and contacts of contacts in an eligible Zaire Ebola outbreak, plus health/frontline workers at risk per WHO and RBC instructions. ERVEBO label is for age ≥12 months. Outbreak protocols may have distinct criteria."
+          ],
+          [
+            "How is ERVEBO given?",
+            "An authorised vaccination team gives ERVEBO into muscle. The team manages the cold chain and follows outbreak infection-control procedures while recording the dose and monitoring for reactions."
+          ],
+          [
+            "What if someone vomits after ERVEBO?",
+            "No dose repeat due solely to vomiting following an injection. Vomiting, fever or other symptoms after possible Ebola exposure require immediate notification to public health. Do not assume vaccine reaction."
+          ],
+          [
+            "What reactions can follow ERVEBO?",
+            "Injection pain, headache, fever, fatigue, muscle or joint pain. Some recipients may have rash or joint symptoms. Severe allergy is rare. Fever after exposure could be infection rather than vaccination."
+          ],
+          [
+            "What if an ERVEBO visit was missed?",
+            "If invited and missed an appointment, contact the official response team urgently. Ask the team whether another appointment is needed. Prior vaccination and exposure type determine next steps."
+          ],
+          [
+            "What protection can I expect from ERVEBO?",
+            "ERVEBO uses a modified live virus vector that displays a surface protein of Zaire ebolavirus. Immune cells learn to recognise this target. The species matters because other viruses that cause Ebola disease have different targets. The response team must identify the outbreak before selecting a vaccine."
+          ],
+          [
+            "When should I get help after ERVEBO?",
+            "For a possible Ebola exposure or symptoms, contact the response team immediately. Avoid close contact with others and tell emergency staff about the exposure before arrival."
+          ],
+          [
+            "Why might two outbreak teams give different vaccine advice?",
+            "The virus species, timing of exposure, available evidence and purpose of the programme can differ. Ask whether the proposed use is licensed prevention or part of a research protocol."
+          ],
+          [
+            "Does a prior ERVEBO card excuse a worker from protective equipment?",
+            "No. Continue the infection-control measures required for the work. Prior vaccination cannot establish that a particular exposure is safe or that all possible viruses are covered."
+          ],
+          [
+            "Is Ebola vaccine available to everyone in Rwanda?",
+            "No. Ebola vaccination is used for people at risk or in response contexts according to national and global guidance. Availability depends on the current situation and official recommendations."
+          ],
+          [
+            "Where can someone get Ebola vaccination when it is recommended?",
+            "When Ebola vaccination is recommended, it is provided through authorized health authorities and designated vaccination teams, not through routine walk-in use for the general public."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "P10": {
+        "organization": "US FDA",
+        "title": "ERVEBO package insert",
+        "url": "https://www.fda.gov/media/133748/download",
+        "evidence": "Licensed age, 1 mL IM, product-specific safety.",
+        "kind": "Product information",
+        "published": "2026-04"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W16": {
+        "organization": "WHO",
+        "title": "Ebola vaccines Q&A",
+        "url": "https://www.who.int/news-room/questions-and-answers/item/ebola-vaccines",
+        "evidence": "EVD prevention, response and risk groups; not routine schedule.",
+        "kind": "Public health guidance",
+        "published": "2026-11-09"
+      },
+      "W17": {
+        "organization": "WHO",
+        "title": "Emergency guidance: use of licensed Ebola vaccine during Bundibugyo outbreak, 24 Dec 2026",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/ebola/sage-recs_ervebo_bvd_20dec2026_24dec2026.pdf",
+        "evidence": "WHO SAGE recommendation for research protocols in Bundibugyo virus disease, page 16.",
+        "kind": "Public health guidance",
+        "published": "2026-12-24"
+      },
+      "ebola-virus-disease": {
+        "organization": "WHO",
+        "title": "Ebola virus disease",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/ebola-virus-disease",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2025-04-24"
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { useLanguage } from "../context/LanguageContext";
@@ -61,7 +61,7 @@ export function ApprovedNarrativesScreen({ navigation }) {
   if (loading && !items.length) return <FullScreenLoader label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
@@ -130,7 +130,7 @@ export function ApprovedNarrativesScreen({ navigation }) {
           />
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -145,7 +145,7 @@ const createStyles = (colors) => StyleSheet.create({
   list: { gap: spacing.md },
   card: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, gap: spacing.md, ...getShadows(colors).card },
   metaRow: { flexDirection: "row", justifyContent: "space-between", gap: spacing.sm },
-  topic: { color: colors.primaryAccent, fontFamily: "DMSans_600SemiBold", fontSize: 13 },
+  topic: { color: colors.secondaryText, fontFamily: "DMSans_600SemiBold", fontSize: 13 },
   meta: { color: colors.muted, fontSize: 12 },
   message: { color: colors.primaryText, fontSize: 16, lineHeight: 25 },
 });

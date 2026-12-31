@@ -1,4 +1,5 @@
 "use client";
+import { FormConsent } from "../PrivacyControls";
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -75,7 +76,6 @@ export function AuthFormPage({ mode = "login" }) {
   const isRegister = mode === "register";
   const router = useRouter();
   const { login, register } = useAuth();
-  const [nextPath, setNextPath] = useState("/workspace");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -85,11 +85,6 @@ export function AuthFormPage({ mode = "login" }) {
     password: "",
     confirm: "",
   });
-
-  useEffect(() => {
-    const next = new URLSearchParams(window.location.search).get("next");
-    if (next?.startsWith("/") && !next.startsWith("//")) setNextPath(next);
-  }, []);
 
   const title = isRegister ? "Create your account." : "Welcome back.";
   const description = isRegister
@@ -116,7 +111,7 @@ export function AuthFormPage({ mode = "login" }) {
         router.push(`/verify-email?email=${encodeURIComponent(form.email)}`);
       } else {
         await login({ email: form.email, password: form.password });
-        router.push(nextPath);
+        router.push("/workspace");
       }
     } catch (submitError) {
       setError(getApiErrorMessage(submitError));
@@ -157,7 +152,11 @@ export function AuthFormPage({ mode = "login" }) {
             <p>{description}</p>
           </div>
           <form className="authForm" onSubmit={handleSubmit}>
-            {error ? <div className="formError" role="alert">{error}</div> : null}
+            {error ? (
+              <div className="formError" role="alert">
+                {error}
+              </div>
+            ) : null}
             {isRegister ? (
               <label className="formField">
                 <span className="formLabel">Full name</span>
@@ -201,7 +200,7 @@ export function AuthFormPage({ mode = "login" }) {
                     outline: 0,
                     background: "transparent",
                   }}
-                  placeholder="you@example.com"
+                  placeholder="Enter your email"
                 />
               </span>
             </label>
@@ -269,6 +268,7 @@ export function AuthFormPage({ mode = "login" }) {
                 </Link>
               </div>
             )}
+            {isRegister && <FormConsent account />}
             <button className="primaryButton" type="submit" disabled={loading}>
               {loading
                 ? "Connecting..."
@@ -329,7 +329,11 @@ export function PasswordResetPage() {
     <SimpleAuthPage
       eyebrow={token ? "Choose a new password" : "Password recovery"}
       title={token ? "Set a new password." : "Reset your password."}
-      description={token ? "Choose a new password for your VaxInfo account." : "Enter your email and we will send the next step for your account."}
+      description={
+        token
+          ? "Choose a new password for your VaxInfo account."
+          : "Enter your email and we will send the next step for your account."
+      }
       onSubmit={submit}
       loading={loading}
       error={error}
@@ -345,17 +349,41 @@ export function PasswordResetPage() {
           <>
             <label className="formField">
               <span className="formLabel">New password</span>
-              <input className="formInput" type="password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" />
+              <input
+                className="formInput"
+                type="password"
+                minLength={8}
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="new-password"
+              />
             </label>
             <label className="formField">
               <span className="formLabel">Confirm new password</span>
-              <input className="formInput" type="password" minLength={8} required value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" />
+              <input
+                className="formInput"
+                type="password"
+                minLength={8}
+                required
+                value={confirm}
+                onChange={(event) => setConfirm(event.target.value)}
+                autoComplete="new-password"
+              />
             </label>
           </>
         ) : (
           <label className="formField">
             <span className="formLabel">Email address</span>
-            <input className="formInput" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" />
+            <input
+              className="formInput"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Enter your email"
+              autoComplete="email"
+            />
           </label>
         )
       }
@@ -416,17 +444,41 @@ export function VerifyEmailPage() {
         <>
           <label className="formField">
             <span className="formLabel">Email address</span>
-            <input className="formInput" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
+            <input
+              className="formInput"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="email"
+            />
           </label>
           <label className="formField">
             <span className="formLabel">Email verification code</span>
-            <input className="formInput" inputMode="numeric" maxLength={6} minLength={6} pattern="[0-9]{6}" required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" />
+            <input
+              className="formInput"
+              inputMode="numeric"
+              maxLength={6}
+              minLength={6}
+              pattern="[0-9]{6}"
+              required
+              value={otp}
+              onChange={(event) =>
+                setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+              placeholder="000000"
+            />
           </label>
         </>
       }
       button="Verify email"
       secondary={
-        <button className="quietButton" type="button" onClick={resend} disabled={!email}>
+        <button
+          className="quietButton"
+          type="button"
+          onClick={resend}
+          disabled={!email}
+        >
           Resend verification
         </button>
       }
@@ -436,7 +488,9 @@ export function VerifyEmailPage() {
 
 export function InvitationPage() {
   const params = useParams();
-  const tokenFromUrl = Array.isArray(params?.token) ? params.token[0] : params?.token;
+  const tokenFromUrl = Array.isArray(params?.token)
+    ? params.token[0]
+    : params?.token;
   const { acceptInvitation } = useAuth();
   const router = useRouter();
   const [token, setToken] = useState(tokenFromUrl || "");
@@ -482,15 +536,39 @@ export function InvitationPage() {
         <>
           <label className="formField">
             <span className="formLabel">Invitation token</span>
-            <input className="formInput" required value={token} onChange={(event) => setToken(event.target.value)} placeholder="Paste your invitation token" readOnly={Boolean(tokenFromUrl)} />
+            <input
+              className="formInput"
+              required
+              value={token}
+              onChange={(event) => setToken(event.target.value)}
+              placeholder="Paste your invitation token"
+              readOnly={Boolean(tokenFromUrl)}
+            />
           </label>
           <label className="formField">
             <span className="formLabel">Password</span>
-            <input className="formInput" type="password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Choose a password" autoComplete="new-password" />
+            <input
+              className="formInput"
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Choose a password"
+              autoComplete="new-password"
+            />
           </label>
           <label className="formField">
             <span className="formLabel">Confirm password</span>
-            <input className="formInput" type="password" required minLength={8} value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" />
+            <input
+              className="formInput"
+              type="password"
+              required
+              minLength={8}
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+              autoComplete="new-password"
+            />
           </label>
         </>
       }
@@ -540,7 +618,11 @@ function SimpleAuthPage({
           <span>{notice}</span>
         </div>
       ) : null}
-      {error ? <div className="formError" role="alert">{error}</div> : null}
+      {error ? (
+        <div className="formError" role="alert">
+          {error}
+        </div>
+      ) : null}
       {fields}
       {buttonHref ? (
         <Link className="primaryButton" href={buttonHref}>

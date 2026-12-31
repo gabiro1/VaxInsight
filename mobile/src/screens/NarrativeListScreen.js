@@ -1,7 +1,7 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { formatDate, getErrorMessage, ownerNarrativeStatusLabel, ownerNarrativeTone } from "../utils/errors";
@@ -71,21 +71,21 @@ export function NarrativeListScreen({ navigation }) {
 
   if (user?.role === "reviewer") {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ErrorState
           actionLabel={t.reviewQueue}
           description={t.reviewerAssignmentsOnlyDescription}
           onRetry={() => navigation.navigate("ReviewQueue")}
           title={t.reviewerAssignmentsOnlyTitle}
         />
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   if (loading && !items.length) return <FullScreenLoader label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl onRefresh={() => load(1, true)} refreshing={refreshing} tintColor={colors.orange} />}
@@ -134,7 +134,7 @@ export function NarrativeListScreen({ navigation }) {
           />
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 

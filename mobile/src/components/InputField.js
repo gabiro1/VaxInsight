@@ -1,3 +1,4 @@
+import { ErrorShake } from "./FeedbackMotion";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
@@ -5,33 +6,37 @@ import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useFontSize } from "../context/FontSizeContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
-import { radii, spacing, typography } from "../theme/tokens";
+import { layout, radii, spacing, typography } from "../theme/tokens";
 import { AppText } from "./AppText";
 
 export function InputField({ label, error, style, ...props }) {
   const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
   const { language } = useLanguage();
   const { fontScale } = useFontSize();
   const styles = createStyles(colors, fontScale);
   const scriptStyle = language === "ar" || language === "am" ? styles.systemScript : null;
   const directionStyle = language === "ar" ? styles.rtlInput : null;
   return (
-    <View style={[styles.wrapper, style]}>
+    <ErrorShake error={error} style={[styles.wrapper, style]}>
       <AppText style={styles.label}>{label}</AppText>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.mutedText}
-        style={[styles.input, scriptStyle, directionStyle, error && styles.inputError]}
+        style={[styles.input, scriptStyle, directionStyle, focused && styles.focused, error && styles.inputError]}
         {...props}
+        onFocus={event => { setFocused(true); props.onFocus?.(event); }}
+        onBlur={event => { setFocused(false); props.onBlur?.(event); }}
       />
-      {error ? <AppText style={styles.error}>{error}</AppText> : null}
-    </View>
+      {error ? <AppText accessibilityRole="alert" style={styles.error}>{error}</AppText> : null}
+    </ErrorShake>
   );
 }
 
 export function PasswordField({ label, error, ...props }) {
   const [visible, setVisible] = useState(false);
   const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
   const { language, t } = useLanguage();
   const { fontScale } = useFontSize();
   const styles = createStyles(colors, fontScale);
@@ -39,15 +44,17 @@ export function PasswordField({ label, error, ...props }) {
   const directionStyle = language === "ar" ? styles.rtlInput : null;
 
   return (
-    <View style={styles.wrapper}>
+    <ErrorShake error={error} style={styles.wrapper}>
       <AppText style={styles.label}>{label}</AppText>
-      <View style={[styles.passwordContainer, error && styles.inputError]}>
+      <View style={[styles.passwordContainer, focused && styles.focused, error && styles.inputError]}>
         <TextInput
           accessibilityLabel={label}
           placeholderTextColor={colors.mutedText}
           secureTextEntry={!visible}
           style={[styles.passwordInput, scriptStyle, directionStyle]}
           {...props}
+        onFocus={event => { setFocused(true); props.onFocus?.(event); }}
+        onBlur={event => { setFocused(false); props.onBlur?.(event); }}
         />
         <Pressable
           accessibilityRole="button"
@@ -63,32 +70,35 @@ export function PasswordField({ label, error, ...props }) {
           />
         </Pressable>
       </View>
-      {error ? <AppText style={styles.error}>{error}</AppText> : null}
-    </View>
+      {error ? <AppText accessibilityRole="alert" style={styles.error}>{error}</AppText> : null}
+    </ErrorShake>
   );
 }
 
 export function MultilineField({ label, error, style, ...props }) {
   const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
   const { language } = useLanguage();
   const { fontScale } = useFontSize();
   const styles = createStyles(colors, fontScale);
   const scriptStyle = language === "ar" || language === "am" ? styles.systemScript : null;
   const directionStyle = language === "ar" ? styles.rtlInput : null;
   return (
-    <View style={[styles.wrapper, style]}>
+    <ErrorShake error={error} style={[styles.wrapper, style]}>
       <AppText style={styles.label}>{label}</AppText>
       <TextInput
         accessibilityLabel={label}
         multiline
         numberOfLines={8}
         placeholderTextColor={colors.mutedText}
-        style={[styles.multilineInput, scriptStyle, directionStyle, error && styles.inputError]}
+        style={[styles.multilineInput, scriptStyle, directionStyle, focused && styles.focused, error && styles.inputError]}
         textAlignVertical="top"
         {...props}
+        onFocus={event => { setFocused(true); props.onFocus?.(event); }}
+        onBlur={event => { setFocused(false); props.onBlur?.(event); }}
       />
-      {error ? <AppText style={styles.error}>{error}</AppText> : null}
-    </View>
+      {error ? <AppText accessibilityRole="alert" style={styles.error}>{error}</AppText> : null}
+    </ErrorShake>
   );
 }
 
@@ -98,7 +108,7 @@ const createStyles = (colors, fontScale) => StyleSheet.create({
   rtlInput: { writingDirection: "rtl", textAlign: "right" },
   label: { fontFamily: typography.family.bodySemibold, fontSize: 13 * fontScale, color: colors.primaryText },
   input: {
-    minHeight: 52,
+    minHeight: layout.controlHeight,
     paddingHorizontal: spacing.md,
     borderWidth: 1,
     borderColor: colors.inputBorder,
@@ -122,7 +132,7 @@ const createStyles = (colors, fontScale) => StyleSheet.create({
     lineHeight: 24 * fontScale,
   },
   passwordContainer: {
-    minHeight: 52,
+    minHeight: layout.controlHeight,
     borderWidth: 1,
     borderColor: colors.inputBorder,
     borderRadius: radii.sm,
@@ -139,6 +149,7 @@ const createStyles = (colors, fontScale) => StyleSheet.create({
     fontSize: 16 * fontScale,
   },
   visibilityButton: { minWidth: 48, minHeight: 48, alignItems: "center", justifyContent: "center" },
+  focused: { borderColor: colors.accentText },
   inputError: { borderColor: colors.error },
   error: { color: colors.error, fontSize: 12 * fontScale, lineHeight: 17 * fontScale },
 });

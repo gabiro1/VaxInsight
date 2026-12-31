@@ -1,7 +1,9 @@
+import { RevealScreen } from "../components/FeedbackMotion";
+import { narrativeCardStyle } from "../components/NarrativeCard";
+import { Disclosure, ReviewOutcome } from "../components/ReviewOutcome";
 import { Ionicons } from "@expo/vector-icons";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { GuestCaseConversation } from "../components/GuestCaseConversation";
 import { api } from "../api/client";
@@ -9,7 +11,7 @@ import { formatDate, getErrorMessage, outcomeLabel, reviewStatusLabel } from "..
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
-import { getShadows, layout, radii, spacing } from "../theme/tokens";
+import { layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ErrorState, FullScreenLoader } from "../components/StateView";
@@ -19,13 +21,6 @@ import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton, SecondaryButton, TextButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
 import { ScreenHeader } from "../components/ScreenPrimitives";
-
-const OUTCOMES = [
-  "needs_further_review",
-  "evidence_supports_claim",
-  "evidence_does_not_support_claim",
-  "insufficient_evidence",
-];
 
 function blankEvidence() {
   return {
@@ -53,6 +48,7 @@ export function ReviewDetailScreen({ navigation, route }) {
   const [publicMessage, setPublicMessage] = useState("");
   const [evidence, setEvidence] = useState([blankEvidence()]);
   const [notice, setNotice] = useState("");
+  const [draft, setDraft] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
 
   const load = useCallback(async () => {
@@ -72,10 +68,22 @@ export function ReviewDetailScreen({ navigation, route }) {
     load();
   }, [load]);
 
-  const outcomes = useMemo(
-    () => OUTCOMES.map((value) => ({ value, label: outcomeLabel(value, t) })),
-    [t],
-  );
+  const [showEvidence, setShowEvidence] = useState(false);
+  const isPublic = ["evidence_supports_claim", "evidence_does_not_support_claim"].includes(outcome);
+
+  function startDraft(previous, edit) {
+    setNotice("");
+    setError("");
+    setShowEvidence(false);
+    setDraft({ id: previous.id, edit });
+    setOutcome(edit ? previous.outcome : "");
+    setNotes(edit ? previous.notes || "" : "");
+    setPublicMessage(edit ? previous.public_message || "" : "");
+    setEvidence(edit && previous.evidence?.length ? previous.evidence.map(item => ({
+      source_title: item.source_title, publisher: item.publisher, url: item.url || "",
+      publication_date: item.publication_date || "", accessed_at: item.accessed_at, relevance: item.relevance,
+    })) : [blankEvidence()]);
+  }
 
   const updateEvidence = (index, field, value) => {
     setEvidence((current) => current.map((item, itemIndex) => (
@@ -99,6 +107,7 @@ export function ReviewDetailScreen({ navigation, route }) {
       Object.entries(item).some(([key, value]) => key !== "accessed_at" && value.trim()),
     );
     if (activeEvidence.some((item) => !item.source_title.trim() || !item.publisher.trim() || !item.relevance.trim())) {
+      setShowEvidence(true);
       setError(t.evidenceRequiredFields);
       return;
     }
@@ -114,11 +123,12 @@ export function ReviewDetailScreen({ navigation, route }) {
     setNotice("");
     setAction("submit");
     try {
-      await authenticatedRequest((token) =>
+      const saved = await authenticatedRequest((token) =>
         api.submitReview(token, assignmentId, {
           outcome,
-          notes: notes.trim() || null,
-          public_message: publicMessage.trim() || null,
+          previous_review_id: draft?.id,
+          notes: isPublic ? (draft?.edit ? assignment.latest_review.notes : null) : notes.trim() || null,
+          public_message: isPublic ? publicMessage.trim() : null,
           evidence: activeEvidence.map((item) => ({
             source_title: item.source_title.trim(),
             publisher: item.publisher.trim(),
@@ -133,8 +143,10 @@ export function ReviewDetailScreen({ navigation, route }) {
       setNotes("");
       setPublicMessage("");
       setEvidence([blankEvidence()]);
+      setDraft(null);
+      setShowEvidence(false);
+      setAssignment(current => ({ ...current, review_status: "reviewed", latest_review: saved }));
       setNotice(t.reviewSubmitted);
-      await load();
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
     } finally {
@@ -142,21 +154,26 @@ export function ReviewDetailScreen({ navigation, route }) {
     }
   };
 
-  if (loading) return <FullScreenLoader label={t.loading} />;
+  if (loading) return <FullScreenLoader variant="detail" label={t.loading} />;
   if (error && !assignment) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ErrorState actionLabel={t.retry} description={error} onRetry={load} title={t.genericError} />
         <View style={styles.backRow}><TextButton label={t.back} onPress={() => navigation.goBack()} /></View>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   const reviewStatus = assignment?.review_status;
-  const canSubmit = reviewStatus === "pending" || reviewStatus === "in_review";
+  const latest = assignment?.latest_review;
+  const canSubmit = reviewStatus === "pending" || reviewStatus === "in_review" || Boolean(draft);
+  const labels = ({
+    rw: ["Hindura isuzuma", "Isuzuma rishya", "Isuzuma rishya risimbura iryabanje. Iryabanje riguma mu mateka."],
+    fr: ["Modifier l’avis", "Nouvel avis", "Le nouvel avis remplace le précédent, qui reste dans l’historique."],
+  })[language] || ["Edit review", "New review", "This decision replaces the previous one. Earlier reviews stay in history."];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.reviewDetails} />
         <View style={styles.intro}>
@@ -170,23 +187,42 @@ export function ReviewDetailScreen({ navigation, route }) {
         <View style={styles.narrativeCard}>
           <AppText variant="section">{t.narrativeContent}</AppText>
           <AppText style={styles.narrative}>{assignment.narrative?.content || t.notFound}</AppText>
-          <AppText style={styles.meta}>{t.version} {assignment.narrative?.version}</AppText>
         </View>
 
-        {canSubmit ? (
+        {latest && !draft && (
           <View style={styles.section}>
-            <AppText variant="section">{t.submitReview}</AppText>
-            <AppText style={styles.description}>{t.reviewOutcome}</AppText>
-            <View style={styles.outcomes}>
-              {outcomes.map((item) => (
-                <SecondaryButton key={item.value} label={item.label} onPress={() => setOutcome(item.value)} />
+            <View style={styles.header}>
+              <AppText style={{ flex: 1 }} variant="card">{outcomeLabel(latest.outcome, t)}</AppText>
+              {["create-outline", "add-outline"].map((icon, index) => (
+                <Pressable key={icon} accessibilityRole="button" accessibilityLabel={labels[index]}
+                  disabled={Boolean(action)} onPress={() => startDraft(latest, index === 0)}
+                  style={({ pressed }) => ({ width: 44, height: 44, alignItems: "center",
+                    justifyContent: "center", opacity: pressed ? 0.5 : 1 })}>
+                  <Ionicons name={icon} size={index ? 24 : 22} color={colors.secondaryText} />
+                </Pressable>
               ))}
             </View>
-            {outcome ? <StatusPill label={outcomeLabel(outcome, t)} tone="success" /> : null}
-            <MultilineField label={t.reviewNotes} onChangeText={setNotes} placeholder={t.reviewNotesPlaceholder} value={notes} />
-            <MultilineField label={t.publicMessage} onChangeText={setPublicMessage} placeholder={t.publicMessagePlaceholder} value={publicMessage} />
-            <AppText variant="section">{t.evidence}</AppText>
-            <AppText style={styles.description}>{t.evidenceIntro}</AppText>
+            {latest.public_message ? <AppText>{latest.public_message}</AppText> : null}
+            {latest.notes ? <AppText>{t.reviewNotes}, {latest.notes}</AppText> : null}
+          </View>
+        )}
+        {canSubmit ? (
+          <View style={styles.section}>
+            {draft && <View style={styles.header}>
+              <AppText style={{ flex: 1 }}>{labels[2]}</AppText>
+              <Pressable accessibilityRole="button" accessibilityLabel={t.cancel} hitSlop={12}
+                disabled={Boolean(action)} onPress={() => { setDraft(null); setError(""); }}>
+                <Ionicons name="close" size={22} color={colors.ink} />
+              </Pressable>
+            </View>}
+            <ReviewOutcome value={outcome} onChange={setOutcome} />
+            {Boolean(outcome) && (isPublic ? (
+              <MultilineField label={t.publicMessage} onChangeText={setPublicMessage} placeholder={t.publicMessagePlaceholder} value={publicMessage} />
+            ) : (
+              <MultilineField label={t.reviewNotes} onChangeText={setNotes} placeholder={t.reviewNotesPlaceholder} value={notes} />
+            ))}
+            <Disclosure label={t.evidence} open={showEvidence} onPress={() => setShowEvidence(!showEvidence)} />
+            {showEvidence && <>
             {evidence.map((item, index) => (
               <View key={`evidence-${index}`} style={styles.evidenceCard}>
                 <InputField label={t.sourceTitle} onChangeText={(value) => updateEvidence(index, "source_title", value)} value={item.source_title} />
@@ -199,24 +235,25 @@ export function ReviewDetailScreen({ navigation, route }) {
               </View>
             ))}
             {evidence.length < 20 ? <SecondaryButton label={t.addEvidence} onPress={() => setEvidence((current) => [...current, blankEvidence()])} /> : null}
+            </>}
             <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="checkmark" size={18} />} label={t.submitReview} loading={action === "submit"} onPress={submitReview} />
           </View>
         ) : null}
 
-        {user?.role === "reviewer" && assignment.reviewer_id === user.id && assignment.narrative?.is_guest && assignment.status === "active" &&
+        {user?.role === "reviewer" && assignment.reviewer_id === user.id && assignment.narrative?.is_guest && assignment.narrative.followup_available && assignment.status === "active" &&
           <GuestCaseConversation key={assignment.id} assignmentId={assignment.id} />}
-        <SecondaryButton label={t.reviewHistory} onPress={() => navigation.navigate("ReviewHistory", { assignmentId })} />
+        <TextButton label={t.reviewHistory} onPress={() => navigation.navigate("ReviewHistory", { assignmentId })} />
       </ScrollView>
       <ConfirmDialog
         cancelLabel={t.cancel}
         confirmLabel={t.submitReview}
-        description={t.confirmReviewSubmissionDescription}
+        description={draft ? labels[2] : t.confirmReviewSubmissionDescription}
         onCancel={() => setConfirmation(null)}
         onConfirm={submitConfirmedReview}
         title={t.confirmReviewSubmissionTitle}
         visible={Boolean(confirmation)}
       />
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -224,14 +261,13 @@ const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.creamLight },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  intro: { marginTop: spacing.xl, gap: spacing.sm },
+  intro: { gap: spacing.sm },
   statusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   meta: { color: colors.muted, fontSize: 12 },
-  narrativeCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, gap: spacing.md, ...getShadows(colors).card },
+  narrativeCard: narrativeCardStyle(colors, true),
   narrative: { color: colors.ink, fontSize: 17, lineHeight: 27 },
-  section: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, gap: spacing.md, ...getShadows(colors).card },
+  section: narrativeCardStyle(colors, true),
   description: { marginTop: -spacing.xs },
-  outcomes: { gap: spacing.sm },
   evidenceCard: { padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, gap: spacing.md },
   backRow: { alignItems: "center", paddingBottom: spacing.xl },
 });

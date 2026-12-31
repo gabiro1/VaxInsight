@@ -1,100 +1,56 @@
-function explainError(error) {
-  if (error?.status === 400) {
-    return "The server understood the request, but the submitted data or action is invalid.";
+// Only display app-owned copy. Server details can contain personal data,
+// internal identifiers, or developer diagnostics.
+export function getErrorMessage(error, t, context = "") {
+  const status = error?.status;
+  const detail = typeof error?.detail === "string" ? error.detail : error?.message;
+  if (error?.code === "NOTIFICATIONS_NATIVE_BUILD_REQUIRED") return t.notificationsBuildRequired;
+  if (error?.code === "NOTIFICATIONS_PERMISSION_DENIED") return t.notificationsPermissionDenied;
+  if (status === 408 || status === 504 || error?.name === "AbortError") return t.requestTimeout;
+  if (status === 0 || ["NETWORK_ERROR", "ERR_NOTIFICATIONS_NETWORK_ERROR"].includes(error?.code)) {
+    return t.networkError;
   }
-  if (error?.status === 401) {
-    return "Authentication failed because the credentials or session token was rejected.";
-  }
-  if (error?.status === 403) {
-    return "The account is authenticated but is not allowed to perform this action.";
-  }
-  if (error?.status === 404) {
-    return "The requested resource or endpoint could not be found.";
-  }
-  if (error?.status === 408) {
-    return "The request took too long and was stopped before a response completed.";
-  }
-  if (error?.status === 409) {
-    return "The request conflicts with the current server state.";
-  }
-  if (error?.status === 422) {
-    return "The submitted fields or request format failed server validation.";
-  }
-  if (error?.status === 429) {
-    return "Too many requests were sent, so the server temporarily applied rate limiting.";
-  }
-  if (error?.status === 500) {
-    return "The server encountered an unexpected internal error.";
-  }
-  if (error?.status === 503) {
-    return "The service or one of its dependencies is temporarily unavailable.";
-  }
-  if (error?.code === "NOTIFICATIONS_NATIVE_BUILD_REQUIRED") {
-    return "Push notifications require an installed native app build instead of Expo Go or web.";
-  }
-  if (error?.code === "ERR_NOTIFICATIONS_NETWORK_ERROR") {
-    return "The device could not connect to the notification service.";
-  }
-  if (error?.code === "NETWORK_ERROR") {
-    return "The device cannot reach the configured API. For a physical device, run the backend with --host 0.0.0.0, use the computer's current LAN IP, and allow TCP port 8000 through the firewall.";
-  }
-  if (error?.name === "TypeError") {
-    return "The app could not complete the network connection.";
-  }
-  if (error?.name === "AbortError") {
-    return "The operation was cancelled before it completed.";
-  }
-  return "The operation failed; inspect the raw error above for the underlying cause.";
-}
+  if (error instanceof TypeError && /network request failed|failed to fetch/i.test(error.message)) return t.networkError;
+  if (status === 429) return t.rateLimited;
+  if (status >= 500) return t.serviceUnavailable;
+  if (status === 401 && context === "login") return t.invalidCredentials;
 
-export function getErrorMessage(error, t) {
-  if (!error) return t.genericError;
-
-  const metadata = [];
-  if (typeof error.status === "number" && error.status > 0) {
-    metadata.push(`HTTP ${error.status}`);
-  }
-  if (error.code) metadata.push(`code ${error.code}`);
-  if (error.name && error.name !== "Error" && error.name !== "ApiError") {
-    metadata.push(`type ${error.name}`);
+  switch (detail) {
+    case "Incorrect email or password": return t.invalidCredentials;
+    case "Current password is incorrect": return t.checkPassword;
+    case "Your current password is required to permanently remove an account": return t.checkPassword;
+    case "An account with this email already exists": return t.emailAlreadyRegistered;
+    case "The email verification code is invalid or expired": return t.emailVerificationFailed;
+    case "The password reset token is invalid or expired": return t.resetLinkExpired;
+    case "The invitation is invalid or expired": return t.invitationLinkMissingTitle;
+    case "Review assignment not found": return t.notFound;
   }
 
-  let message = error.message;
-  if (!message && error.detail !== undefined && error.detail !== null) {
-    message =
-      typeof error.detail === "string"
-        ? error.detail
-        : JSON.stringify(error.detail);
+  if (status === 401) return t.sessionExpiredDescription;
+  if (status === 403) return t.notAuthorized;
+  if (status === 404 || status === 410) return t.notFound;
+  if (status === 409) return t.conflict;
+  if (status === 400 || status === 422) {
+    const field = Array.isArray(error.detail) ? error.detail[0]?.loc?.slice?.(-1)?.[0] : null;
+    if (field === "email") return t.invalidEmail;
+    if (field === "verification_code") return t.verificationCodeInvalid;
+    return t.invalidRequest;
   }
-  if (!message) message = t.genericError;
-
-  const diagnostic = metadata.length
-    ? `${metadata.join(" | ")}: ${message}`
-    : message;
-  return `${diagnostic} — Explanation: ${explainError(error)}`;
+  return t.genericError;
 }
 
 export function workflowError(error, t) {
-  if (error?.status === 429) return t.workflowRateLimit;
-  if ([401, 403].includes(error?.status)) return t.workflowDenied;
-  if ([400, 422].includes(error?.status)) return t.workflowInvalid;
-  return t.workflowUnavailable;
+  return getErrorMessage(error, t);
 }
 
 export function getPublicContentErrorMessage(error, t) {
-  if (error?.status === 401 || error?.status === 403)
-    return t.serviceUnavailable;
-  if (
-    [408, 502, 503, 504].includes(error?.status) ||
-    error?.name === "TypeError"
-  ) {
-    return t.serviceUnavailable;
-  }
+  if ([401, 403].includes(error?.status)) return t.serviceUnavailable;
   return getErrorMessage(error, t);
 }
 
 export function formatErrorForLog(error, context = "[VaxInfo]") {
-  return `${context} ${getErrorMessage(error, { genericError: "Unknown error" })}`;
+  const status = Number.isInteger(error?.status) ? " HTTP " + error.status : "";
+  const category = error?.code || error?.name || "Error";
+  return context + status + " " + (/^[A-Za-z0-9_]{1,64}$/.test(category) ? category : "Error");
 }
 
 export function ownerNarrativeStatusLabel(narrative, t) {

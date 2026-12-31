@@ -1,0 +1,477 @@
+{
+  "category": "article/mr",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "Measles–rubella vaccine (MR)",
+  "summary": "Measles–rubella vaccine (MR) protects against two viral infections. Preventing rubella also helps protect developing babies from the effects of infection during pregnancy.",
+  "source": {
+    "authority": "WHO prequalification / Biological E",
+    "name": "Measles-rubella vaccine product information (example)",
+    "url": "https://extranet.who.int/prequal/sites/default/files/sf_files/sf_finishedvaccineproducts/Package%20Insert-pq_343_344_345_MR_BiolE_PI-2019.pdf",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "MR"
+      ],
+      [
+        "Protection",
+        "Measles and rubella"
+      ],
+      [
+        "Route",
+        "Injection, product dependent"
+      ],
+      [
+        "Programme",
+        "Routine childhood / campaigns"
+      ],
+      [
+        "Routine timing",
+        "9 months · 15 months"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "MR contains weakened forms of the two viruses. Measles can cause severe lung and brain complications in children. Rubella is often much milder in the person who catches it, yet infection during early pregnancy can have lifelong consequences for the baby.",
+          "The two letters describe the targets in each dose. They do not divide the course into one visit for measles and another for rubella. A child attending the second routine visit receives another opportunity to build protection. If the child received an early dose during an outbreak, the clinic will need the date before deciding which routine visits remain due.",
+          "A record from outside Rwanda might say MMR, which includes a mumps component, or list a single measles vaccine. An entry for measles alone does not document rubella protection. The original dates and letters help the clinic work out which components were included and whether each dose counts under the local programme."
+        ],
+        "sources": [
+          "C01",
+          "P08",
+          "RWA1",
+          "RWA4",
+          "W01",
+          "W03",
+          "measles",
+          "rubella"
+        ],
+        "figure": "protection",
+        "caption": "MR • Injection, product dependent • Protection against measles and rubella"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "Measles spreads through the air. High fever, cough, red eyes and a spreading rash can be followed by pneumonia, diarrhoea or inflammation of the brain. Rubella can spread through respiratory droplets and often causes only mild fever, rash and swollen glands. Infection early in pregnancy can cause miscarriage or congenital rubella syndrome, including hearing loss, eye disease and heart defects. Preventing circulation protects people who may never meet the vaccinated child.",
+          "Measles can spread before the characteristic rash appears. Early symptoms may resemble a respiratory infection, with a runny nose, cough and watery eyes. The rash often starts on the face and moves down the body. A person with suspected measles can expose others while waiting for care in a shared room. Calling ahead lets the facility plan where to meet the patient and which precautions are needed.",
+          "Rubella sometimes causes little more than a short rash and swollen glands behind the ears or at the back of the neck. Some infections go unnoticed. During early pregnancy, however, the virus can reach the developing baby. A pregnant person who learns of close contact with a suspected case should seek prompt professional advice even if feeling entirely well."
+        ],
+        "sources": [
+          "P08",
+          "W03",
+          "measles",
+          "rubella"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "Two weakened viruses stimulate separate immune responses. The body can learn to recognise measles and rubella during the same visit. A second opportunity for measles vaccination is especially important for children who did not develop sufficient protection after their first dose.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "Young infants may still have antibodies received from the mother. These antibodies gradually disappear and can affect how well a very early measles dose stimulates the infant’s own response. During an outbreak the immediate risk of infection can justify earlier protection. The clinic may then arrange routine doses later when the child is more likely to develop a lasting response."
+        ],
+        "sources": [
+          "IMM",
+          "P08",
+          "W03",
+          "measles",
+          "rubella"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "Less circulating rubella reduces the chance that someone will encounter the virus during early pregnancy. Preventing measles also helps reduce pneumonia and other serious complications among young children.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "High coverage matters because measles can move quickly through a group of susceptible children. A missed appointment in one family can coincide with missed visits across a neighbourhood, creating an opportunity for an outbreak. Checking vaccination cards during community outreach can identify those gaps. For rubella, reaching children of both sexes also reduces opportunities for the virus to reach someone early in pregnancy.",
+          "Following the full recommended schedule helps protect individuals and supports community health by reducing preventable disease and complications."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "P08",
+          "RWA1",
+          "W03",
+          "measles",
+          "rubella"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Infants/young children. Susceptible older populations during approved catch-up or campaigns. Rubella-susceptible individuals who are not pregnant may be eligible after clinical assessment.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "If an older child missed the routine visits, bring school records and any campaign card. The health worker may find evidence of measles vaccination but no rubella component. For an adult planning pregnancy, an immunity review before conception gives the clinician time to discuss vaccination if needed. Someone who is already pregnant requires a different plan, particularly after a known exposure."
+        ],
+        "sources": [
+          "C01",
+          "P08",
+          "RWA1",
+          "W01",
+          "W03",
+          "rubella"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "Rwanda Biomedical Centre lists the following routine timing in Table 4 of its FY 2025–26 report. Ask the clinic about more recent changes and individual eligibility.",
+          "MR1 at 9 months and MR2 at 15 months. Extra early doses may be authorised during outbreaks. They may not replace routine doses.",
+          "Product information for professional review. Usually 0.5 mL of reconstituted vaccine per dose. Use accompanying diluent and exact product instructions.",
+          "Age at vaccination and time since a previous dose are different checks. A routine calendar describes planned visits. Once a visit is delayed, ask the clinic to write down the next eligible date based on the actual record.",
+          "Six months separate the routine visits at nine and fifteen months in the Rwanda table. That planned spacing is different from a minimum interval used for some catch-up decisions. A child vaccinated during an emergency campaign may have a date that fits neither routine visit. Ask the clinic to identify whether the campaign dose is additional and to write down the next eligible appointment."
+        ],
+        "sources": [
+          "P08",
+          "RWA1",
+          "W01",
+          "W03"
+        ],
+        "table": [
+          [
+            "Visit",
+            "Rwanda · FY 2025–26"
+          ],
+          [
+            "Dose 1",
+            "9 months"
+          ],
+          [
+            "Dose 2",
+            "15 months"
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. The vaccinator prepares the vaccine with its supplied diluent. The cited Biological E presentation is given under the skin. Staff protect the prepared vaccine from light and follow the manufacturer’s time limit for use.",
+          "If vomiting occurs, the route and timing matter. Vomiting does not remove an injected MR dose. Do not repeat because of vomiting. Seek clinical assessment for ongoing vomiting or signs of illness.",
+          "The Biological E example comes as dried vaccine with a matching liquid used to prepare it before injection. A trained vaccinator checks the product, protects it from light and follows the time limit after preparation. A different manufacturer’s liquid cannot be assumed suitable simply because the containers look alike. Families may see the team prepare a vial for several children while using fresh sterile equipment for each recipient.",
+          "Health workers should confirm the vaccine product, dose, expiry date, and cold-chain condition before giving it. The vaccination should be recorded on the child or adult immunization card so future doses and follow-up are easy to track."
+        ],
+        "sources": [
+          "C01",
+          "P08",
+          "RWA1",
+          "RWA4"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Soreness. Fever and mild rash may occur about 5–12 days later. Temporary joint pain (more often rubella in adults). Rare febrile seizures, thrombocytopenia or severe allergy.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "A short account can help the clinician judge whether the person is improving. Compare how they are now with how they were before vaccination. Describe the first change you noticed, the most severe point and what has happened since. Mention any symptoms that began before the visit and any medicines taken afterwards, including the time they were given.",
+          "It is helpful to distinguish soreness soon after the injection from fever or a mild rash appearing several days later. Write down the day the fever began and whether there was a recent measles contact. A child with cough, red eyes and fever during a local outbreak deserves particular attention. Do not assume a new rash is a routine reaction solely because its timing seems to fit."
+        ],
+        "sources": [
+          "P08",
+          "RWA4",
+          "RWA5",
+          "W02",
+          "measles"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "Urgent care for severe allergy, seizure, unusual bleeding/bruising or severe illness. Call clinic ahead for suspected measles to reduce exposure.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem.",
+          "A seizure during a fever requires urgent assessment. Tell the clinician how long it lasted, whether the child recovered normal responsiveness and whether there have been previous episodes. Unexplained bruising, numerous small red or purple spots or bleeding also warrant prompt review because the platelet count may need checking. These findings can have several causes, including infections unrelated to vaccination."
+        ],
+        "sources": [
+          "P08",
+          "RWA4",
+          "RWA5",
+          "W02"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "Some blood products contain antibodies that can interfere with the live vaccine response. If a child recently had a transfusion or received immunoglobulin, bring the hospital discharge record. The type of product and date matter. A health worker can check the appropriate interval and advise whether an earlier MR entry needs review. The family should not choose a delay based on someone else’s transfusion history."
+        ],
+        "sources": [
+          "C01",
+          "P08",
+          "PRECAUTIONS",
+          "RWA4",
+          "W03"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Live vaccine: avoid during pregnancy and severe immunosuppression. Severe allergy to a constituent or previous dose contraindicates. Recent blood products may affect response. Clinician determines timing. Mild illness is generally not a reason to miss vaccination.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "People who are severely ill at the time of vaccination may need to postpone the visit until they are stable. A health worker should assess allergies, previous reactions, pregnancy, and immune conditions before giving the vaccine."
+        ],
+        "sources": [
+          "C01",
+          "P08",
+          "PRECAUTIONS",
+          "W03"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "Return promptly for any missing dose. Generally ≥4 weeks between valid measles-containing doses for catch-up. Determine whether an early outbreak dose counts under local rules.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Bring the immunization card to the nearest health facility so a health worker can check which doses were already given and plan the next safe visit. Catch-up decisions should follow the national schedule and the person's age and health status."
+        ],
+        "sources": [
+          "RWA1",
+          "W01",
+          "W03"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "Protection grows over days/weeks. Second dose helps protect those who did not respond to first. The mild delayed vaccine rash is not the same as wild measles infection. Suspected measles needs assessment.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "A vaccine programme can measure measles outbreaks in schools and congenital rubella syndrome in newborns. Both outcomes can improve after childhood vaccination, even though the people benefiting are different ages. A fall in rubella cases among children is particularly valuable when it reduces the risk of infection at a stage of pregnancy when the consequences can be severe.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person."
+        ],
+        "sources": [
+          "IMM",
+          "P08",
+          "W03",
+          "measles",
+          "rubella"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nA rash after MR always means the child has measles.",
+          "EVIDENCE-BASED EXPLANATION\nA mild delayed rash can follow vaccination, but timing alone cannot distinguish a reaction from an infection. A known measles contact, cough or high fever changes the assessment.",
+          "WHY IT MATTERS\nCall ahead about suspected measles so the clinic can arrange assessment while reducing exposure to others in the waiting area.",
+          "MISCONCEPTION\nA measles-only entry proves that rubella vaccination is complete.",
+          "EVIDENCE-BASED EXPLANATION\nProtection depends on the antigens actually included in the preparation. Single-antigen measles vaccine and combined MR have different contents even when the dates on the cards look similar.",
+          "WHY IT MATTERS\nKeep the original entry legible. A clinician checking protection before pregnancy needs evidence of the rubella component as well as the measles history.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "P08",
+          "RWA1",
+          "RWA4",
+          "W01",
+          "W03",
+          "measles",
+          "rubella"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "Urgent care for severe allergy, seizure, unusual bleeding/bruising or severe illness. Call clinic ahead for suspected measles to reduce exposure.",
+          "For other concerns, contact the vaccinating health centre in Rwanda. Explain when the vaccine was given and how the person is now. If the condition deteriorates while waiting, seek urgent help."
+        ],
+        "sources": [
+          "RWA4",
+          "RWA5",
+          "W02"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "C01",
+          "P08",
+          "RWA1",
+          "RWA4",
+          "RWA5",
+          "W01",
+          "W02",
+          "W03",
+          "measles",
+          "rubella"
+        ],
+        "faq": [
+          [
+            "Why return for MR2 after MR1?",
+            "Some children do not respond sufficiently the first time. The second visit gives them another opportunity to develop protection and helps reduce the number of susceptible children in a community."
+          ],
+          [
+            "Who should ask about MR?",
+            "Infants/young children. Susceptible older populations during approved catch-up or campaigns. Rubella-susceptible individuals who are not pregnant may be eligible after clinical assessment."
+          ],
+          [
+            "How is MR given?",
+            "The vaccinator prepares the vaccine with its supplied diluent. The cited Biological E presentation is given under the skin. Staff protect the prepared vaccine from light and follow the manufacturer’s time limit for use."
+          ],
+          [
+            "What if someone vomits after MR?",
+            "Vomiting does not remove an injected MR dose. Do not repeat because of vomiting. Seek clinical assessment for ongoing vomiting or signs of illness."
+          ],
+          [
+            "What reactions can follow MR?",
+            "Soreness. Fever and mild rash may occur about 5–12 days later. Temporary joint pain (more often rubella in adults). Rare febrile seizures, thrombocytopenia or severe allergy."
+          ],
+          [
+            "What if an MR visit was missed?",
+            "Return promptly for any missing dose. Generally ≥4 weeks between valid measles-containing doses for catch-up. Determine whether an early outbreak dose counts under local rules."
+          ],
+          [
+            "What protection can I expect from MR?",
+            "Two weakened viruses stimulate separate immune responses. The body can learn to recognise measles and rubella during the same visit. A second opportunity for measles vaccination is especially important for children who did not develop sufficient protection after their first dose."
+          ],
+          [
+            "When should I get help after MR?",
+            "Urgent care for severe allergy, seizure, unusual bleeding/bruising or severe illness. Call clinic ahead for suspected measles to reduce exposure."
+          ],
+          [
+            "Does MR include protection against mumps?",
+            "MR contains measles and rubella components. MMR includes mumps as well. If the abbreviation is unclear, ask the clinic to identify the preparation from its records."
+          ],
+          [
+            "What if a pregnant relative has been exposed to rubella?",
+            "She should contact her maternity team promptly with the exposure date and any vaccination records. The team can assess the need for testing and follow-up."
+          ],
+          [
+            "Can MR be given during a measles outbreak response?",
+            "Measles-rubella vaccination may be used in outbreak response according to national public health guidance. Follow instructions from Rwanda health authorities and local health facilities."
+          ],
+          [
+            "Where can my child receive MR vaccine in Rwanda?",
+            "MR vaccine is available at health facilities during routine immunization visits and during approved campaign activities."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "P08": {
+        "organization": "WHO prequalification / Biological E",
+        "title": "Measles-rubella vaccine product information (example)",
+        "url": "https://extranet.who.int/prequal/sites/default/files/sf_files/sf_finishedvaccineproducts/Package%20Insert-pq_343_344_345_MR_BiolE_PI-2019.pdf",
+        "evidence": "Reconstituted 0.5 mL MR vaccine and safety.",
+        "kind": "Product information"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W03": {
+        "organization": "WHO",
+        "title": "Table 1. WHO recommendations for routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-1.pdf",
+        "evidence": "WHO vaccine indications, schedules and precautions; not a replacement for Rwanda policy.",
+        "kind": "Public health guidance",
+        "published": "2026-12"
+      },
+      "measles": {
+        "organization": "WHO",
+        "title": "Measles",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/measles",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2026-11-27"
+      },
+      "rubella": {
+        "organization": "WHO",
+        "title": "Rubella",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/rubella",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2026-07-15"
+      },
+      "PRECAUTIONS": {
+        "organization": "CDC",
+        "title": "Contraindications and precautions",
+        "url": "https://www.cdc.gov/vaccines/hcp/imz-best-practices/contraindications-precautions.html",
+        "kind": "US clinical reference",
+        "published": "2024-07-25",
+        "evidence": "General clinical screening principles. Use local guidance for the actual product."
+      }
+    }
+  }
+}

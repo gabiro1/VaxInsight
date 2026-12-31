@@ -26,7 +26,7 @@ export function AuthRequiredModal({
       <View style={styles.overlay}>
         <View accessibilityViewIsModal style={styles.card}>
           <View style={styles.iconCircle}>
-            <Ionicons color={colors.primaryAccent} name="lock-closed-outline" size={24} />
+            <Ionicons color={colors.secondaryText} name="lock-closed-outline" size={24} />
           </View>
           <AppText accessibilityRole="header" variant="section" style={styles.title}>
             {t.authenticationRequiredTitle}
@@ -67,7 +67,7 @@ const createStyles = (colors) => StyleSheet.create({
     borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.accentBackground,
+    backgroundColor: colors.surfaceSecondary,
   },
   title: { marginTop: spacing.md, color: colors.primaryText },
   description: { marginTop: spacing.xs, color: colors.secondaryText, lineHeight: 22 },

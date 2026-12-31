@@ -18,7 +18,7 @@ from app.services import fact_checks
 @pytest.mark.parametrize("race_resolution", [False, True])
 def test_concurrent_decisions_or_resolution(race_resolution):
     with SessionLocal() as db:
-        users = [User(email=f"{uuid4()}@example.invalid", hashed_password="fixture", role=role)
+        users = [User(full_name="Test User", email=f"{uuid4()}@example.invalid", hashed_password="fixture", role=role)
                  for role in ("community_member", "administrator", "chw", "reviewer")]
         owner, admin, chw, expert = users
         db.add_all(users)

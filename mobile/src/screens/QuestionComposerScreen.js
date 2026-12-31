@@ -300,7 +300,7 @@ function AssistantBubble({ message, styles, colors, t }) {
   );
 }
 
-export function QuestionComposerScreen({ navigation }) {
+export function QuestionComposerScreen({ navigation, route }) {
   const { language, t } = useLanguage();
   const { authenticatedRequest, user } = useAuth();
   const { colors } = useTheme();
@@ -308,7 +308,7 @@ export function QuestionComposerScreen({ navigation }) {
   const inputRef = useRef(null);
   const scrollRef = useRef(null);
   const reduced = useMotionDisabled();
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState(() => route?.params?.articleTitle ? route.params.articleTitle + " — " : "");
   const [messages, setMessages] = useState([]);
   const { externalAI } = useChatConsent();
   const [saving, setSaving] = useState(false);

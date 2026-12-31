@@ -173,6 +173,14 @@ class NarrativeTrackingRequest(BaseModel):
         return normalized
 
 
+class GuestTrackingLookup(BaseModel):
+    """Older clients may also send the original reference."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    tracking_code: str = Field(min_length=32, max_length=128)
+    reference: str | None = Field(default=None, min_length=10, max_length=32)
+
+
 class NarrativeTrackingEventResponse(BaseModel):
     status: str
     occurred_at: datetime
@@ -189,6 +197,7 @@ class NarrativeTrackingEvidenceResponse(BaseModel):
 
 
 class NarrativeTrackingResponse(BaseModel):
+    followup_available: bool = False
     reference: str
     is_guest: bool
     content: str

@@ -1,7 +1,8 @@
+import { RevealScreen } from "../components/FeedbackMotion";
+import { InlineNotice } from "../components/InlineNotice";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { AnalysisHeader, ContributionRow, LimitationsCard, ScoreBar, formatLabel } from "../components/AnalysisComponents";
@@ -56,53 +57,53 @@ export function AnalysisExplanationScreen({ navigation, route }) {
 
   if (!canUseAnalysis) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <AnalysisHeader navigation={navigation} />
           <ErrorState description={t.analysisNoAccessDescription} icon="lock-closed-outline" title={t.analysisNoAccessTitle} />
         </ScrollView>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   if (!text) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <AnalysisHeader navigation={navigation} />
           <ErrorState actionLabel={t.analysisBackToResults} description={t.analysisTextMissing} onRetry={() => navigation.goBack()} title={t.analysisExplanationMissing} />
         </ScrollView>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
-  if (loading && !result) return <FullScreenLoader label={t.analysisExplanationLoading} />;
+  if (loading && !result) return <FullScreenLoader variant="detail" label={t.analysisExplanationLoading} />;
 
   if (error && !result) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <AnalysisHeader navigation={navigation} />
           <ErrorState actionLabel={t.retry} description={error} onRetry={load} title={t.genericError} />
         </ScrollView>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <AnalysisHeader navigation={navigation} />
         <View style={styles.intro}>
           <View style={styles.eyebrowRow}>
-            <Ionicons color={colors.primaryAccent} name="help-circle-outline" size={18} />
+            <Ionicons color={colors.secondaryText} name="help-circle-outline" size={18} />
             <AppText style={styles.eyebrow}>{result?.explanation_method}</AppText>
           </View>
           <AppText accessibilityRole="header" variant="title">{t.analysisWhyResult}</AppText>
           <AppText style={styles.description}>{t.analysisExplanationIntro}</AppText>
         </View>
 
-        {error ? <AppText style={styles.inlineError}>{error}</AppText> : null}
+        {error ? <InlineNotice message={error} /> : null}
 
         <View style={styles.noticeCard}>
           <Ionicons color={colors.information} name="eye-off-outline" size={21} />
@@ -111,7 +112,7 @@ export function AnalysisExplanationScreen({ navigation, route }) {
 
         <View style={styles.card}>
           <View style={styles.sectionHeading}>
-            <Ionicons color={colors.primaryAccent} name="layers-outline" size={21} />
+            <Ionicons color={colors.secondaryText} name="layers-outline" size={21} />
             <AppText variant="card">{t.analysisSelectTheme}</AppText>
           </View>
           <ScrollView contentContainerStyle={styles.chipRow} horizontal showsHorizontalScrollIndicator={false}>
@@ -133,7 +134,7 @@ export function AnalysisExplanationScreen({ navigation, route }) {
           <View style={styles.card}>
             <View style={styles.sectionHeading}>
               <View style={styles.headingIcon}>
-                <Ionicons color={colors.primaryAccent} name="analytics-outline" size={20} />
+                <Ionicons color={colors.secondaryText} name="analytics-outline" size={20} />
               </View>
               <View style={styles.headingCopy}>
                 <AppText variant="section">{formatLabel(selectedExplanation.label)}</AppText>
@@ -172,7 +173,7 @@ export function AnalysisExplanationScreen({ navigation, route }) {
 
         <LimitationsCard limitations={result?.limitations} responsibleUse={result?.responsible_use} />
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -197,21 +198,21 @@ const createStyles = (colors) => StyleSheet.create({
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.huge + 88, gap: spacing.lg },
   intro: { marginTop: spacing.xl, gap: spacing.sm },
   eyebrowRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  eyebrow: { color: colors.primaryAccent, fontFamily: typography.family.bodySemibold, fontSize: 12 },
+  eyebrow: { color: colors.secondaryText, fontFamily: typography.family.bodySemibold, fontSize: 12 },
   description: { color: colors.secondaryText, lineHeight: 23, maxWidth: 380 },
   inlineError: { color: colors.error, lineHeight: 20 },
   noticeCard: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border },
   noticeText: { flex: 1, color: colors.secondaryText, lineHeight: 21 },
   card: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: spacing.lg },
   sectionHeading: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  headingIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.accentBackground },
+  headingIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   headingCopy: { flex: 1, gap: spacing.xxs },
   sectionDescription: { color: colors.secondaryText, lineHeight: 20 },
   chipRow: { gap: spacing.xs, paddingVertical: spacing.xxs },
   chip: { minHeight: 42, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceSecondary },
   selectedChip: { backgroundColor: colors.accentBackground, borderColor: colors.primaryAccent },
   chipText: { color: colors.secondaryText, fontFamily: typography.family.bodySemibold, fontSize: 12 },
-  selectedChipText: { color: colors.primaryAccent },
+  selectedChipText: { color: colors.accentText },
   statGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   divider: { height: 1, backgroundColor: colors.border },
   subheading: { color: colors.primaryText, fontFamily: typography.family.bodySemibold, fontSize: 14 },

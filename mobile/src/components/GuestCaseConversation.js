@@ -56,7 +56,7 @@ export function GuestCaseConversation({ credentials, assignmentId }) {
     {notice !== null && <AppText accessibilityRole="alert">{c[notice]}</AppText>}
     {thread && <>
       {!thread.messages.length && <AppText>{c[11]}</AppText>}
-      {thread.messages.map(row => <AppText key={row.sequence}>{c[row.kind === "guest" ? 1 : 2]} Â· {row.message}</AppText>)}
+      {thread.messages.map(row => <AppText key={row.sequence}>{c[row.kind === "guest" ? 1 : 2]}, {row.message}</AppText>)}
       {thread.closed ? <AppText>{c[7]}</AppText> : <>
         <MultilineField label={c[3]} value={message} onChangeText={setMessage} maxLength={2000} editable={!busy} />
         <SecondaryButton label={assignmentId ? c[5] : c[4]} disabled={busy || !message.trim()} onPress={() => run(true)} />

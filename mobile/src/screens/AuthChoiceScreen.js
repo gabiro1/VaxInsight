@@ -32,7 +32,7 @@ function AuthPathCard({ icon, title, description, action, onPress, accent }) {
     >
       <View style={[styles.iconCircle, accent && styles.accentIconCircle]}>
         <Ionicons
-          color={accent ? colors.primaryButtonText : colors.primaryAccent}
+          color={accent ? colors.primaryButtonText : colors.secondaryText}
           name={icon}
           size={23}
         />
@@ -99,7 +99,7 @@ const createStyles = (colors) =>
     scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl },
     intro: { marginTop: spacing.md, maxWidth: 410 },
     eyebrow: {
-      color: colors.orange,
+      color: colors.secondaryText,
       fontFamily: typography.family.bodyBold,
       fontSize: 12,
       letterSpacing: 1.8,
@@ -117,15 +117,15 @@ const createStyles = (colors) =>
       ...getShadows(colors).card,
     },
     accentCard: {
-      borderColor: colors.orange,
-      backgroundColor: colors.orangeLight,
+      borderColor: colors.inputBorder,
+      backgroundColor: colors.surfaceSecondary,
     },
     cardPressed: { transform: [{ scale: 0.985 }], opacity: 0.9 },
     iconCircle: {
       width: 48,
       height: 48,
       borderRadius: 24,
-      backgroundColor: colors.orangeLight,
+      backgroundColor: colors.surfaceSecondary,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -143,6 +143,6 @@ const createStyles = (colors) =>
       fontFamily: typography.family.bodySemibold,
       fontSize: 14,
     },
-    accentAction: { color: colors.orange },
+    accentAction: { color: colors.accentText },
     backText: { alignItems: "center", marginTop: spacing.lg },
   });

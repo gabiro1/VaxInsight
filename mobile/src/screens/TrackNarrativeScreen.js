@@ -1,8 +1,7 @@
-import * as Clipboard from "expo-clipboard";
+import { Reveal, RevealScreen } from "../components/FeedbackMotion";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FactCheckSources } from "../components/FactCheckSources";
 import { approvedReply, privateCopy } from "../utils/privateFactCheck";
@@ -36,7 +35,7 @@ function statusLabel(status, t) {
 
 export function TrackNarrativeScreen({ navigation, route }) {
   const { user } = useAuth();
-  return <TrackingScreen key={JSON.stringify([user?.id, route?.params?.narrativeId, route?.params?.reference])} navigation={navigation} route={route} />;
+  return <TrackingScreen key={JSON.stringify([user?.id, route?.params?.narrativeId, route?.key])} navigation={navigation} route={route} />;
 }
 
 function TrackingScreen({ navigation, route }) {
@@ -45,13 +44,11 @@ function TrackingScreen({ navigation, route }) {
   const styles = createStyles(colors);
   const { authenticatedRequest, user } = useAuth();
   const narrativeId = route?.params?.narrativeId;
-  const [reference, setReference] = useState(route?.params?.reference || "");
   const [trackingCode, setTrackingCode] = useState(route?.params?.trackingCode || "");
   const [tracking, setTracking] = useState(null);
   const [loading, setLoading] = useState(Boolean(narrativeId));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState("");
 
   const loadOwnedTracking = useCallback(async () => {
     if (!narrativeId) return;
@@ -63,7 +60,6 @@ function TrackingScreen({ navigation, route }) {
         api.getNarrativeTracking(token, narrativeId),
       );
       setTracking(result);
-      setReference(result?.reference || "");
     } catch (requestError) {
       setError(workflowError(requestError, t));
     } finally {
@@ -76,7 +72,7 @@ function TrackingScreen({ navigation, route }) {
   }, [loadOwnedTracking]);
 
   const submit = async () => {
-    if (!reference.trim() || !trackingCode.trim()) {
+    if (trackingCode.trim().length < 32 || trackingCode.trim().length > 128) {
       setError(t.trackingInvalid);
       return;
     }
@@ -84,7 +80,6 @@ function TrackingScreen({ navigation, route }) {
     setError("");
     try {
       setTracking(await api.trackNarrative({
-        reference: reference.trim(),
         tracking_code: trackingCode.trim(),
       }));
     } catch (requestError) {
@@ -94,17 +89,10 @@ function TrackingScreen({ navigation, route }) {
     }
   };
 
-  const copy = async (value, kind) => {
-    if (!value) return;
-    await Clipboard.setStringAsync(value);
-    setCopied(kind);
-    setTimeout(() => setCopied(""), 1800);
-  };
-
-  if (loading) return <FullScreenLoader label={t.loading} />;
+  if (loading) return <FullScreenLoader variant="detail" label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
          <ScreenHeader navigation={navigation} title={t.trackNarrativeTitle} />
         {!tracking && narrativeId ? <View style={styles.form}>
@@ -112,26 +100,14 @@ function TrackingScreen({ navigation, route }) {
           <SecondaryButton label={t.retry} onPress={loadOwnedTracking} />
         </View> : !tracking ? (
           <>
-            <View style={styles.intro}>
-              <AppText accessibilityRole="header" variant="title">{t.trackNarrativeTitle}</AppText>
-              <AppText style={styles.description}>{t.trackNarrativeDescription}</AppText>
-            </View>
             <View style={styles.form}>
               {error ? <InlineNotice message={error} /> : null}
-              <InputField
-                autoCapitalize="characters"
-                autoCorrect={false}
-                label={t.narrativeReference}
-                onChangeText={setReference}
-                placeholder="VAX-2026-000000"
-                value={reference}
-              />
               <InputField
                 autoCapitalize="none"
                 autoCorrect={false}
                 label={t.trackingCode}
                 onChangeText={setTrackingCode}
-                placeholder={t.trackingCode}
+                placeholder={t.trackNarrativeDescription}
                 secureTextEntry
                 value={trackingCode}
               />
@@ -142,34 +118,31 @@ function TrackingScreen({ navigation, route }) {
           <>
           <TrackingResult
             reply={user && narrativeId ? approvedReply(tracking) : null}
-            copied={copied}
             language={language}
             navigation={navigation}
-            onCopy={copy}
             styles={styles}
             t={t}
             tracking={tracking}
           />
           {!narrativeId && tracking.is_guest && <GuestAlertSettings kind="narrative"
-            reference={reference.trim()} trackingCode={trackingCode.trim()} />}
-          {!narrativeId && tracking.is_guest && <GuestCaseConversation credentials={{
-            reference: reference.trim(), tracking_code: trackingCode.trim()
+            reference={tracking.reference} trackingCode={trackingCode.trim()} />}
+          {!narrativeId && tracking.is_guest && tracking.followup_available && <GuestCaseConversation credentials={{
+            reference: tracking.reference, tracking_code: trackingCode.trim()
           }} />}
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
-function TrackingResult({ reply, copied, language, navigation, onCopy, styles, t, tracking }) {
+function TrackingResult({ reply, language, navigation, styles, t, tracking }) {
   return (
-    <View style={styles.result}>
+    <Reveal style={styles.result} accessibilityLiveRegion="polite">
       <View style={styles.intro}>
         <AppText accessibilityRole="header" variant="title">{t.trackingDetails}</AppText>
         <View style={styles.statusRow}>
           <StatusPill label={statusLabel(tracking.current_status, t)} tone={tracking.current_status === "response_available" ? "success" : "accent"} />
-          <AppText style={styles.meta}>{tracking.reference}</AppText>
         </View>
       </View>
       <View style={styles.card}>
@@ -219,18 +192,8 @@ function TrackingResult({ reply, copied, language, navigation, onCopy, styles, t
       {!tracking.is_guest ? (
         <AppText style={styles.ownerHint}>{t.myNarratives}</AppText>
       ) : null}
-      {errorlessCopyButton(tracking.reference, copied, onCopy, t.copyReference, t.narrativeReferenceCopied, styles)}
       <SecondaryButton label={t.trackAnotherNarrative} onPress={() => navigation.replace("TrackNarrative")} />
-    </View>
-  );
-}
-
-function errorlessCopyButton(value, copied, onCopy, label, copiedLabel, styles) {
-  return (
-    <SecondaryButton
-      label={copied === value ? copiedLabel : label}
-      onPress={() => onCopy(value, value)}
-    />
+    </Reveal>
   );
 }
 
@@ -243,7 +206,7 @@ const createStyles = (colors) => StyleSheet.create({
   result: { gap: spacing.lg },
   statusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   card: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, gap: spacing.md, ...getShadows(colors).card },
-  responseCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.accentBackground, borderWidth: 1, borderColor: colors.primaryAccent, gap: spacing.md },
+  responseCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border, gap: spacing.md },
   content: { color: colors.primaryText, fontSize: 16, lineHeight: 25 },
   metadata: { gap: spacing.xs, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   meta: { color: colors.mutedText, fontSize: 12, lineHeight: 18 },

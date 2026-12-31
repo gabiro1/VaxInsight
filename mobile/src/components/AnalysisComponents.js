@@ -20,8 +20,8 @@ export function MetricTile({ icon, label, value, description }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.metricTile, { backgroundColor: colors.surface, borderColor: colors.border }, getShadows(colors).card]}>
-      <View style={[styles.metricIcon, { backgroundColor: colors.accentBackground }]}>
-        <Ionicons color={colors.primaryAccent} name={icon} size={20} />
+      <View style={[styles.metricIcon, { backgroundColor: colors.surfaceSecondary }]}>
+        <Ionicons color={colors.secondaryText} name={icon} size={20} />
       </View>
       <AppText style={[styles.metricValue, { color: colors.primaryText }]}>{value}</AppText>
       <AppText style={[styles.metricLabel, { color: colors.secondaryText }]}>{label}</AppText>
@@ -46,16 +46,16 @@ export function AnalysisActionCard({ icon, title, description, actionLabel, onPr
         pressed && styles.pressed,
       ]}
     >
-      <View style={[styles.actionIcon, { backgroundColor: colors.accentBackground }]}>
-        <Ionicons color={colors.primaryAccent} name={icon} size={22} />
+      <View style={[styles.actionIcon, { backgroundColor: colors.surfaceSecondary }]}>
+        <Ionicons color={colors.secondaryText} name={icon} size={22} />
       </View>
       <View style={styles.actionCopy}>
         <AppText variant="card">{title}</AppText>
         {description ? <AppText style={[styles.actionDescription, { color: colors.secondaryText }]}>{description}</AppText> : null}
         {actionLabel ? (
           <View style={styles.actionLabelRow}>
-            <AppText style={[styles.actionLabel, { color: colors.primaryAccent }]}>{actionLabel}</AppText>
-            <Ionicons color={colors.primaryAccent} name="arrow-forward" size={17} />
+            <AppText style={[styles.actionLabel, { color: colors.primaryText }]}>{actionLabel}</AppText>
+            <Ionicons color={colors.secondaryText} name="arrow-forward" size={17} />
           </View>
         ) : null}
       </View>

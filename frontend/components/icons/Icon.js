@@ -26,7 +26,6 @@ import {
   Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   UserRound,
   UserRoundPlus,
   Users,
@@ -61,7 +60,6 @@ const icons = {
   search: Search,
   settings: Settings,
   shield: ShieldCheck,
-  sparkles: Sparkles,
   user: UserRound,
   userPlus: UserRoundPlus,
   users: Users,
@@ -69,6 +67,6 @@ const icons = {
 };
 
 export function Icon({ name, size = 18, strokeWidth = 1.8, ...props }) {
-  const Component = icons[name] || Sparkles;
+  const Component = icons[name] || Info;
   return <Component aria-hidden="true" size={size} strokeWidth={strokeWidth} {...props} />;
 }

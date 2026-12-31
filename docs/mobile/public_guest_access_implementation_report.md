@@ -72,7 +72,7 @@ routes. Existing work was preserved.
   already exist and are published-only.
 - The public vaccine-content list has no pagination contract; the client must
   use the existing list response and must not invent query or response fields.
-- The hosted backend at `https://VaxInfo-api.onrender.com` returned HTTP 503
+- The hosted backend at `https://vaxinsight-api.onrender.com` returned HTTP 503
   for `/`, `/health`, `/api/v1/vaccine-content`, and `/openapi.json` during this
   audit. Local source and backend tests remain the authoritative contract for
   implementation verification until the deployment is available.

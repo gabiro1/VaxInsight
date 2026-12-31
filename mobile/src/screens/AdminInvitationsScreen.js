@@ -1,5 +1,6 @@
+import { Skeleton } from "../components/Skeleton";
 import { Ionicons } from "@expo/vector-icons";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -17,10 +18,10 @@ import { InlineNotice } from "../components/InlineNotice";
 import { InputField } from "../components/InputField";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { StatusPill } from "../components/StatusPill";
-import { Toast } from "../components/Toast";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
+import { useToast } from "../context/ToastContext";
 import { formatDate, getErrorMessage, invitationStatusLabel, roleLabel } from "../utils/errors";
 import { getShadows, layout, radii, spacing, typography } from "../theme/tokens";
 
@@ -31,7 +32,8 @@ const invitationStatuses = ["pending", "accepted", "revoked", "expired"];
 export function AdminInvitationsScreen({ navigation, route }) {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const { showToast } = useToast();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { authenticatedRequest, user } = useAuth();
   const isAdmin = user?.role === "administrator";
   const requestedStatus = route?.params?.status || null;
@@ -50,13 +52,18 @@ export function AdminInvitationsScreen({ navigation, route }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [toast, setToast] = useState(requestedNotice);
   const [invitationToRevoke, setInvitationToRevoke] = useState(null);
+
+  useEffect(() => {
+    if (requestedNotice) showToast(requestedNotice);
+  }, [requestedNotice, showToast]);
   const [revoking, setRevoking] = useState(false);
 
+  const generation = useRef(0);
   const load = useCallback(
     async (isRefresh = false) => {
       if (!isAdmin) return;
+      const version = ++generation.current;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError("");
@@ -72,14 +79,17 @@ export function AdminInvitationsScreen({ navigation, route }) {
             sort_order: "desc",
           }),
         );
+        if (version !== generation.current) return;
         setItems(result?.items || []);
         setTotalPages(result?.total_pages || 1);
         setTotal(result?.total || 0);
       } catch (requestError) {
-        setError(getErrorMessage(requestError, t));
+        if (version === generation.current) setError(getErrorMessage(requestError, t));
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (version === generation.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [authenticatedRequest, filters, isAdmin, page, t],
@@ -101,7 +111,18 @@ export function AdminInvitationsScreen({ navigation, route }) {
     setFilters((current) => ({ ...current, [name]: value }));
   };
 
+  useEffect(() => {
+    const search = searchInput.trim();
+    if (search === filters.search) return;
+    const timer = setTimeout(() => {
+      setPage(1);
+      setFilters(current => ({ ...current, search }));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput, filters.search]);
+
   const submitSearch = () => {
+    if (searchInput.trim() === filters.search) return;
     setPage(1);
     setFilters((current) => ({ ...current, search: searchInput.trim() }));
   };
@@ -164,7 +185,7 @@ export function AdminInvitationsScreen({ navigation, route }) {
           <AppText variant="section">{t.pendingInvitations}</AppText>
           <AppText style={styles.resultCount}>{total}</AppText>
         </View>
-        {loading && !items.length ? <ActivityIndicator color={colors.orange} /> : null}
+        {loading && !items.length ? <Skeleton label={t.loading} count={3} /> : null}
         {error && !items.length && !loading ? <ErrorState actionLabel={t.retry} description={error} onRetry={() => load()} title={t.genericError} /> : null}
         {!loading && !error && !items.length ? <EmptyState description={t.noInvitationsDescription} icon="mail-outline" title={t.noInvitationsTitle} /> : null}
         <View style={styles.list}>
@@ -177,7 +198,7 @@ export function AdminInvitationsScreen({ navigation, route }) {
                 style={({ pressed }) => [styles.cardBody, pressed && styles.pressed]}
               >
                 <View style={styles.cardTop}>
-                  <View style={styles.mailIcon}><Ionicons color={colors.orange} name="mail-outline" size={20} /></View>
+                  <View style={styles.mailIcon}><Ionicons color={colors.secondaryText} name="mail-outline" size={20} /></View>
                   <View style={styles.copy}>
                     <AppText variant="card" numberOfLines={1}>{item.email}</AppText>
                     <AppText style={styles.meta}>{roleLabel(item.role, t)}</AppText>
@@ -200,7 +221,6 @@ export function AdminInvitationsScreen({ navigation, route }) {
         </View>
         <AdminPagination onNext={() => setPage((current) => Math.min(current + 1, totalPages))} onPrevious={() => setPage((current) => Math.max(current - 1, 1))} page={page} totalPages={totalPages} />
       </ScrollView>
-      <Toast message={toast} onDismiss={() => setToast("")} />
       <ConfirmDialog
         cancelLabel={t.cancel}
         confirmLabel={t.revokeInvitation}
@@ -229,7 +249,7 @@ const createStyles = (colors) => StyleSheet.create({
   cardBody: { gap: spacing.md },
   pressed: { opacity: 0.78 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  mailIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
+  mailIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   copy: { flex: 1, gap: spacing.xxs },
   meta: { color: colors.muted, fontSize: 12 },
   statusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },

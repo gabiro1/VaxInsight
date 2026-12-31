@@ -213,7 +213,7 @@ def test_validation_errors_do_not_echo_submitted_password():
     password = "A" * 129
     response = client.post(
         "/api/v1/auth/login",
-        json={"email": "person@example.com", "password": password},
+        json={"email": "nshutijohn@gmail.com", "password": password},
     )
 
     assert response.status_code == 422
@@ -222,7 +222,7 @@ def test_validation_errors_do_not_echo_submitted_password():
 
 
 def test_account_rate_limit_keys_are_not_bound_to_client_ip():
-    email = "person@example.com"
+    email = "nshutijohn@gmail.com"
 
     first_account_key = _bucket_key("login", _request("198.51.100.10"), email)
     second_account_key = _bucket_key("login", _request("198.51.100.11"), email)
@@ -289,8 +289,8 @@ def test_logout_all_cannot_miss_refresh_session_created_during_rotation(monkeypa
     original_create_session = session_service._create_session
     original_lock_user = session_service.lock_user_session_state
 
-    def staged_create_session(db, user, *, family_id=None):
-        result = original_create_session(db, user, family_id=family_id)
+    def staged_create_session(db, user, *, family_id=None, device=None):
+        result = original_create_session(db, user, family_id=family_id, device=device)
         rotation_staged.set()
         if not allow_rotation_commit.wait(timeout=30):
             raise RuntimeError("Timed out allowing refresh rotation")

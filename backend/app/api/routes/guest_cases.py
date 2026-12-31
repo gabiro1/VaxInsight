@@ -50,9 +50,13 @@ class Thread(BaseModel):
     messages: list[Message]
 
 
+def followup_available():
+    return settings.GUEST_CASE_FOLLOWUP_ENABLED and settings.RATE_LIMIT_ENABLED
+
+
 def enabled(response):
     response.headers["Cache-Control"] = "no-store"
-    if not settings.GUEST_CASE_FOLLOWUP_ENABLED or not settings.RATE_LIMIT_ENABLED:
+    if not followup_available():
         raise HTTPException(404, "Unavailable")
 
 
@@ -115,6 +119,7 @@ def protect(db, request, scope):
 
 @router.post("/guest-follow-up/read", response_model=Thread)
 def guest_read(data: NarrativeTrackingRequest, request: Request, response: Response, db: Database):
+    """Read the private follow-up using guest credentials."""
     enabled(response)
     protect(db, request, "guest_case_read")
     return conversation(db, guest_case(db, data, False))
@@ -122,6 +127,7 @@ def guest_read(data: NarrativeTrackingRequest, request: Request, response: Respo
 
 @router.post("/guest-follow-up/message", response_model=Thread)
 def guest_append(data: GuestAddition, request: Request, response: Response, db: Database):
+    """Add a guest message to the private follow-up."""
     enabled(response)
     protect(db, request, "guest_case_write")
     return conversation(db, guest_case(db, data, True), data)
@@ -129,12 +135,14 @@ def guest_append(data: GuestAddition, request: Request, response: Response, db: 
 
 @router.get("/assignments/{assignment_id}/guest-follow-up", response_model=Thread)
 def expert_read(assignment_id: UUID, response: Response, db: Database, actor: Expert):
+    """Read the guest conversation for an authorized assignment."""
     enabled(response)
     return conversation(db, staff_case(db, actor, assignment_id, False))
 
 
 @router.post("/assignments/{assignment_id}/guest-follow-up/approve", response_model=Thread)
 def expert_approve(assignment_id: UUID, data: Addition, request: Request, response: Response, db: Database, actor: Expert):
+    """Approve the follow-up for this assignment."""
     enabled(response)
     protect(db, request, "guest_case_approval")
     return conversation(db, staff_case(db, actor, assignment_id, True), data, assignment_id, actor.id)

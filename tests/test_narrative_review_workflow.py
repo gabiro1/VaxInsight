@@ -144,7 +144,7 @@ def _assign(
     return response.json()
 
 
-def test_assignment_scope_hides_content_from_managers_and_unassigned_reviewers(
+def test_every_health_expert_sees_submitted_narratives_without_manual_assignment(
     review_api_context,
 ):
     client, act_as, owner, admin, reviewer, other_reviewer, _ineligible_user = (
@@ -167,8 +167,12 @@ def test_assignment_scope_hides_content_from_managers_and_unassigned_reviewers(
     assert client.get(f"/api/v1/reviews/assignments/{assignment_id}").status_code == 200
 
     act_as(other_reviewer)
-    assert client.get("/api/v1/reviews/assignments").json()["total"] == 0
-    assert client.get(f"/api/v1/reviews/assignments/{assignment_id}").status_code == 404
+    other_list = client.get("/api/v1/reviews/assignments")
+    assert other_list.status_code == 200
+    assert other_list.json()["total"] == 1
+    other_assignment_id = other_list.json()["items"][0]["id"]
+    assert other_assignment_id != assignment_id
+    assert client.get(f"/api/v1/reviews/assignments/{other_assignment_id}").status_code == 200
 
     act_as(owner)
     assert client.get(f"/api/v1/reviews/assignments/{assignment_id}").status_code == 403
@@ -181,6 +185,75 @@ def test_assignment_scope_hides_content_from_managers_and_unassigned_reviewers(
     manager_detail = client.get(f"/api/v1/reviews/assignments/{assignment_id}")
     assert manager_detail.status_code == 200
     assert manager_detail.json()["narrative"] is None
+
+
+def test_guest_narrative_enters_the_health_expert_queue_automatically(
+    review_api_context,
+):
+    client, act_as, _owner, _admin, reviewer, _other_reviewer, _ineligible_user = (
+        review_api_context
+    )
+    app.dependency_overrides.pop(get_current_user)
+    response = client.post(
+        "/api/v1/narratives",
+        json={"content": "A guest narrative that needs expert review."},
+    )
+    assert response.status_code == 201
+    guest_id = UUID(response.json()["id"])
+
+    try:
+        act_as(reviewer)
+        queue = client.get("/api/v1/reviews/assignments")
+        assert queue.status_code == 200
+        assert queue.json()["total"] == 1
+        assignment = queue.json()["items"][0]
+        assert assignment["assigned_by_user_id"] is None
+        assert assignment["narrative"]["id"] == str(guest_id)
+        assert assignment["narrative"]["is_guest"] is True
+        assert assignment["narrative"]["content"] == (
+            "A guest narrative that needs expert review."
+        )
+    finally:
+        cleanup_db = SessionLocal()
+        try:
+            assignment_ids = list(
+                cleanup_db.scalars(
+                    select(NarrativeAssignment.id).where(
+                        NarrativeAssignment.narrative_id == guest_id
+                    )
+                )
+            )
+            if assignment_ids:
+                review_ids = list(
+                    cleanup_db.scalars(
+                        select(NarrativeReview.id).where(
+                            NarrativeReview.assignment_id.in_(assignment_ids)
+                        )
+                    )
+                )
+                if review_ids:
+                    cleanup_db.execute(
+                        delete(ReviewEvidenceReference).where(
+                            ReviewEvidenceReference.review_id.in_(review_ids)
+                        )
+                    )
+                    cleanup_db.execute(
+                        delete(NarrativeReview).where(
+                            NarrativeReview.id.in_(review_ids)
+                        )
+                    )
+                cleanup_db.execute(
+                    delete(NarrativeAssignment).where(
+                        NarrativeAssignment.id.in_(assignment_ids)
+                    )
+                )
+            cleanup_db.execute(
+                delete(NarrativeRevision).where(NarrativeRevision.narrative_id == guest_id)
+            )
+            cleanup_db.execute(delete(Narrative).where(Narrative.id == guest_id))
+            cleanup_db.commit()
+        finally:
+            cleanup_db.close()
 
 
 def test_owner_cannot_edit_a_narrative_with_an_active_review_assignment(
@@ -261,6 +334,10 @@ def test_review_lifecycle_records_immutable_history_evidence_and_audit(
     assert history.json()["items"][0]["notes"] == "Internal reviewer note."
 
     act_as(owner)
+    direct_response = client.get(f"/api/v1/narratives/{narrative_id}")
+    assert direct_response.status_code == 200
+    assert direct_response.json()["published_content"].startswith("Vaccines protect children")
+
     published = client.get("/api/v1/narratives/published")
     assert published.status_code == 200
     assert published.json()["total"] == 1
@@ -376,6 +453,9 @@ def test_reassignment_and_revocation_preserve_history_and_remove_reviewer_access
     assert (
         client.get(f"/api/v1/reviews/assignments/{replacement_id}").status_code == 200
     )
+    queue = client.get("/api/v1/reviews/assignments")
+    assert queue.status_code == 200
+    assert replacement_id in {item["id"] for item in queue.json()["items"]}
     replacement_history = client.get(
         f"/api/v1/reviews/assignments/{replacement_id}/history"
     )
@@ -384,6 +464,16 @@ def test_reassignment_and_revocation_preserve_history_and_remove_reviewer_access
     assert replacement_history.json()["items"][0]["notes"] == (
         "Prior reviewer history is retained."
     )
+
+    # History remains visible but must not prevent the replacement review.
+    replacement_path = f"/api/v1/reviews/assignments/{replacement_id}"
+    assert client.post(
+        replacement_path + "/status", json={"status": "in_review"}
+    ).status_code == 200
+    payload = {"outcome": "needs_further_review", "notes": "Second expert review."}
+    assert client.post(replacement_path + "/review", json=payload).status_code == 201
+    assert client.post(replacement_path + "/review", json=payload).status_code == 409
+    assert client.get(replacement_path + "/history").json()["total"] == 2
 
     act_as(admin)
     revoked = client.post(
@@ -455,7 +545,7 @@ def test_assignment_authorization_eligibility_and_duplicate_rules(review_api_con
     assert missing_revoke_reason.status_code == 422
 
 
-def test_escalation_is_explicit_and_has_no_automatic_resolution(review_api_context):
+def test_health_expert_review_has_no_escalation_transition(review_api_context):
     client, act_as, owner, admin, reviewer, _other_reviewer, _ineligible_user = (
         review_api_context
     )
@@ -464,42 +554,18 @@ def test_escalation_is_explicit_and_has_no_automatic_resolution(review_api_conte
     assignment_id = assignment["id"]
 
     act_as(reviewer)
-    missing_reason = client.post(
-        f"/api/v1/reviews/assignments/{assignment_id}/status",
-        json={"status": "requires_escalation"},
-    )
-    assert missing_reason.status_code == 422
-
     escalated = client.post(
         f"/api/v1/reviews/assignments/{assignment_id}/status",
         json={
             "status": "requires_escalation",
-            "reason": "The source set needs authorized human review.",
+            "reason": "Escalation is no longer part of this workflow.",
         },
     )
-    assert escalated.status_code == 200
-    assert escalated.json()["review_status"] == "requires_escalation"
+    assert escalated.status_code == 409
 
-    cannot_auto_resolve = client.post(
-        f"/api/v1/reviews/assignments/{assignment_id}/status",
-        json={"status": "in_review"},
-    )
-    assert cannot_auto_resolve.status_code == 409
-
-    cannot_submit = client.post(
+    submitted = client.post(
         f"/api/v1/reviews/assignments/{assignment_id}/review",
         json={"outcome": "needs_further_review"},
     )
-    assert cannot_submit.status_code == 409
-
-    db = SessionLocal()
-    try:
-        escalation = db.scalar(
-            select(AuditEvent).where(
-                AuditEvent.actor_user_id == reviewer.id,
-                AuditEvent.action == "narrative_review_escalated",
-            )
-        )
-    finally:
-        db.close()
-    assert escalation is not None
+    assert submitted.status_code == 201
+    assert submitted.json()["outcome"] == "needs_further_review"

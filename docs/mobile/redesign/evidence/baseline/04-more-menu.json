@@ -1,0 +1,166 @@
+{
+  "headingTexts": [
+    "VaxInfo",
+    "EAR-VU",
+    "",
+    "Explore trusted vaccine information, ask questions, and share experiences without creating an account.",
+    "VaxInfo AI",
+    "Ask about vaccines.",
+    "Tell us what you want to understand about vaccines in your own words.",
+    "Ask a question",
+    "",
+    "Share your experience",
+    "",
+    "Vaccine Updates",
+    "See all",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Track a narrative",
+    "Help and support"
+  ],
+  "tabs": [
+    {
+      "ariaLabel": "Home",
+      "w": 0,
+      "h": 0,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        0,
+        0
+      ]
+    },
+    {
+      "ariaLabel": "Vaccines",
+      "w": 0,
+      "h": 0,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        0,
+        0
+      ]
+    },
+    {
+      "ariaLabel": "Ask",
+      "w": 0,
+      "h": 0,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        0,
+        0
+      ]
+    },
+    {
+      "ariaLabel": "Narratives",
+      "w": 0,
+      "h": 0,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        0,
+        0
+      ]
+    },
+    {
+      "ariaLabel": "Home",
+      "w": 48,
+      "h": 48,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        59,
+        775
+      ]
+    },
+    {
+      "ariaLabel": "Vaccines",
+      "w": 48,
+      "h": 48,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        115,
+        775
+      ]
+    },
+    {
+      "ariaLabel": "Ask",
+      "w": 48,
+      "h": 48,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        171,
+        775
+      ]
+    },
+    {
+      "ariaLabel": "Narratives",
+      "w": 48,
+      "h": 48,
+      "leafTexts": [
+        ""
+      ],
+      "rect": [
+        227,
+        775
+      ]
+    }
+  ],
+  "buttons": [
+    {
+      "label": "More",
+      "w": 48,
+      "h": 48,
+      "x": 283,
+      "y": 775
+    },
+    {
+      "label": "Close",
+      "w": 390,
+      "h": 844,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "label": "Close",
+      "w": 68,
+      "h": 68,
+      "x": 274,
+      "y": 771
+    },
+    {
+      "label": "Track a narrative",
+      "w": 312,
+      "h": 48,
+      "x": 62,
+      "y": 654
+    },
+    {
+      "label": "Help and support",
+      "w": 312,
+      "h": 48,
+      "x": 62,
+      "y": 706
+    }
+  ],
+  "blueEls": 0
+}

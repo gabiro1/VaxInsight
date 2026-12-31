@@ -62,10 +62,8 @@ test("analysis access is restricted to CHW and Health Expert roles", () => {
     assert.match(source, /new Set\(\["chw", "reviewer"\]\)/);
     assert.match(source, /analysisNoAccessDescription/);
   }
-  assert.match(resources, /canUseAnalysis/);
-  assert.match(resources, /navigate\("AnalysisInsights"\)/);
-  assert.match(home, /isChw \|\| isReviewer/);
-  assert.match(home, /navigate\("AnalysisInsights"\)/);
+  assert.doesNotMatch(resources, /navigate\("AnalysisInsights"\)/);
+  assert.doesNotMatch(home, /navigate\("AnalysisInsights"\)/);
 });
 
 test("analysis screens preserve safe input and responsible-use boundaries", () => {

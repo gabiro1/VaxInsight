@@ -1,0 +1,482 @@
+{
+  "category": "article/opv",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "Oral polio vaccine (OPV)",
+  "summary": "Oral polio vaccine (OPV) is given as drops. It protects children against paralytic disease and helps interrupt the spread of poliovirus through the community.",
+  "source": {
+    "authority": "WHO",
+    "name": "Poliomyelitis vaccine Q&A",
+    "url": "https://www.who.int/news-room/questions-and-answers/item/poliomyelitis",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "OPV"
+      ],
+      [
+        "Protection",
+        "Polio, types 1 and 3 for bOPV"
+      ],
+      [
+        "Route",
+        "By mouth"
+      ],
+      [
+        "Programme",
+        "Routine childhood / outbreak campaigns"
+      ],
+      [
+        "Routine timing",
+        "Birth · 6 weeks · 10 weeks · 14 weeks"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "Rwanda’s routine bivalent oral vaccine, often written bOPV, contains weakened polioviruses of types 1 and 3. The word bivalent describes these two targets. Another entry on the same card, IPV, refers to an injection that covers all three types, including type 2.",
+          "The first oral entry may read OPV0. The zero identifies the birth visit. It does not mean the baby received no vaccine. Later numbered entries track the infant series. A campaign may use a different oral product to respond to a particular virus type, so keep any campaign record together with the routine card.",
+          "Oral vaccines can look similar to a caregiver holding a baby during a busy clinic session. Ask the vaccinator to name each product as it is given. A record of two oral products on the same date can be entirely correct. Rotavirus vaccination prevents a different disease and has its own rules about age and regurgitation."
+        ],
+        "sources": [
+          "C01",
+          "P02",
+          "P03",
+          "RWA1",
+          "W01",
+          "W11",
+          "W12",
+          "poliomyelitis"
+        ],
+        "figure": "protection",
+        "caption": "OPV • By mouth • Protection against polio, types 1 and 3 for bopv"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "Poliovirus can travel from traces of stool to another person’s mouth through hands, food or water. It multiplies in the intestine. Many people have no symptoms and can still pass the virus on. Others develop fever, tiredness, headache or stiffness. In a small minority the infection damages nerves that control movement, causing sudden weakness or permanent paralysis. Breathing can be affected. Young children without protection are especially vulnerable.",
+          "A child can pass virus in stool without ever developing weakness. This allows transmission to continue unnoticed, especially in places where sanitation is poor or many children have missed vaccination. Washing hands after helping a child use the toilet and before preparing food reduces opportunities for faecal contamination. Vaccination adds protection because a family cannot always tell when exposure has occurred.",
+          "Polio surveillance often begins with a report of sudden floppy weakness, called acute flaccid paralysis. Other illnesses can cause this pattern too. A health team may ask when the change began, examine the child and arrange samples to find the cause. Early notification gives investigators more opportunity to identify the virus and protect other children if transmission is detected."
+        ],
+        "sources": [
+          "RWA1",
+          "W11",
+          "W12",
+          "poliomyelitis"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "The weakened viruses in routine bivalent drops stimulate defences at the intestinal lining, where poliovirus multiplies. This helps limit onward spread. The number two in bivalent refers to the two types covered, not to a dose count. Injected IPV adds a different layer of protection.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "After the drops are swallowed, the weakened vaccine virus can multiply briefly in the intestine. The immune response develops where a future poliovirus exposure is likely to begin. Vaccine virus can also pass into stool for a period after vaccination. Good hand hygiene during nappy changes matters, and the clinic needs to know in advance if someone at home has severely reduced immune defences."
+        ],
+        "sources": [
+          "IMM",
+          "W11",
+          "W12",
+          "poliomyelitis"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "When many children develop intestinal immunity, poliovirus has fewer opportunities to pass between households. Campaign teams can reach children who missed earlier visits. The routine programme then continues to protect children born after the campaign.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "A campaign offers protection across a group of children over a short period. When teams reach households that routine services have missed, there are fewer susceptible children through whom the virus can move. The age range and area chosen depend on the response. A child may be invited even with a complete card because the campaign is addressing a community exposure at a particular time."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "P02",
+          "P03",
+          "RWA1",
+          "W11",
+          "W12",
+          "poliomyelitis"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Infants on routine schedule. Additional groups only as specified in a national campaign.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "A child with a mild cold and a child with persistent vomiting need different assessments. Tell the vaccinator whether the child is able to drink, whether stools have become frequent and watery and how long symptoms have lasted. If anyone in the household is receiving intensive immune-suppressing treatment, bring details of the treatment so that the clinician can consider safe alternatives."
+        ],
+        "sources": [
+          "C01",
+          "P02",
+          "P03",
+          "RWA1",
+          "W12"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "Rwanda Biomedical Centre lists the following routine timing in Table 4 of its FY 2025–26 report. Ask the clinic about more recent changes and individual eligibility.",
+          "Routine OPV0 at birth, then OPV1, OPV2 and OPV3 at 6, 10 and 14 weeks. Campaign doses do not remove the need for the routine schedule.",
+          "Product information for professional review. Usually 2 oral drops for standard bOPV using the supplied dropper. Confirm the product label.",
+          "Age at vaccination and time since a previous dose are different checks. A routine calendar describes planned visits. Once a visit is delayed, ask the clinic to write down the next eligible date based on the actual record.",
+          "At fourteen weeks the Rwanda calendar lists both OPV3 and the first IPV injection. Later, at nine months, another IPV entry is expected. The two records at fourteen weeks are intentional. If only one is present, ask whether the other was deferred, given but recorded elsewhere, or still needs arranging. A birth dose should remain identifiable as OPV0 when a card is copied."
+        ],
+        "sources": [
+          "P02",
+          "RWA1",
+          "W01",
+          "W12"
+        ],
+        "table": [
+          [
+            "Visit",
+            "Rwanda · FY 2025–26"
+          ],
+          [
+            "OPV0",
+            "Birth"
+          ],
+          [
+            "OPV1",
+            "6 weeks"
+          ],
+          [
+            "OPV2",
+            "10 weeks"
+          ],
+          [
+            "OPV3",
+            "14 weeks"
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. The vaccinator uses the supplied dropper to give OPV by mouth without touching the mouth with the tip. OPV must never be injected. The team checks storage conditions and the vial monitor before use.",
+          "If vomiting occurs, the route and timing matter. Tell the vaccinator immediately if drops were spat out or vomiting/diarrhoea occurred. The Sanofi bOPV assessment allows the vaccinator to consider a second dose after vomiting has resolved. Exact product and national guidance determine if and when to repeat. Do not repeat at home.",
+          "There are differences even between bivalent oral polio products. The Panacea insert describes assessment before giving its product to a child with persistent diarrhoea or vomiting. The Sanofi assessment discusses a child who vomits after a dose. These are different situations. Describe whether symptoms started before the visit, immediately after the drops or much later. The team can check the label of the actual vial used."
+        ],
+        "sources": [
+          "C01",
+          "P02",
+          "P03",
+          "RWA1"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Usually well tolerated, often no symptoms. Very rarely vaccine-associated paralytic poliomyelitis. In under-immunized communities vaccine-derived poliovirus can circulate.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "A short account can help the clinician judge whether the person is improving. Compare how they are now with how they were before vaccination. Describe the first change you noticed, the most severe point and what has happened since. Mention any symptoms that began before the visit and any medicines taken afterwards, including the time they were given.",
+          "A parent may expect a visible sign that the drops have worked. There is no injection site to inspect for OPV. Soreness in the thigh after a visit that also included an injection belongs in the history of that injection. If the child has diarrhoea, avoid assuming that it proves either a successful response or a failed dose. Ask for advice about hydration and assessment."
+        ],
+        "sources": [
+          "P02",
+          "RWA4",
+          "RWA5",
+          "W02",
+          "W11",
+          "W12"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "New limb weakness or paralysis requires urgent evaluation and notification. Severe allergy or serious illness after vaccination needs immediate assessment.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem.",
+          "Two rare problems are sometimes confused. Vaccine-associated paralytic polio describes paralysis in an individual linked to a live vaccine strain. Circulating vaccine-derived poliovirus describes a strain that has changed during extended spread in a population with gaps in immunity. A single report of weakness after vaccination cannot establish either diagnosis. Laboratory investigation and information about other cases are important."
+        ],
+        "sources": [
+          "RWA4",
+          "RWA5",
+          "W11",
+          "W12"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "After vaccination, people should follow the advice given at the health facility and report any unexpected or severe reaction through local health services. Reporting supports Rwanda's vaccine safety monitoring and helps experts review rare events."
+        ],
+        "sources": [
+          "C01",
+          "P02",
+          "P03",
+          "RWA4",
+          "W12"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Screen for severe allergic reaction, severe immune deficiency or immune-suppressed close household contacts. Seek clinician guidance on IPV alternative when appropriate. Keep routine IPV appointments as well.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "People who are severely ill at the time of vaccination may need to postpone the visit until they are stable. A health worker should assess allergies, previous reactions, pregnancy, and immune conditions before giving the vaccine.",
+          "For oral vaccines, a health worker should also assess whether the child can safely take an oral dose at that visit."
+        ],
+        "sources": [
+          "C01",
+          "P03",
+          "W12"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "Go to the health centre. Resume age-appropriate polio doses without restarting valid doses. Follow any additional RBC polio campaign instructions.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Bring the immunization card to the nearest health facility so a health worker can check which doses were already given and plan the next safe visit. Catch-up decisions should follow the national schedule and the person's age and health status."
+        ],
+        "sources": [
+          "RWA1",
+          "W01",
+          "W12"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "Stimulates immunity in the gut. Reduces risk of paralytic polio and transmission. Protection builds with scheduled doses. Not immediate and not complete after one dose.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "Protection is specific to virus type. Routine oral vaccine in Rwanda changed from trivalent to bivalent in 2016. An older sibling’s record may therefore describe a different product. Current routine bOPV does not supply a type 2 component. A response directed at type 2 can involve a specially selected oral vaccine, and the routine IPV course remains relevant regardless of the number of campaign visits.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person."
+        ],
+        "sources": [
+          "IMM",
+          "RWA1",
+          "W11",
+          "W12"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nA polio campaign replaces all routine appointments.",
+          "EVIDENCE-BASED EXPLANATION\nA campaign targets a specific risk in a community. Its product and purpose can differ from those of routine infant vaccination. A child may need both kinds of protection.",
+          "WHY IT MATTERS\nKeep campaign and clinic dates together so the vaccinator can check which routine drops and injections remain due.",
+          "MISCONCEPTION\nOnly children with visible paralysis can spread polio.",
+          "EVIDENCE-BASED EXPLANATION\nVirus can multiply in the intestine and pass in stool in people who appear well. A community can have ongoing transmission before the first child with paralysis comes to medical attention.",
+          "WHY IT MATTERS\nWaiting until a neighbour becomes visibly ill can leave children unprotected during an outbreak. Follow official invitations and continue routine visits even when everyone nearby looks healthy.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "P02",
+          "P03",
+          "RWA1",
+          "W01",
+          "W11",
+          "W12",
+          "poliomyelitis"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "New limb weakness or paralysis requires urgent evaluation and notification. Severe allergy or serious illness after vaccination needs immediate assessment.",
+          "For other concerns, contact the vaccinating health centre in Rwanda. Explain when the vaccine was given and how the person is now. If the condition deteriorates while waiting, seek urgent help."
+        ],
+        "sources": [
+          "RWA4",
+          "RWA5",
+          "W11"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "P02",
+          "P03",
+          "RWA1",
+          "RWA4",
+          "RWA5",
+          "W01",
+          "W11",
+          "W12",
+          "poliomyelitis"
+        ],
+        "faq": [
+          [
+            "Why keep IPV appointments after oral drops?",
+            "Routine bivalent drops cover types 1 and 3 and help limit spread in the gut. IPV helps protect against paralysis from all three types. Each product has a separate entry on the card."
+          ],
+          [
+            "Who should ask about OPV?",
+            "Infants on routine schedule. Additional groups only as specified in a national campaign."
+          ],
+          [
+            "How is OPV given?",
+            "The vaccinator uses the supplied dropper to give OPV by mouth without touching the mouth with the tip. OPV must never be injected. The team checks storage conditions and the vial monitor before use."
+          ],
+          [
+            "What if someone vomits after OPV?",
+            "Tell the vaccinator immediately if drops were spat out or vomiting/diarrhoea occurred. The Sanofi bOPV assessment allows the vaccinator to consider a second dose after vomiting has resolved. Exact product and national guidance determine if and when to repeat. Do not repeat at home."
+          ],
+          [
+            "What reactions can follow OPV?",
+            "Usually well tolerated, often no symptoms. Very rarely vaccine-associated paralytic poliomyelitis. In under-immunized communities vaccine-derived poliovirus can circulate."
+          ],
+          [
+            "What if an OPV visit was missed?",
+            "Go to the health centre. Resume age-appropriate polio doses without restarting valid doses. Follow any additional RBC polio campaign instructions."
+          ],
+          [
+            "What protection can I expect from OPV?",
+            "The weakened viruses in routine bivalent drops stimulate defences at the intestinal lining, where poliovirus multiplies. This helps limit onward spread. The number two in bivalent refers to the two types covered, not to a dose count. Injected IPV adds a different layer of protection."
+          ],
+          [
+            "When should I get help after OPV?",
+            "New limb weakness or paralysis requires urgent evaluation and notification. Severe allergy or serious illness after vaccination needs immediate assessment."
+          ],
+          [
+            "What details help if my baby spat out the drops?",
+            "Tell the team which liquid was being given, how soon it came back and whether vomiting was already present. Stay for the product-specific decision before leaving the session."
+          ],
+          [
+            "Why does an older family card say tOPV?",
+            "The older trivalent product included three types. Rwanda switched routine oral vaccination to a bivalent formulation. Ask the clinic to interpret the original dates and products together."
+          ],
+          [
+            "Why does my child need OPV if IPV is also used?",
+            "OPV and IPV are used together in the polio programme because they protect in complementary ways. Follow Rwanda's schedule for both vaccines unless a health worker advises otherwise."
+          ],
+          [
+            "Where can I get OPV in Rwanda?",
+            "OPV is provided through routine immunization services at health facilities and during approved campaign activities when they are scheduled."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "P02": {
+        "organization": "WHO prequalification / Panacea",
+        "title": "Bivalent oral poliovirus vaccine package insert (example)",
+        "url": "https://extranet.who.int/prequal/sites/default/files/vwa_vaccine/FVP-P-422_335_bOPV1%263_Panacea_PI-2025_0.pdf",
+        "evidence": "Two drops; vomiting/diarrhoea handling product-specific.",
+        "kind": "Product information",
+        "published": "2025-03"
+      },
+      "P03": {
+        "organization": "WHO prequalification / Sanofi",
+        "title": "bOPV assessment report (example)",
+        "url": "https://extranet.who.int/prequal/sites/default/files/vwa_vaccine/PQV_247_%20bOPV13_20d_SP_VPASR.pdf",
+        "evidence": "Immunodeficiency/household precautions and vomiting handling.",
+        "kind": "Product information",
+        "published": "2016-06-09"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W11": {
+        "organization": "WHO",
+        "title": "Poliomyelitis vaccine Q&A",
+        "url": "https://www.who.int/news-room/questions-and-answers/item/poliomyelitis",
+        "evidence": "OPV gut immunity, IPV protection and rare OPV paralysis.",
+        "kind": "Public health guidance",
+        "published": "2025-04-08"
+      },
+      "W12": {
+        "organization": "WHO",
+        "title": "Polio vaccine position paper (2022; update noted 2025)",
+        "url": "https://www.who.int/publications/i/item/who-wer9725-277-300",
+        "evidence": "Global poliovirus vaccine recommendations.",
+        "kind": "Public health guidance",
+        "published": "2022-06-24"
+      },
+      "poliomyelitis": {
+        "organization": "WHO",
+        "title": "Poliomyelitis",
+        "kind": "Disease overview",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/poliomyelitis",
+        "evidence": "Transmission, symptoms and complications",
+        "published": "2025-04-02"
+      }
+    }
+  }
+}

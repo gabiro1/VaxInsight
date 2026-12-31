@@ -5,6 +5,8 @@ client = TestClient(app)
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "options", "head"}
 
 EXPECTED_OPERATIONS = {
+    "/api/v1/vaxinfo/articles": {"get"},
+    "/api/v1/vaxinfo/articles/{slug}": {"get"},
     "/api/v1/lifecycle": {"get", "put"},
     "/api/v1/feedback/{idea_id}": {"patch"},
     "/api/v1/feedback/{idea_id}/vote": {"post"},
@@ -162,6 +164,8 @@ EXPECTED_TAGS = {
     "/api/v1/admin/faqs/{faq_id}": "FAQs",
     "/api/v1/review/faqs/{faq_id}/approve": "FAQs",
     "/api/v1/admin/faqs/{faq_id}/{decision}": "FAQs",
+    "/api/v1/vaxinfo/articles": "Vaccine Content",
+    "/api/v1/vaxinfo/articles/{slug}": "Vaccine Content",
     "/api/v1/vaxinfo/knowledge": "Vaccine Content",
     "/api/v1/human-questions": "Private human questions",
     "/api/v1/guest-human-questions": "Private human questions",
@@ -286,6 +290,8 @@ EXPECTED_RESPONSES = {
     ("/api/v1/admin/faqs/{faq_id}", "put"): {"200", "422"},
     ("/api/v1/review/faqs/{faq_id}/approve", "post"): {"200", "422"},
     ("/api/v1/admin/faqs/{faq_id}/{decision}", "post"): {"200", "422"},
+    ("/api/v1/vaxinfo/articles", "get"): {"200", "422"},
+    ("/api/v1/vaxinfo/articles/{slug}", "get"): {"200", "404", "422"},
     ("/api/v1/vaxinfo/knowledge", "get"): {"200", "422"},
     ("/api/v1/human-questions", "post"): {"201", "422"},
     ("/api/v1/guest-human-questions", "post"): {"201", "422"},

@@ -1,6 +1,7 @@
+import { RevealScreen } from "../components/FeedbackMotion";
+import { FullScreenLoader } from "../components/StateView";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { api } from "../api/client";
 import { AdminAccessDenied, AdminCard, AdminHeader } from "../components/AdminComponents";
@@ -45,10 +46,10 @@ export function AdminRoleDetailScreen({ navigation, route }) {
 
   if (!isAdmin) return <AdminAccessDenied navigation={navigation} />;
   if (!role) return <InvalidRouteState navigation={navigation} title={t.roleDetails} />;
-  if (loading && !data) return <ActivityIndicator color={colors.orange} style={styles.loader} />;
+  if (loading && !data) return <FullScreenLoader variant="detail" label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <AdminHeader description={t.roleDetails} navigation={navigation} title={roleLabel(data?.role || role, t)} />
         {error && !data ? <ErrorState actionLabel={t.retry} description={error} onRetry={load} title={t.genericError} /> : null}
@@ -67,13 +68,12 @@ export function AdminRoleDetailScreen({ navigation, route }) {
           </AdminCard>
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
 const createStyles = (colors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  loader: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   list: { marginTop: spacing.md, gap: spacing.xs },
   row: { minHeight: 46, paddingVertical: spacing.xs, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.divider },

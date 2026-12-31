@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
@@ -43,51 +43,60 @@ export function LanguageSelector({ inverse = false }) {
       </Pressable>
 
       {open ? (
-        <View accessibilityViewIsModal style={styles.dropdown}>
-          <AppText accessibilityRole="header" variant="section" style={styles.dropdownTitle}>
-            {t.languageSwitchLabel}
-          </AppText>
-          <View style={styles.options}>
-            {languageOptions.map((option) => {
-              const selected = option.code === language;
-              return (
-                <Pressable
-                  accessibilityRole="radio"
-                  accessibilityLabel={translations[option.code].languageName}
-                  accessibilityState={{ selected }}
-                  key={option.code}
-                  onPress={() => {
-                    setLanguage(option.code);
-                    setOpen(false);
-                  }}
-                  style={({ pressed }) => [
-                    styles.option,
-                    selected && styles.selectedOption,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <View style={styles.optionStart}>
-                    <AppText style={styles.flag}>{option.flag}</AppText>
-                    <AppText style={styles.optionLabel}>{translations[option.code].languageName}</AppText>
-                  </View>
-                  <Ionicons
-                    color={selected ? colors.primaryAccent : colors.mutedText}
-                    name={selected ? "checkmark-circle" : "ellipse-outline"}
-                    size={22}
-                  />
-                </Pressable>
-              );
-            })}
+        <Modal transparent visible onRequestClose={() => setOpen(false)}>
+          <View style={styles.overlay}>
+            <Pressable
+              accessible={false}
+              onPress={() => setOpen(false)}
+              style={StyleSheet.absoluteFill}
+            />
+            <View accessibilityViewIsModal style={styles.dropdown}>
+              <AppText accessibilityRole="header" variant="section" style={styles.dropdownTitle}>
+                {t.languageSwitchLabel}
+              </AppText>
+              <ScrollView contentContainerStyle={styles.options}>
+                {languageOptions.map((option) => {
+                  const selected = option.code === language;
+                  return (
+                    <Pressable
+                      accessibilityRole="radio"
+                      accessibilityLabel={translations[option.code].languageName}
+                      accessibilityState={{ selected }}
+                      key={option.code}
+                      onPress={() => {
+                        setLanguage(option.code);
+                        setOpen(false);
+                      }}
+                      style={({ pressed }) => [
+                        styles.option,
+                        selected && styles.selectedOption,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <View style={styles.optionStart}>
+                        <AppText style={styles.flag}>{option.flag}</AppText>
+                        <AppText style={styles.optionLabel}>{translations[option.code].languageName}</AppText>
+                      </View>
+                      <Ionicons
+                        color={selected ? colors.accentText : colors.mutedText}
+                        name={selected ? "checkmark-circle" : "ellipse-outline"}
+                        size={22}
+                      />
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.cancel}
+                onPress={() => setOpen(false)}
+                style={({ pressed }) => [styles.cancelButton, pressed && styles.pressed]}
+              >
+                <AppText style={styles.cancelLabel}>{t.cancel}</AppText>
+              </Pressable>
+            </View>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.cancel}
-            onPress={() => setOpen(false)}
-            style={({ pressed }) => [styles.cancelButton, pressed && styles.pressed]}
-          >
-            <AppText style={styles.cancelLabel}>{t.cancel}</AppText>
-          </Pressable>
-        </View>
+        </Modal>
       ) : null}
     </View>
   );
@@ -96,7 +105,7 @@ export function LanguageSelector({ inverse = false }) {
 const createStyles = (colors, inverse) => StyleSheet.create({
   anchor: { position: "relative", zIndex: 20 },
   container: {
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: spacing.sm,
     borderRadius: radii.pill,
     borderWidth: 1,
@@ -110,11 +119,17 @@ const createStyles = (colors, inverse) => StyleSheet.create({
     fontSize: 12,
     letterSpacing: 0.4,
   },
+  overlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: spacing.lg,
+    backgroundColor: colors.overlay,
+  },
   dropdown: {
-    position: "absolute",
-    top: 50,
-    right: 0,
-    width: 246,
+    width: "100%",
+    maxWidth: 400,
+    maxHeight: "100%",
     padding: spacing.lg,
     borderRadius: radii.md,
     backgroundColor: colors.elevatedSurface,
@@ -142,14 +157,15 @@ const createStyles = (colors, inverse) => StyleSheet.create({
   optionStart: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flex: 1 },
   flag: { fontSize: 20, lineHeight: 24 },
   selectedOption: {
-    borderColor: colors.primaryAccent,
-    backgroundColor: colors.accentBackground,
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.surfaceSecondary,
   },
   optionLabel: {
+    flexShrink: 1,
     color: colors.primaryText,
     fontFamily: typography.family.bodySemibold,
   },
-  cancelButton: { alignSelf: "flex-end", marginTop: spacing.md, minHeight: 44, justifyContent: "center" },
-  cancelLabel: { color: colors.primaryAccent, fontFamily: typography.family.bodySemibold },
+  cancelButton: { alignSelf: "flex-end", marginTop: spacing.md, minHeight: 48, justifyContent: "center" },
+  cancelLabel: { color: colors.accentText, fontFamily: typography.family.bodySemibold },
   pressed: { opacity: 0.72 },
 });

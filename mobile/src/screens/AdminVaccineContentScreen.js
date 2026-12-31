@@ -1,3 +1,4 @@
+import { Skeleton } from "../components/Skeleton";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -50,20 +51,34 @@ export function AdminVaccineContentScreen({ navigation }) {
     setLoading(true);
     setError("");
     try {
-      const result = await authenticatedRequest((token) =>
-        api.listAdminVaccineContent(token, { language: form.language }),
-      );
+      const result = await authenticatedRequest((token) => api.listAdminVaccineContent(token));
       setItems(Array.isArray(result) ? result : []);
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
     } finally {
       setLoading(false);
     }
-  }, [authenticatedRequest, canManageContent, form.language, t]);
+  }, [authenticatedRequest, canManageContent, t]);
 
   useEffect(() => {
     loadManagedContent();
   }, [loadManagedContent]);
+
+  const importDrafts = async () => {
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await authenticatedRequest((token) => api.importArticleDrafts(token));
+      const count = Array.isArray(result) ? result.length : 0;
+      setNotice(count ? `Imported ${count} article draft${count === 1 ? "" : "s"}.` : "Article drafts are already in the registry.");
+      await loadManagedContent();
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, t));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const updateField = (name, value) => {
     setForm((current) => ({ ...current, [name]: value }));
@@ -189,7 +204,7 @@ export function AdminVaccineContentScreen({ navigation }) {
 
           <AdminCard>
             <View style={styles.formHeading}>
-              <View style={styles.iconCircle}><Ionicons color={colors.orange} name="shield-checkmark-outline" size={23} /></View>
+              <View style={styles.iconCircle}><Ionicons color={colors.secondaryText} name="shield-checkmark-outline" size={23} /></View>
               <View style={styles.formCopy}>
                 <AppText variant="card">{t.adminManageContent}</AppText>
                 <AppText style={styles.helper}>{t.contentApprovalNote}</AppText>
@@ -212,6 +227,7 @@ export function AdminVaccineContentScreen({ navigation }) {
             <View style={styles.chipWrap}>
               <ChoiceChip label="Kinyarwanda" onPress={() => updateField("language", "rw")} selected={form.language === "rw"} />
               <ChoiceChip label="English" onPress={() => updateField("language", "en")} selected={form.language === "en"} />
+              <ChoiceChip label="Fran?ais" onPress={() => updateField("language", "fr")} selected={form.language === "fr"} />
             </View>
             <InputField label={t.contentCategory} onChangeText={(value) => updateField("category", value)} value={form.category} />
             <InputField label={t.contentTitle} onChangeText={(value) => updateField("title", value)} value={form.title} />
@@ -227,28 +243,32 @@ export function AdminVaccineContentScreen({ navigation }) {
           </AdminCard>
 
           <View style={styles.publishedSection}>
-            <AppText variant="section">{t.adminManageContent}</AppText>
+            <View style={{ gap: spacing.sm }}>
+              <AppText variant="section">{t.adminManageContent}</AppText>
+              <SecondaryButton label="Import article drafts" loading={saving && !editingId && !form.title} onPress={importDrafts} />
+            </View>
             {error && !items.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={loadManagedContent} title={t.genericError} /> : null}
+            {loading && !items.length ? <Skeleton label={t.loading} /> : null}
             {!loading && !error && !items.length ? <AppText style={styles.helper}>{t.noManagedContent}</AppText> : null}
             {items.map((item) => (
               <View key={item.id} style={styles.contentCard}>
                 <View style={styles.contentTop}>
-                  <View style={styles.contentIcon}><Ionicons color={colors.orange} name="newspaper-outline" size={20} /></View>
+                  <View style={styles.contentIcon}><Ionicons color={colors.secondaryText} name="newspaper-outline" size={20} /></View>
                   <View style={styles.contentCopy}>
                     <AppText variant="card">{item.title}</AppText>
-                    <AppText style={styles.meta}>{item.category} · {item.status === "published" ? formatDate(item.published_at, language) : t.draft}</AppText>
+                    <AppText style={styles.meta}>{item.language?.toUpperCase()} ? {item.category} ? v{item.version} ? {item.status === "published" ? formatDate(item.published_at, language) : t.draft}</AppText>
                   </View>
                   <StatusPill label={item.status === "published" ? t.published : t.draft} tone={item.status === "published" ? "success" : "warning"} />
                 </View>
                 <AppText style={styles.summary}>{item.summary}</AppText>
-                <AppText style={styles.meta}>{item.source?.name} · {item.source?.authority}</AppText>
+                <AppText style={styles.meta}>{item.source?.name}, {item.source?.authority}</AppText>
                 <View style={styles.contentActions}>
                   <Pressable accessibilityRole="button" onPress={() => editContent(item)} style={styles.actionButton}>
-                    <Ionicons color={colors.orange} name="create-outline" size={18} />
+                    <Ionicons color={colors.secondaryText} name="create-outline" size={18} />
                     <AppText style={styles.actionLabel}>{t.adminEditContent}</AppText>
                   </Pressable>
                   <Pressable accessibilityRole="button" onPress={() => confirmDelete(item)} style={styles.actionButton}>
-                    <Ionicons color={colors.danger || colors.orange} name="trash-outline" size={18} />
+                    <Ionicons color={colors.error} name="trash-outline" size={18} />
                     <AppText style={styles.actionLabel}>{t.adminDeleteContent}</AppText>
                   </Pressable>
                 </View>
@@ -266,20 +286,20 @@ const createStyles = (colors) => StyleSheet.create({
   flex: { flex: 1 },
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.xxl, gap: spacing.lg },
   formHeading: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginBottom: spacing.md },
-  iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
+  iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   formCopy: { flex: 1, gap: spacing.xs },
   helper: { color: colors.secondaryText, lineHeight: 20 },
-  editingLabel: { color: colors.orange, fontFamily: typography.family.bodySemibold },
+  editingLabel: { color: colors.secondaryText, fontFamily: typography.family.bodySemibold },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   bodyField: { minHeight: 230 },
   publishedSection: { gap: spacing.md },
   contentCard: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, gap: spacing.md, ...getShadows(colors).card },
   contentTop: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
-  contentIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeLight },
+  contentIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   contentCopy: { flex: 1, gap: spacing.xxs },
   summary: { color: colors.secondaryText, lineHeight: 21 },
   meta: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   contentActions: { flexDirection: "row", gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
   actionButton: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
-  actionLabel: { color: colors.orange, fontFamily: typography.family.bodySemibold },
+  actionLabel: { color: colors.accentText, fontFamily: typography.family.bodySemibold },
 });

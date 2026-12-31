@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../config";
+import { emitToastEvent } from "../utils/toastEvents";
 
 export class ApiError extends Error {
   constructor(message, status, detail) {
@@ -71,13 +72,25 @@ async function executeRequest(path, options = {}) {
 
     if (!response.ok) {
       const detail = payload?.detail;
-      throw new ApiError(normalizeDetail(detail), response.status, detail);
+      const apiError = new ApiError(normalizeDetail(detail), response.status, detail);
+      if (!options.silent) emitToastEvent({ type: "api:error", error: apiError });
+      throw apiError;
+    }
+
+    if (!options.silent && (options.method || "GET") !== "GET") {
+      emitToastEvent({
+        type: "api:success",
+        method: (options.method || "GET").toUpperCase(),
+        path,
+      });
     }
 
     return payload;
   } catch (error) {
     if (error?.name === "AbortError") {
-      throw new ApiError("Request timed out", 408);
+      const timeoutError = new ApiError("Request timed out", 408);
+      if (!options.silent) emitToastEvent({ type: "api:error", error: timeoutError });
+      throw timeoutError;
     }
     if (error instanceof ApiError) throw error;
 
@@ -89,6 +102,7 @@ async function executeRequest(path, options = {}) {
     );
     networkError.code = "NETWORK_ERROR";
     networkError.cause = error;
+    if (!options.silent) emitToastEvent({ type: "api:error", error: networkError });
     throw networkError;
   } finally {
     if (timeout) clearTimeout(timeout);
@@ -143,7 +157,7 @@ export const api = {
   submitIdea: (token,body) => request("/feedback", {token,body,method:"POST"}),
   vote: (token,id) => request("/feedback/" + id + "/vote", {token,method:"POST"}),
   moderateIdea: (token,id,status) => request("/feedback/" + id, {token,method:"PATCH",body:{status}}),
-  countUsage: event => request("/metrics/events", {method:"POST", body:{consent:true,event}}),
+  countUsage: event => request("/metrics/events", {method:"POST", body:{consent:true,event}, silent:true}),
   usageSummary: token => request("/metrics/events", {token}),
   faqList: (locale, scope="public", token) => request((scope==="public" ? "/faqs" : scope==="review" ? "/review/faqs" : "/admin/faqs")+"?locale="+encodeURIComponent(locale),{token}),
   faqSave: (token, id, body) => request(id ? `/admin/faqs/${id}` : "/admin/faqs",{token,method:id?"PUT":"POST",body}),
@@ -200,6 +214,7 @@ export const api = {
     request("/auth/refresh", {
       method: "POST",
       body: { refresh_token: refreshToken },
+      silent: true,
     }),
   listSessions: token => request("/auth/sessions", { token }),
   revokeSession: (token, id) =>
@@ -275,8 +290,17 @@ export const api = {
     request(`/admin/vaccine-content/${contentId}`, { method: "PUT", body, token }),
   deleteVaccineContent: (token, contentId) =>
     request(`/admin/vaccine-content/${contentId}`, { method: "DELETE", token }),
+  importArticleDrafts: (token) =>
+    request("/admin/vaccine-content/import-articles", { method: "POST", token }),
   listVaccineContent: (params) =>
     request(withQuery("/vaccine-content", params)),
+  ...(typeof __DEV__ !== "undefined" && __DEV__ ? {
+    previewArticles: code => request("/development/article-preview", {
+      method: "POST", headers: { "X-Preview-Code": code }, silent: true,
+    }),
+  } : {}),
+  listArticles: (language) => request(withQuery("/vaxinfo/articles", { language })),
+  getArticle: (slug, language) => request(withQuery(`/vaxinfo/articles/${encodeURIComponent(slug)}`, { language })),
   listVaxInfoKnowledge: (params) =>
     knowledge(withQuery("/vaxinfo/knowledge", params)),
   getVaccineContent: (contentId) =>

@@ -11,8 +11,9 @@ import {
 } from "react";
 import { Platform } from "react-native";
 
+import { createBiometricVault } from "../utils/biometricVault";
 import { endAllSessions } from "../utils/endAllSessions";
-import { api } from "../api/client";
+import { api, clearPreferences } from "../api/client";
 import { notificationDeviceStorageKey } from "../utils/notificationDevice";
 import { formatErrorForLog } from "../utils/errors";
 
@@ -20,6 +21,7 @@ const ACCESS_TOKEN_KEY = "VaxInfo.access_token";
 const REFRESH_TOKEN_KEY = "VaxInfo.refresh_token";
 const PENDING_EMAIL_VERIFICATION_KEY = "VaxInfo.pending_email_verification";
 
+const deviceHeaders = Platform.OS === "web" ? undefined : { "X-VaxInfo-Platform": Platform.OS };
 const AuthContext = createContext(null);
 
 // SecureStore has no browser implementation, so Expo web uses its local storage adapter.
@@ -32,7 +34,16 @@ const authStorage =
       }
     : SecureStore;
 
-async function clearStoredTokens() {
+async function storeStandardTokens(tokens) {
+  await Promise.all([
+    authStorage.setItemAsync(ACCESS_TOKEN_KEY, tokens.access_token),
+    tokens.refresh_token
+      ? authStorage.setItemAsync(REFRESH_TOKEN_KEY, tokens.refresh_token)
+      : Promise.resolve(),
+  ]);
+}
+
+async function clearPlainTokens() {
   await Promise.all([
     authStorage.deleteItemAsync(ACCESS_TOKEN_KEY),
     authStorage.deleteItemAsync(REFRESH_TOKEN_KEY),
@@ -72,6 +83,7 @@ async function clearRegisteredNotificationDevice(currentSession) {
 }
 
 export function AuthProvider({ children }) {
+  const [signedOut, setSignedOut] = useState(null);
   const [session, setSession] = useState(null);
   const [ready, setReady] = useState(false);
   const [initializationError, setInitializationError] = useState(null);
@@ -80,12 +92,16 @@ export function AuthProvider({ children }) {
   const [pendingEmailVerification, setPendingEmailVerification] =
     useState(null);
   const [pendingAuthDestination, setPendingAuthDestination] = useState(null);
+  const vault = useMemo(createBiometricVault, []);
+  const [lockGeneration, setLockGeneration] = useState(0);
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
   const sessionRef = useRef(null);
   const refreshPromiseRef = useRef(null);
   const sessionVersionRef = useRef(0);
 
   const setActiveSession = useCallback((nextSession) => {
     sessionVersionRef.current += 1;
+    clearPreferences();
     sessionRef.current = nextSession;
     setSession(nextSession);
   }, []);
@@ -99,14 +115,15 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const clearStoredTokens = useCallback(async () => {
+    await Promise.all([clearPlainTokens(), vault.clear()]);
+    setBiometricEnabled(false);
+  }, [vault]);
+
   const storeTokens = useCallback(async (tokens) => {
-    await Promise.all([
-      authStorage.setItemAsync(ACCESS_TOKEN_KEY, tokens.access_token),
-      tokens.refresh_token
-        ? authStorage.setItemAsync(REFRESH_TOKEN_KEY, tokens.refresh_token)
-        : Promise.resolve(),
-    ]);
-  }, []);
+    if (vault.unlocked()) return vault.save(tokens);
+    return storeStandardTokens(tokens);
+  }, [vault]);
 
   const loadProfile = useCallback(
     async (accessToken, refreshToken) => {
@@ -130,9 +147,19 @@ export function AuthProvider({ children }) {
 
   const establishSession = useCallback(
     async (tokens) => {
-      await storeTokens(tokens);
       try {
-        const user = await api.getMe(tokens.access_token);
+        // Wait for storage to settle before clearing credentials on either failure.
+        const [stored, profile] = await Promise.allSettled([
+          storeTokens(tokens), api.getMe(tokens.access_token),
+        ]);
+        if (stored.status === "rejected") throw stored.reason;
+        if (profile.status === "rejected") throw profile.reason;
+        // A successful password login replaces any locked account on this phone.
+        if (biometricEnabled) {
+          await vault.clear();
+          setBiometricEnabled(false);
+        }
+        const user = profile.value;
         setActiveSession({
           accessToken: tokens.access_token,
           refreshToken: tokens.refresh_token,
@@ -146,7 +173,7 @@ export function AuthProvider({ children }) {
         throw error;
       }
     },
-    [persistPendingEmailVerification, setActiveSession, storeTokens],
+    [biometricEnabled, clearStoredTokens, persistPendingEmailVerification, setActiveSession, storeTokens, vault],
   );
 
   useEffect(() => {
@@ -157,8 +184,13 @@ export function AuthProvider({ children }) {
       authStorage.getItemAsync(ACCESS_TOKEN_KEY),
       authStorage.getItemAsync(REFRESH_TOKEN_KEY),
       authStorage.getItemAsync(PENDING_EMAIL_VERIFICATION_KEY),
+      vault.hasSession(),
     ])
-      .then(async ([accessToken, refreshToken, pendingEmail]) => {
+      .then(async ([accessToken, refreshToken, pendingEmail, locked]) => {
+        if (locked) {
+          if (active) setBiometricEnabled(true);
+          return;
+        }
         if (!accessToken) {
           if (active && pendingEmail) setPendingEmailVerification(pendingEmail);
           return;
@@ -197,14 +229,95 @@ export function AuthProvider({ children }) {
     };
   }, [
     initializationAttempt,
+    clearStoredTokens,
+    vault,
     loadProfile,
     persistPendingEmailVerification,
     setActiveSession,
   ]);
 
+  const lockSession = useCallback(() => {
+    if (!vault.unlocked() || refreshPromiseRef.current) return false;
+    vault.lock();
+    setLockGeneration(value => value + 1);
+    setPendingAuthDestination(null);
+    setActiveSession(null);
+    return true;
+  }, [setActiveSession, vault]);
+
+  const probeBiometrics = useCallback(async (prompt) => {
+    return vault.probe(prompt);
+  }, [vault]);
+
+  const configureBiometrics = useCallback(async (enable, prompt) => {
+    if (refreshPromiseRef.current) await refreshPromiseRef.current;
+    const current = sessionRef.current;
+    if (!current?.refreshToken) throw new Error("No active session");
+    const tokens = { access_token: current.accessToken, refresh_token: current.refreshToken };
+    if (enable) {
+      if (!(await vault.enable(tokens, prompt))) return false;
+      if (current !== sessionRef.current) {
+        await vault.clear();
+        throw new Error("Session changed");
+      }
+      try {
+        await clearPlainTokens();
+      } catch (error) {
+        await vault.clear();
+        throw error;
+      }
+    } else {
+      // Require the enrolled user to authorize removing the lock.
+      if (!(await vault.open(prompt))) return false;
+      if (current !== sessionRef.current) throw new Error("Session changed");
+      await storeStandardTokens(tokens);
+      await vault.clear();
+    }
+    setBiometricEnabled(enable);
+    return true;
+  }, [vault]);
+
+  const unlockSession = useCallback(async (prompt) => {
+    if (sessionRef.current || !biometricEnabled) return false;
+    try {
+      let tokens = await vault.open(prompt);
+      if (!tokens) {
+        await clearStoredTokens();
+        return false;
+      }
+      if (tokens.grant) {
+        tokens = await api.biometricLogin(tokens.grant, deviceHeaders);
+        // Persist the new pair before loading the profile. The grant cannot be replayed.
+        await vault.save(tokens);
+      }
+      const restored = await loadProfile(tokens.access_token, tokens.refresh_token);
+      setActiveSession(restored);
+      setSessionExpired(false);
+      return true;
+    } catch (error) {
+      vault.lock();
+      if (error.status === 401) {
+        await clearStoredTokens();
+        return false;
+      }
+      throw error;
+    }
+  }, [biometricEnabled, clearStoredTokens, loadProfile, setActiveSession, vault]);
+
   const signIn = useCallback(
     async (credentials) => {
-      const tokens = await api.login(credentials);
+      const tokens = await api.login(credentials, deviceHeaders);
+      await establishSession(tokens);
+    },
+    [establishSession],
+  );
+
+  const signInWithCode = useCallback(
+    async ({ email, code }) => {
+      const tokens = await api.loginWithCode(
+        { email: email.trim().toLowerCase(), code: code.trim() },
+        deviceHeaders,
+      );
       await establishSession(tokens);
     },
     [establishSession],
@@ -238,7 +351,7 @@ export function AuthProvider({ children }) {
 
   const verifyEmail = useCallback(
     async (details) => {
-      const tokens = await api.verifyEmail(details);
+      const tokens = await api.verifyEmail(details, deviceHeaders);
       await establishSession(tokens);
     },
     [establishSession],
@@ -315,7 +428,7 @@ export function AuthProvider({ children }) {
 
   const acceptInvitation = useCallback(
     async (details) => {
-      const tokens = await api.acceptInvitation(details);
+      const tokens = await api.acceptInvitation(details, deviceHeaders);
       await establishSession(tokens);
     },
     [establishSession],
@@ -365,9 +478,9 @@ export function AuthProvider({ children }) {
     [authenticatedRequest, persistPendingEmailVerification, setActiveSession],
   );
 
-  const deleteAccount = useCallback(async () => {
+  const deleteAccount = useCallback(async (currentPassword) => {
     const result = await authenticatedRequest((token) =>
-      api.deleteAccount(token),
+      api.deleteAccount(token, currentPassword),
     );
     await clearStoredTokens();
     setActiveSession(null);
@@ -384,18 +497,52 @@ export function AuthProvider({ children }) {
     await persistPendingEmailVerification(null);
   }, [persistPendingEmailVerification, setActiveSession]);
 
+  const revokeSession = useCallback(async id => {
+    const owner = sessionRef.current?.user?.id;
+    const result = await authenticatedRequest(token => api.revokeSession(token, id));
+    if (result.current && sessionRef.current?.user?.id === owner) {
+      await AsyncStorage.removeItem(notificationDeviceStorageKey(owner)).catch(() => {});
+      if (sessionRef.current?.user?.id === owner) {
+        await finishSignOut();
+        setSignedOut("current");
+      }
+    }
+    return result;
+  }, [authenticatedRequest, finishSignOut]);
+
   const signOutAll = useCallback(async () => {
     const owner = sessionRef.current?.user?.id;
     await endAllSessions(() => authenticatedRequest(token => api.logoutAll(token)), async () => {
       if (sessionRef.current?.user?.id !== owner) return;
-      await clearRegisteredNotificationDevice(sessionRef.current);
-      if (sessionRef.current?.user?.id === owner) await finishSignOut();
+      await AsyncStorage.removeItem(notificationDeviceStorageKey(owner)).catch(() => {});
+      if (sessionRef.current?.user?.id === owner) {
+        await finishSignOut();
+        setSignedOut("all");
+      }
     });
   }, [authenticatedRequest, finishSignOut]);
 
   const signOut = useCallback(async () => {
     const currentSession = sessionRef.current;
     await clearRegisteredNotificationDevice(currentSession);
+    if (biometricEnabled && vault.unlocked() && currentSession?.refreshToken) {
+      try {
+        const result = await authenticatedRequest(token =>
+          api.biometricLogout(sessionRef.current.refreshToken, token));
+        if (!result?.grant) throw new Error("Missing biometric credential");
+        await vault.save({ grant: result.grant });
+        vault.lock();
+        setLockGeneration(value => value + 1);
+        setActiveSession(null);
+        setSessionExpired(false);
+        setPendingAuthDestination(null);
+        setSignedOut("current");
+        return;
+      } catch {
+        // A failed exchange must never leave the old token pair available for unlock.
+        setSignedOut("passwordRequired");
+      }
+    }
     if (currentSession?.refreshToken && currentSession?.accessToken) {
       try {
         await api.logout(
@@ -410,10 +557,18 @@ export function AuthProvider({ children }) {
       }
     }
     await finishSignOut();
-  }, [finishSignOut]);
+  }, [authenticatedRequest, biometricEnabled, finishSignOut, setActiveSession, vault]);
 
   const value = useMemo(
     () => ({
+      lockGeneration,
+      biometricEnabled,
+      configureBiometrics,
+      lockSession,
+      unlockSession,
+      probeBiometrics,
+      signedOut,
+      setSignedOut,
       session,
       user: session?.user || null,
       isAdministrator: session?.user?.role === "administrator",
@@ -428,6 +583,7 @@ export function AuthProvider({ children }) {
       clearPendingAuthentication,
       consumePendingAuthentication,
       signIn,
+      signInWithCode,
       register,
       verifyEmail,
       acceptInvitation,
@@ -435,6 +591,7 @@ export function AuthProvider({ children }) {
       changePassword,
       updateProfile,
       deleteAccount,
+      revokeSession,
       signOutAll,
       signOut,
     }),
@@ -453,9 +610,19 @@ export function AuthProvider({ children }) {
       refreshProfile,
       register,
       retryInitialization,
+      lockGeneration,
+      biometricEnabled,
+      configureBiometrics,
+      lockSession,
+      unlockSession,
+      probeBiometrics,
+      signedOut,
+      setSignedOut,
       session,
       sessionExpired,
       signIn,
+      signInWithCode,
+      revokeSession,
       signOutAll,
       signOut,
       updateProfile,

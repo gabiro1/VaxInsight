@@ -1,0 +1,24 @@
+{
+  "title": "Welcome",
+  "bodyTextSample": "VaxInfo\nEAR-VU\n\n🇷🇼 RW\n\nUbuzima mu\nmucyo.\nUbusobanuro bushingiye ku bimenyetso n'ubwumvikane bwa AI ku ntoki zawe.\nTangira\n\n\nKanda ukomeze",
+  "leafTextsCount": 12,
+  "blueElCount": 0,
+  "clickablesCount": 2,
+  "clickables": [
+    {
+      "label": "Hindura ururimi. Kinyarwanda",
+      "w": 110,
+      "h": 44,
+      "text": "🇷🇼 RW"
+    },
+    {
+      "label": "Kanda ukomeze",
+      "w": 106,
+      "h": 24,
+      "text": "Kanda ukomeze"
+    }
+  ],
+  "localStorageKeys": [
+    "VaxInfo.language"
+  ]
+}

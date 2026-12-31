@@ -28,7 +28,7 @@ class HumanQuestions(unittest.TestCase):
 
         engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
         self.addCleanup(engine.dispose)
-        tables = ["users", "vaccine_questions", "question_analyses", "professional_responses", "audit_events"]
+        tables = ["users", "vaccine_questions", "question_analyses", "question_review_notes", "professional_responses", "audit_events"]
         Base.metadata.create_all(engine, tables=[Base.metadata.tables[t] for t in tables])
         db = Session(engine)
         self.addCleanup(db.close)

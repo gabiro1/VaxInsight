@@ -886,3 +886,141 @@ def test_login_rate_limit_expires_without_suspending_account(monkeypatch):
 
         db.commit()
         db.close()
+
+
+@pytest.mark.integration
+def test_device_management():
+    base = "/api/v1/auth"
+    url = base + "/sessions"
+    ids = [uuid4(), uuid4()]
+    password = "StrongPassword123!"
+
+    def headers(tokens):
+        return {"Authorization": "Bearer " + tokens["access_token"]}
+
+    def refresh(tokens):
+        return client.post(base + "/refresh", json={"refresh_token": tokens["refresh_token"]})
+
+    with SessionLocal() as db:
+        try:
+            users = [User(id=uid, email=f"device-{uid}@example.com",
+                          hashed_password=hash_password(password), is_active=True,
+                          role=UserRole.CHW.value, status=AccountStatus.ACTIVE.value,
+                          email_verified_at=datetime.now(UTC)) for uid in ids]
+            db.add_all(users)
+            db.commit()
+            first = client.post(base + "/login", json={"email": users[0].email, "password": password},
+                                headers={"X-VaxInfo-Platform": "android"}).json()
+            second = issue_tokens(db, users[0], device=("computer", "Linux", "Firefox")).model_dump()
+            other = issue_tokens(db, users[1]).model_dump()
+            a, b, c = map(headers, [first, second, other])
+            assert client.get(url).status_code == 401
+            result = client.get(url, headers=a)
+            assert result.headers["cache-control"] == "no-store"
+            current, remote = result.json()
+            assert current["current"] and not remote["current"]
+            assert current["operating_system"] == "Android"
+            from app.core.tokens import create_access_token
+
+            legacy = create_access_token(str(ids[0]))
+            assert client.get(url, headers={"Authorization": f"Bearer {legacy}"}).status_code == 401
+            forged_owner = create_access_token(str(ids[1]), session_id=current["id"])
+            assert client.get(url, headers={"Authorization": f"Bearer {forged_owner}"}).status_code == 401
+            stale = db.query(RefreshSession).filter_by(token_hash=hash_opaque_token(first["refresh_token"])).one()
+            old = datetime.now(UTC) - timedelta(hours=1)
+            stale.last_used_at = old
+            db.commit()
+            activity = client.get(url, headers=a).json()[0]["last_active"]
+            assert datetime.fromisoformat(activity) > old
+            assert set(current) == {"id", "device_type", "operating_system", "client_name",
+                                    "current", "last_active"}
+            registration = client.post("/api/v1/notifications/devices", headers=b,
+                                       json={"token": "ExpoPushToken[remote-session]"})
+            assert registration.status_code == 201
+            target = url + "/" + remote["id"]
+            assert client.delete(target, headers=c).status_code == 404
+            assert client.delete(url + "/bad", headers=a).status_code == 422
+            assert client.delete(url + "/" + str(uuid4()), headers=a).status_code == 404
+            rotated = refresh(second).json()
+            r = headers(rotated)
+            assert client.get(url, headers=r).json()[0]["id"] == remote["id"]
+            assert client.get(url, headers=r).json()[0]["client_name"] == "Firefox"
+            assert client.delete(target, headers=a).json() == {"current": False}
+            assert client.delete("/api/v1/notifications/devices/" + registration.json()["id"],
+                                 headers=a).status_code == 404
+            for h in (b, r):
+                assert client.get(base + "/me", headers=h).status_code == 401
+            assert refresh(rotated).status_code == 401
+            assert len(client.get(url, headers=a).json()) == 1
+            expired = issue_tokens(db, users[0])
+            row = db.query(RefreshSession).filter_by(token_hash=hash_opaque_token(expired.refresh_token)).one()
+            row.expires_at = datetime.now(UTC) - timedelta(minutes=1)
+            db.commit()
+            assert client.get(url, headers=headers(expired.model_dump())).status_code == 401
+            assert len(client.get(url, headers=a).json()) == 1
+            assert client.delete(url + "/" + current["id"], headers=a).json() == {"current": True}
+            assert client.get(url, headers=a).status_code == 401
+            assert refresh(first).status_code == 401
+            pair = [issue_tokens(db, users[0]).model_dump() for _ in range(2)]
+            assert client.post(base + "/logout-all", headers=headers(pair[0])).status_code == 200
+            for tokens in pair:
+                assert client.get(url, headers=headers(tokens)).status_code == 401
+                assert refresh(tokens).status_code == 401
+            assert client.get(url, headers=c).status_code == 200
+        finally:
+            db.rollback()
+            db.execute(delete(AuditEvent).where(AuditEvent.actor_user_id.in_(ids)))
+            db.execute(delete(RefreshSession).where(RefreshSession.user_id.in_(ids)))
+            db.execute(delete(User).where(User.id.in_(ids)))
+            db.commit()
+
+
+@pytest.mark.integration
+def test_biometric_logout_replaces_session_and_global_logout_blocks_return():
+    base = "/api/v1/auth"
+    uid = uuid4()
+
+    def headers(pair):
+        return {"Authorization": "Bearer " + pair.access_token}
+
+    def leave(pair, refresh):
+        return client.post(base + "/biometric/logout", headers=headers(pair),
+                           json={"refresh_token": refresh.refresh_token})
+
+    def redeem(body):
+        return client.post(base + "/biometric/login", json=body,
+                           headers={"X-VaxInfo-Platform": "android"})
+
+    with SessionLocal() as db:
+        try:
+            user = User(id=uid, email=f"{uid}@example.com", hashed_password=hash_password("TestOnly123!"),
+                        is_active=True, role=UserRole.CHW.value, status=AccountStatus.ACTIVE.value)
+            db.add(user)
+            db.commit()
+            first = issue_tokens(db, user)
+            peer = issue_tokens(db, user)
+            assert leave(first, peer).status_code == 401
+            response = leave(first, first)
+            assert response.status_code == 200
+            assert response.headers["cache-control"] == "no-store"
+            grant = response.json()
+            assert set(grant) == {"grant"}
+            assert client.get(base + "/me", headers=headers(first)).status_code == 401
+            assert client.post(base + "/refresh", json={"refresh_token": first.refresh_token}).status_code == 401
+            assert len(client.get(base + "/sessions", headers=headers(peer)).json()) == 1
+            fresh = redeem(grant)
+            assert fresh.status_code == 200
+            assert redeem(grant).status_code == 401
+            auth = {"Authorization": "Bearer " + fresh.json()["access_token"]}
+            rows = client.get(base + "/sessions", headers=auth).json()
+            assert len(rows) == 2
+            assert any(row["current"] and row["operating_system"] == "Android" for row in rows)
+            pending = leave(peer, peer).json()
+            assert client.post(base + "/logout-all", headers=auth).status_code == 200
+            assert redeem(pending).status_code == 401
+        finally:
+            db.rollback()
+            db.execute(delete(AuditEvent).where(AuditEvent.actor_user_id == uid))
+            db.execute(delete(RefreshSession).where(RefreshSession.user_id == uid))
+            db.execute(delete(User).where(User.id == uid))
+            db.commit()

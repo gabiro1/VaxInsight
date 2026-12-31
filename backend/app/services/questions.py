@@ -3,7 +3,7 @@ from typing import Protocol
 from uuid import UUID, uuid4
 
 from fastapi import Request
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
@@ -20,12 +20,13 @@ from app.models.faq import FAQ
 from app.models.user import User
 from app.models.vaccine_content import VaccineContent, VaccineContentStatus
 from app.services.audit import add_audit_event
+from app.services.guest_alerts import attach_profile, enqueue
 from app.services.llm import (
     AllLLMProvidersFailed,
     LLMAnalysisResult,
 )
-from app.services.vaxinfo_qa import get_vaxinfo_provider
-from app.services.question_routing import is_courtesy_message
+from app.services.vaxinfo_qa import VaxInfoQuestionAnalysisProvider, get_vaxinfo_provider
+from app.services.question_routing import _COURTESY_MESSAGES, is_courtesy_message
 
 NO_ANALYSIS_PROVIDER_LIMITATIONS = (
     "An approved Phase 1 model/dataset is not configured; no AI or medical output "
@@ -120,8 +121,10 @@ def _approved_context(
     return database_context
 
 
-def _analysis_from_provider(db: Session, question: VaccineQuestion) -> QuestionAnalysis:
-    provider = get_analysis_provider()
+def _analysis_from_provider(
+    db: Session, question: VaccineQuestion, *, external_ai: bool = False
+) -> QuestionAnalysis:
+    provider = get_analysis_provider() if external_ai else VaxInfoQuestionAnalysisProvider()
     if provider is None:
         return QuestionAnalysis(
             question_id=question.id,
@@ -169,34 +172,8 @@ def _latest_analysis(db: Session, question_id: UUID) -> QuestionAnalysis | None:
     )
 
 
-def _latest_published_response(
-    db: Session,
-    question_id: UUID,
-) -> ProfessionalResponse | None:
-    return db.scalar(
-        select(ProfessionalResponse)
-        .where(
-            ProfessionalResponse.question_id == question_id,
-            ProfessionalResponse.status == ProfessionalResponseStatus.PUBLISHED.value,
-        )
-        .order_by(ProfessionalResponse.created_at.desc(), ProfessionalResponse.id.desc())
-        .limit(1)
-    )
-
-
 def _question_detail(db: Session, question: VaccineQuestion) -> QuestionDetail:
-    return QuestionDetail(
-        question=question,
-        latest_analysis=_latest_analysis(db, question.id),
-        latest_professional_response=_latest_published_response(db, question.id),
-        review_notes=list(
-            db.scalars(
-                select(QuestionReviewNote)
-                .where(QuestionReviewNote.question_id == question.id)
-                .order_by(QuestionReviewNote.created_at.asc(), QuestionReviewNote.id.asc())
-            )
-        ),
-    )
+    return _threads(db, _thread_query().where(VaccineQuestion.id == question.id))[0]
 
 
 def create_question(
@@ -207,6 +184,7 @@ def create_question(
     language: str,
     topic: str | None,
     request: Request | None = None,
+    external_ai: bool = False,
 ) -> QuestionDetail:
     """Store an authenticated or guest question and one analysis run atomically."""
 
@@ -221,9 +199,11 @@ def create_question(
         )
         db.add(question)
         db.flush()
-        analysis = _analysis_from_provider(db, question)
+        analysis = _analysis_from_provider(db, question, external_ai=external_ai)
         if actor is None:
             analysis.guest_receipt = uuid4()
+            if analysis.status == QuestionAnalysisStatus.READY.value:
+                attach_profile(db, request, "ai", question.id)
         db.add(analysis)
         question.status = QuestionStatus.AWAITING_REVIEW.value
         add_audit_event(
@@ -235,6 +215,7 @@ def create_question(
             request=request,
             details={
                 "status": question.status,
+                "ai_permission": "external_v1" if external_ai else "local_v1",
                 **({"submission_type": "guest"} if actor is None else {}),
             },
         )
@@ -246,7 +227,7 @@ def create_question(
         raise QuestionPersistenceError from error
 
 
-def list_owned_questions(db: Session, *, owner_id: UUID) -> list[VaccineQuestion]:
+def list_owned_questions(db: Session, *, owner_id: UUID, offset=0, limit=None) -> list[VaccineQuestion]:
     """List only questions asked by the authenticated account."""
 
     try:
@@ -255,6 +236,7 @@ def list_owned_questions(db: Session, *, owner_id: UUID) -> list[VaccineQuestion
                 select(VaccineQuestion)
                 .where(VaccineQuestion.asked_by_user_id == owner_id)
                 .order_by(VaccineQuestion.created_at.desc(), VaccineQuestion.id.desc())
+                .offset(offset).limit(limit)
             )
         )
     except SQLAlchemyError as error:
@@ -312,6 +294,7 @@ def request_question_analysis(
     *,
     actor: User,
     question_id: UUID,
+    external_ai: bool = False,
 ) -> QuestionAnalysis | None:
     """Append another immutable provider-bound analysis run for an owned question."""
 
@@ -328,7 +311,7 @@ def request_question_analysis(
         if question is None:
             return None
 
-        analysis = _analysis_from_provider(db, question)
+        analysis = _analysis_from_provider(db, question, external_ai=external_ai)
         db.add(analysis)
         if question.status != QuestionStatus.RESPONDED.value:
             question.status = QuestionStatus.AWAITING_REVIEW.value
@@ -338,7 +321,7 @@ def request_question_analysis(
             outcome="success",
             actor_user_id=actor.id,
             target_user_id=actor.id,
-            details={"status": analysis.status},
+            details={"status": analysis.status, "ai_permission": "external_v1" if external_ai else "local_v1"},
         )
         db.commit()
         db.refresh(analysis)
@@ -348,30 +331,61 @@ def request_question_analysis(
         raise QuestionPersistenceError from error
 
 
-def list_review_questions(db: Session) -> list[QuestionDetail]:
-    """Return the unassigned queue of questions awaiting a public response."""
-
-    try:
-        questions = list(
-            db.scalars(
-                select(VaccineQuestion)
-                .where(
-                    VaccineQuestion.mode == "legacy",
-                    VaccineQuestion.status.in_(
-                        (
-                            QuestionStatus.PENDING.value,
-                            QuestionStatus.AWAITING_REVIEW.value,
-                        )
-                    )
-                )
-                .order_by(VaccineQuestion.created_at.asc(), VaccineQuestion.id.asc())
-            )
+def _thread_query():
+    """Fetch the newest eligible children with indexed lookups in one statement."""
+    def latest(model, *criteria):
+        return (
+            select(model.id)
+            .where(model.question_id == VaccineQuestion.id, *criteria)
+            .order_by(model.created_at.desc(), model.id.desc())
+            .limit(1).correlate(VaccineQuestion).scalar_subquery()
         )
-        questions = [
-            question for question in questions
-            if not is_courtesy_message(question.content)
-        ]
-        return [_question_detail(db, question) for question in questions]
+
+    return (
+        select(VaccineQuestion, QuestionAnalysis, ProfessionalResponse, QuestionReviewNote)
+        .outerjoin(QuestionAnalysis, QuestionAnalysis.id == latest(QuestionAnalysis))
+        .outerjoin(ProfessionalResponse, ProfessionalResponse.id == latest(
+            ProfessionalResponse, ProfessionalResponse.status == ProfessionalResponseStatus.PUBLISHED.value
+        ))
+        .outerjoin(QuestionReviewNote, QuestionReviewNote.question_id == VaccineQuestion.id)
+    )
+
+
+def _threads(db, statement):
+    statement = statement.order_by(QuestionReviewNote.created_at, QuestionReviewNote.id)
+    threads = {}
+    for question, analysis, response, note in db.execute(statement):
+        if question.id not in threads:
+            threads[question.id] = QuestionDetail(question, analysis, response, [])
+        if note is not None:
+            threads[question.id].review_notes.append(note)
+    return list(threads.values())
+
+
+def _thread_page(db, filters, order, offset, limit):
+    # Page questions before joining notes so a thread never spans two pages.
+    ids = (select(VaccineQuestion.id).where(*filters).order_by(*order)
+           .offset(offset).limit(limit).correlate(None))
+    return _threads(db, _thread_query().where(VaccineQuestion.id.in_(ids)).order_by(*order))
+
+
+def list_owned_threads(db: Session, *, owner_id: UUID, offset=0, limit=None) -> list[QuestionDetail]:
+    try:
+        return _thread_page(db, [VaccineQuestion.asked_by_user_id == owner_id],
+                            [VaccineQuestion.created_at.desc(), VaccineQuestion.id.desc()], offset, limit)
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise QuestionPersistenceError from error
+
+
+def list_review_questions(db: Session, *, offset=0, limit=None) -> list[QuestionDetail]:
+    try:
+        normalized = func.lower(func.rtrim(func.ltrim(VaccineQuestion.content, " \t\r\n"), "!.?, \t\r\n"))
+        return _thread_page(db, [
+            VaccineQuestion.mode == "legacy",
+            VaccineQuestion.status.in_((QuestionStatus.PENDING.value, QuestionStatus.AWAITING_REVIEW.value)),
+            normalized.not_in(_COURTESY_MESSAGES),
+        ], [VaccineQuestion.created_at, VaccineQuestion.id], offset, limit)
     except SQLAlchemyError as error:
         db.rollback()
         raise QuestionPersistenceError from error
@@ -487,6 +501,8 @@ def add_answer_note(db: Session, *, actor: User, question_id: UUID,
             reviewer_user_id=actor.id, note=note,
         )
         db.add(entry)
+        if question.is_guest and analysis.guest_receipt:
+            enqueue(db, "ai", question.id, 1)
         add_audit_event(
             db, action="ai_answer_reviewed", outcome="success",
             actor_user_id=actor.id, target_user_id=question.asked_by_user_id,

@@ -9,6 +9,8 @@ participant text is not used as medical evidence.
 from __future__ import annotations
 
 import argparse
+import sys
+import subprocess
 import csv
 import json
 from pathlib import Path
@@ -94,9 +96,10 @@ def main() -> int:
     args = parser.parse_args()
     args.model_dir.mkdir(parents=True, exist_ok=True)
 
-    identification = pd.read_csv(args.dataset_root / "05_ML_DATASETS/vaccine_identification.csv")
-    vaccine_model, vaccine_metrics = train_classifier(identification, "Text", "Vaccine label")
-    joblib.dump(vaccine_model, args.model_dir / "vaccine_identification_pipeline.joblib")
+    subprocess.run([sys.executable, str(Path(__file__).with_name("validate_router.py")),
+                    str(args.dataset_root / "05_ML_DATASETS/vaccine_identification.csv"),
+                    str(args.model_dir)], check=True)
+    vaccine_metrics = json.loads((args.model_dir / "validation.json").read_text(encoding="utf8"))
 
     records = _read_medical_records(args.dataset_root)
     medical = pd.DataFrame(records)
@@ -112,7 +115,7 @@ def main() -> int:
     )
 
     manifest = {
-        "model_version": "vaxinfo-qa-v1",
+        "model_version": "vaxinfo-qa-v2",
         "dataset_root": str(args.dataset_root),
         "medical_records": len(records),
         "vaccine_identification": vaccine_metrics,

@@ -1,0 +1,30 @@
+{
+  "all_observed_labels": [
+    "conspiracy",
+    "country",
+    "ineffective",
+    "ingredients",
+    "mandatory",
+    "none",
+    "pharma",
+    "political",
+    "religious",
+    "rushed",
+    "side-effect",
+    "unnecessary"
+  ],
+  "model_labels": [
+    "conspiracy",
+    "country",
+    "ineffective",
+    "ingredients",
+    "mandatory",
+    "pharma",
+    "political",
+    "religious",
+    "rushed",
+    "side-effect",
+    "unnecessary"
+  ],
+  "none_sentinel": "A row with only none has all model theme columns set to zero."
+}

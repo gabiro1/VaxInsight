@@ -1,8 +1,13 @@
+import { ConsentField } from "./PolicyScreen";
+import Animated from "react-native-reanimated";
+import { receiptEntrance } from "../components/Motion";
+import { ReceiptBurst } from "../components/RiveFeedback";
+import { RevealScreen } from "../components/FeedbackMotion";
+import { guestAlertHeaders } from "../utils/guestAlertProfile";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { privateCopy } from "../utils/privateFactCheck";
 import { hasGuestReceipt, guestSubmitError } from "../utils/guestReceipt.cjs";
@@ -12,8 +17,6 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { layout, spacing } from "../theme/tokens";
-import { translations } from "../i18n/translations";
-import { ChoiceChip } from "../components/AdminComponents";
 import { AppText } from "../components/AppText";
 import { InlineNotice } from "../components/InlineNotice";
 import { InputField, MultilineField } from "../components/InputField";
@@ -30,12 +33,12 @@ export function NarrativeComposerScreen({ navigation, route }) {
   const narrativeId = route?.params?.narrativeId;
   const editing = Boolean(narrativeId);
   const [content, setContent] = useState("");
-  const [narrativeLanguage, setNarrativeLanguage] = useState(language === "rw" ? "rw" : "en");
   const [topic, setTopic] = useState("");
   const [sourceContext, setSourceContext] = useState("");
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [consented, setConsented] = useState(false);
   const [submittedNarrative, setSubmittedNarrative] = useState(null);
   const [copied, setCopied] = useState("");
 
@@ -45,7 +48,6 @@ export function NarrativeComposerScreen({ navigation, route }) {
     try {
       const narrative = await authenticatedRequest((token) => api.getNarrative(token, narrativeId));
       setContent(narrative?.content || "");
-      setNarrativeLanguage(narrative?.language || (language === "rw" ? "rw" : "en"));
       setTopic(narrative?.topic || "");
       setSourceContext(narrative?.source_context || "");
     } catch (requestError) {
@@ -53,13 +55,14 @@ export function NarrativeComposerScreen({ navigation, route }) {
     } finally {
       setLoading(false);
     }
-  }, [authenticatedRequest, language, narrativeId, t]);
+  }, [authenticatedRequest, narrativeId, t]);
 
   useEffect(() => {
     loadNarrative();
   }, [loadNarrative]);
 
   const submit = async () => {
+    if (!consented) return;
     const trimmed = content.trim();
     if (!trimmed) {
       setError(t.narrativeEmpty);
@@ -72,6 +75,7 @@ export function NarrativeComposerScreen({ navigation, route }) {
     setError("");
     setSaving(true);
     try {
+      const alertHeaders = user ? undefined : await guestAlertHeaders();
       const request = user
         ? authenticatedRequest
         : (operation) => operation(undefined);
@@ -79,16 +83,15 @@ export function NarrativeComposerScreen({ navigation, route }) {
         editing
           ? api.updateNarrative(token, narrativeId, {
             content: trimmed,
-            language: narrativeLanguage,
             topic: topic.trim() || null,
             source_context: sourceContext.trim() || null,
           })
           : api.createNarrative(token, {
             content: trimmed,
-            language: narrativeLanguage,
+            language: language === "rw" ? "rw" : "en",
             topic: topic.trim() || null,
             source_context: sourceContext.trim() || null,
-          }),
+          }, alertHeaders),
       );
       if (!user && !editing) {
         if (hasGuestReceipt(narrative)) setSubmittedNarrative(narrative);
@@ -103,11 +106,11 @@ export function NarrativeComposerScreen({ navigation, route }) {
     }
   };
 
-  if (loading) return <FullScreenLoader label={t.loading} />;
+  if (loading) return <FullScreenLoader variant="detail" label={t.loading} />;
 
   if (submittedNarrative) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.successScroll} showsVerticalScrollIndicator={false}>
           <ScreenHeader
             navigation={navigation}
@@ -116,20 +119,13 @@ export function NarrativeComposerScreen({ navigation, route }) {
             title={t.narrativeSubmittedTitle}
           />
           <View style={styles.successCard}>
-            <View style={styles.successIcon}>
+            <Animated.View entering={receiptEntrance} style={styles.successIcon}>
               <Ionicons color={colors.success} name="checkmark" size={30} />
-            </View>
+            </Animated.View>
+            <ReceiptBurst />
             <AppText style={styles.description}>{t.narrativeSubmittedDescription}</AppText>
             <View style={styles.trackingCard}>
-              <AppText variant="section">{t.trackingDetails}</AppText>
-              <AppText style={styles.trackingValue}>{submittedNarrative.reference}</AppText>
-              <SecondaryButton
-                label={copied === "reference" ? t.copied : t.copyReference}
-                onPress={async () => {
-                  await Clipboard.setStringAsync(submittedNarrative.reference);
-                  setCopied("reference");
-                }}
-              />
+              <AppText variant="section">{t.trackingCode}</AppText>
               <AppText style={styles.trackingValue}>{submittedNarrative.tracking_code}</AppText>
               <SecondaryButton
                 label={copied === "code" ? t.copied : t.copyTrackingCode}
@@ -142,19 +138,18 @@ export function NarrativeComposerScreen({ navigation, route }) {
             <PrimaryButton
               label={t.trackNarrativeAction}
               onPress={() => navigation.replace("TrackNarrative", {
-                reference: submittedNarrative.reference,
                 trackingCode: submittedNarrative.tracking_code,
               })}
             />
             <PrimaryButton label={t.home} onPress={() => navigation.navigate("Home")} />
           </View>
         </ScrollView>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <ScreenHeader
@@ -174,19 +169,6 @@ export function NarrativeComposerScreen({ navigation, route }) {
               placeholder={t.vaccineCategory}
               value={topic}
             />
-            <AppText variant="section">{t.narrativeLanguage}</AppText>
-            <View style={styles.languageChoices}>
-              <ChoiceChip
-                label={translations.rw.languageName}
-                onPress={() => setNarrativeLanguage("rw")}
-                selected={narrativeLanguage === "rw"}
-              />
-              <ChoiceChip
-                label={translations.en.languageName}
-                onPress={() => setNarrativeLanguage("en")}
-                selected={narrativeLanguage === "en"}
-              />
-            </View>
             <InputField
               label={t.sourceContext}
               maxLength={100}
@@ -209,11 +191,12 @@ export function NarrativeComposerScreen({ navigation, route }) {
               />
             ) : null}
             {error ? <InlineNotice message={error} /> : null}
-            <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="arrow-forward" size={18} />} label={editing ? t.updateNarrative : t.submitNarrative} loading={saving} onPress={submit} />
+            <ConsentField navigation={navigation} kind="narrative" checked={consented} onChange={setConsented} />
+            <PrimaryButton disabled={!consented} label={editing ? t.updateNarrative : t.submitNarrative} loading={saving} onPress={submit} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -223,10 +206,9 @@ const createStyles = (colors) => StyleSheet.create({
   scroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.huge + 88 },
   successScroll: { flexGrow: 1, padding: layout.gutter, paddingBottom: spacing.huge + 88 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  intro: { marginTop: spacing.xl },
-  description: { marginTop: spacing.sm, maxWidth: 370 },
-  form: { gap: spacing.md, marginTop: spacing.xxl },
-  languageChoices: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
+  intro: { marginTop: spacing.sm },
+  description: { marginTop: spacing.sm, fontSize: 14, lineHeight: 20, color: colors.secondaryText },
+  form: { gap: spacing.md, marginTop: spacing.md },
   counter: { alignSelf: "flex-end", marginTop: -spacing.xs, fontSize: 12 },
   successCard: { flex: 1, justifyContent: "center", gap: spacing.lg },
   successIcon: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: colors.successBackground },

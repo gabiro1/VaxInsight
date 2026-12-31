@@ -1,0 +1,12 @@
+,conspiracy,country,ineffective,ingredients,mandatory,pharma,political,religious,rushed,side-effect,unnecessary
+conspiracy,487,7,14,79,27,97,34,5,26,116,32
+country,7,200,15,2,5,5,12,1,22,17,4
+ineffective,14,15,1672,19,35,51,18,0,111,182,78
+ingredients,79,2,19,435,20,23,8,17,27,101,17
+mandatory,27,5,35,20,783,29,37,4,58,71,47
+pharma,97,5,51,23,29,1271,88,3,127,136,62
+political,34,12,18,8,37,88,625,3,67,51,21
+religious,5,1,0,17,4,3,3,64,1,4,2
+rushed,26,22,111,27,58,127,67,1,1474,302,79
+side-effect,116,17,182,101,71,136,51,4,302,3804,93
+unnecessary,32,4,78,17,47,62,21,2,79,93,720

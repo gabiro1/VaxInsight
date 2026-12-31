@@ -17,6 +17,7 @@ class AuditEventPage:
 
 
 SAFE_DETAIL_VALUES = {
+    "ai_permission": {"external_v1", "local_v1"},
     "role": {"community_member", "chw", "reviewer", "administrator"},
     "status": {"pending", "active", "suspended", "deactivated", "deleted"},
     "assignment_status": {"active", "revoked"},

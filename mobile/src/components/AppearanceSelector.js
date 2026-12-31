@@ -33,15 +33,15 @@ export function AppearanceSelector() {
               onPress={() => setPreference(option.key)}
               style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed]}
             >
-              <View style={[styles.iconCircle, selected && styles.selectedIconCircle]}>
-                <Ionicons color={selected ? colors.primaryAccent : colors.icon} name={option.icon} size={21} />
+              <View style={styles.iconCircle}>
+                <Ionicons color={colors.icon} name={option.icon} size={21} />
               </View>
               <View style={styles.copy}>
                 <AppText style={styles.label}>{t[option.label]}</AppText>
                 <AppText style={styles.optionDescription}>{t[option.description]}</AppText>
               </View>
               <Ionicons
-                color={selected ? colors.primaryAccent : colors.mutedText}
+                color={selected ? colors.accentText : colors.mutedText}
                 name={selected ? "checkmark-circle" : "ellipse-outline"}
                 size={23}
               />
@@ -75,7 +75,7 @@ function createStyles(colors) {
       alignItems: "center",
       gap: spacing.sm,
     },
-    selected: { borderColor: colors.primaryAccent, backgroundColor: colors.accentBackground },
+    selected: { borderColor: colors.inputBorder },
     iconCircle: {
       width: 40,
       height: 40,
@@ -84,7 +84,6 @@ function createStyles(colors) {
       justifyContent: "center",
       backgroundColor: colors.surface,
     },
-    selectedIconCircle: { backgroundColor: colors.surface },
     copy: { flex: 1, gap: 2 },
     label: { fontFamily: typography.family.bodySemibold, color: colors.primaryText, fontSize: 14 },
     optionDescription: { color: colors.secondaryText, fontSize: 12, lineHeight: 17 },

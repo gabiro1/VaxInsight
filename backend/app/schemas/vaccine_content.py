@@ -82,6 +82,15 @@ class VaccineContentCreate(BaseModel):
     def normalize_source_text(cls, value: str | None) -> str | None:
         return _normalized_text(value) if value is not None else None
 
+    @field_validator("body", mode="before")
+    @classmethod
+    def encode_article(cls, value, info):
+        import json
+
+        if isinstance(value, dict) and info.data.get("category", "").startswith("article/"):
+            return json.dumps(value, ensure_ascii=False)
+        return value
+
     @field_validator("category", "title", "summary", "body")
     @classmethod
     def normalize_content_text(cls, value: str) -> str:
@@ -89,6 +98,12 @@ class VaccineContentCreate(BaseModel):
 
     @model_validator(mode="after")
     def normalize_source(self):
+        from app.services.vaccine_articles import PREFIX, REVIEWS, digest, validate_edition
+
+        if self.category.startswith(PREFIX):
+            validate_edition(self)
+            if self.status == VaccineContentStatus.PUBLISHED and digest(self) not in REVIEWS:
+                raise ValueError("This exact article edition requires medical review")
         flat_source_values = (
             self.source_authority,
             self.source_name,
@@ -135,7 +150,7 @@ class VaccineSourceResponse(BaseModel):
 class VaccineContentResponse(BaseModel):
     id: UUID
     source: VaccineSourceResponse
-    language: Literal["rw", "en"]
+    language: Literal["rw", "en", "fr"]
     category: str
     title: str
     summary: str

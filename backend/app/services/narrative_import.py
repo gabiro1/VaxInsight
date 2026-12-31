@@ -6,10 +6,11 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from openpyxl import load_workbook
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import insert, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -18,11 +19,12 @@ from app.models.narrative import (
     NarrativeRevision,
     NarrativeRevisionAction,
     NarrativeStatus,
+    generate_narrative_reference,
 )
 from app.models.user import User
 from app.schemas.narrative import NarrativeCreate
 from app.services.audit import add_audit_event
-from app.services.narratives import NarrativePersistenceError, _generate_reference
+from app.services.narratives import NarrativePersistenceError
 
 MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024
 MAX_IMPORT_ROWS = 1_000
@@ -249,28 +251,32 @@ def import_narratives(
                 ]
             )
 
-        for _row_number, narrative_data in parsed:
-            narrative = Narrative(
-                reference=_generate_reference(db),
-                submitted_by_id=actor.id,
-                content=narrative_data.content.strip(),
-                language=narrative_data.language.value,
-                topic=narrative_data.topic,
-                source_context=narrative_data.source_context,
-                status=NarrativeStatus.SUBMITTED.value,
-                version=1,
-            )
-            db.add(narrative)
-            db.flush()
-            db.add(
-                NarrativeRevision(
-                    narrative_id=narrative.id,
-                    changed_by_user_id=actor.id,
-                    version=1,
-                    action=NarrativeRevisionAction.CREATED.value,
-                    content=narrative.content,
-                )
-            )
+        # Check candidate references together, retrying only if the batch falls short.
+        available = set()
+        for _ in range(10):
+            candidates = {generate_narrative_reference() for _ in range(len(parsed) - len(available) + 8)}
+            used = db.scalars(select(Narrative.reference).where(Narrative.reference.in_(candidates)))
+            available.update(candidates.difference(used))
+            if len(available) >= len(parsed):
+                break
+        else:
+            raise NarrativePersistenceError
+
+        narratives = []
+        revisions = []
+        for _, data in parsed:
+            narrative_id = uuid4()
+            narratives.append(dict(
+                id=narrative_id, reference=available.pop(), submitted_by_id=actor.id,
+                content=data.content.strip(), language=data.language.value, topic=data.topic,
+                source_context=data.source_context, status=NarrativeStatus.SUBMITTED.value, version=1,
+            ))
+            revisions.append(dict(
+                narrative_id=narrative_id, changed_by_user_id=actor.id, version=1,
+                action=NarrativeRevisionAction.CREATED.value, content=data.content.strip(),
+            ))
+        db.execute(insert(Narrative).execution_options(render_nulls=True), narratives)
+        db.execute(insert(NarrativeRevision), revisions)
 
         add_audit_event(
             db,
@@ -280,7 +286,7 @@ def import_narratives(
             details={"rows": len(parsed)},
         )
         db.commit()
-    except NarrativeImportValidationError:
+    except (NarrativeImportValidationError, NarrativePersistenceError):
         db.rollback()
         raise
     except SQLAlchemyError as error:

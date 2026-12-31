@@ -1,8 +1,8 @@
+import { RevealScreen } from "../components/FeedbackMotion";
 import { reviewLabels } from "./AnswerReview";
 import { Ionicons } from "@expo/vector-icons";
-import { useCallback, useEffect, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, RefreshControl, FlatList, StyleSheet, View } from "react-native";
 
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -22,27 +22,37 @@ export function QuestionReviewQueueScreen({ navigation }) {
   const { language, t } = useLanguage();
   const { authenticatedRequest, user } = useAuth();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const [nextOffset, setNextOffset] = useState(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
+  const generation = useRef(0);
   const load = useCallback(
-    async (isRefresh = false) => {
+    async (isRefresh = false, offset = 0) => {
+      const version = ++generation.current;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError("");
       try {
         const result = await authenticatedRequest((token) =>
-          api.listQuestionReviewQueue(token),
+          api.listQuestionReviewQueue(token, { offset, limit: 26 }),
         );
-        setItems(result || []);
+        if (version !== generation.current) return;
+        const page = (result || []).slice(0, 25);
+        setNextOffset(result?.length > 25 ? offset + 25 : null);
+        setItems(previous => offset
+          ? [...new Map([...previous, ...page].map(item => [item.question.id, item])).values()]
+          : page);
       } catch (requestError) {
-        setError(getErrorMessage(requestError, t));
+        if (version === generation.current) setError(getErrorMessage(requestError, t));
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (version === generation.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [authenticatedRequest, t],
@@ -54,17 +64,17 @@ export function QuestionReviewQueueScreen({ navigation }) {
 
   if (user?.role !== "reviewer") {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ErrorState description={t.notAuthorized} title={t.notAuthorized} />
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
   if (loading && !items.length) return <FullScreenLoader label={t.loading} />;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
+    <RevealScreen style={styles.safeArea}>
+      <FlatList
         contentContainerStyle={styles.scroll}
         refreshControl={
           <RefreshControl
@@ -74,11 +84,12 @@ export function QuestionReviewQueueScreen({ navigation }) {
           />
         }
         showsVerticalScrollIndicator={false}
-      >
+        data={items}
+        initialNumToRender={8}
+        windowSize={7}
+        keyExtractor={item => item.question.id}
+        ListHeaderComponent={<View style={styles.list}>
         <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.aiReviewQueueTitle} />
-        <View style={styles.intro}>
-          <AppText style={styles.description}>{t.aiReviewQueueIntro}</AppText>
-        </View>
         {error && items.length ? <InlineNotice message={error} /> : null}
         {error && !items.length ? (
           <ErrorState
@@ -95,8 +106,8 @@ export function QuestionReviewQueueScreen({ navigation }) {
             title={t.noQuestionsForReviewTitle}
           />
         ) : null}
-        <View style={styles.list}>
-          {items.map((item) => (
+        </View>}
+        renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={item.question.content}
@@ -124,10 +135,12 @@ export function QuestionReviewQueueScreen({ navigation }) {
                   : t.aiUnavailableTitle}
               </AppText>
             </Pressable>
-          ))}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        )}
+        ListFooterComponent={nextOffset !== null && !loading && !refreshing
+          ? <TextButton label={t.loadMore} onPress={() => load(false, nextOffset)} />
+          : null}
+      />
+    </RevealScreen>
   );
 }
 

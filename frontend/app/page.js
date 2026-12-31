@@ -1,3 +1,4 @@
+import { AppTour } from "../components/landing/AppTour";
 import { Hero } from "../components/landing/Hero";
 import { LandingSections } from "../components/landing/LandingSections";
 import { SiteFooter } from "../components/site/SiteFooter";
@@ -10,6 +11,7 @@ export default function LandingPage() {
       <SiteHeader />
       <main id="main-content">
         <Hero />
+        <AppTour />
         <LandingSections />
       </main>
       <SiteFooter />

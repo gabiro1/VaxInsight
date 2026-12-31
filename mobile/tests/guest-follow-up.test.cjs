@@ -6,13 +6,13 @@ const read = path => fs.readFileSync(require.resolve(path), "utf8");
 
 test("receipt and assigned review detail reach the private conversation", () => {
   assert.match(read("../src/screens/NarrativeComposerScreen.js"), /trackingCode: submittedNarrative.tracking_code/);
-  assert.match(read("../src/screens/TrackNarrativeScreen.js"), /!narrativeId && tracking.is_guest && <GuestCaseConversation/);
+  assert.match(read("../src/screens/TrackNarrativeScreen.js"), /!narrativeId && tracking.is_guest && tracking.followup_available && <GuestCaseConversation/);
   assert.match(read("../src/screens/ReviewQueueScreen.js"), /navigate\("ReviewDetail", \{ assignmentId: assignment.id/);
-  assert.match(read("../src/screens/ReviewDetailScreen.js"), /assignment.reviewer_id === user.id/);
+  assert.match(read("../src/screens/ReviewDetailScreen.js"), /assignment.reviewer_id === user.id.*assignment.narrative.followup_available/);
 });
 
 test("the actual client sends manual receipt credentials only in POST bodies", async () => {
-  const script = read("../src/api/client.js").replace('import { API_BASE_URL } from "../config";','const API_BASE_URL = "";').replaceAll("export ", "");
+  const script = read("../src/api/client.js").replace('import { API_BASE_URL } from "../config";','const API_BASE_URL = "";').replace('import { emitToastEvent } from "../utils/toastEvents";', 'const emitToastEvent = () => {};').replaceAll("export ", "");
   const calls = [];
   const sandbox = {setTimeout,clearTimeout,AbortController,fetch:async (path, options) => {
     calls.push({path,options});

@@ -14,23 +14,21 @@ export function Hero() {
         <div className="heroContent">
           <div className="heroGridLayout">
             <div className="heroCopy">
-              <p className="eyebrow">VaxInfo / a calmer health conversation</p>
+              <p className="eyebrow">VaxInfo for Rwanda</p>
               <h1 id="hero-title" className="heroTitle">
-                Better questions.
-                <span>Clearer care.</span>
+                Vaccine questions.
+                <span>Clear next steps.</span>
               </h1>
               <p className="heroDescription">
-                Bring the real question into the room. VaxInfo connects community
-                context, trusted information, and human review without rushing to
-                certainty.
+                Ask a question in English, French or Kinyarwanda. Explore vaccine information, check the sources or request a human review.
               </p>
               <div className="buttonRow heroButtons">
-                <Link className="primaryButton" href="/auth">
-                  Start a conversation
+                <Link className="primaryButton" href="/ask">
+                  Ask a question
                   <ArrowRight className="buttonIcon" aria-hidden="true" />
                 </Link>
-                <Link className="darkButton" href="/resources">
-                  Explore trusted information
+                <Link className="darkButton" href="#app-tour">
+                  See how it works
                 </Link>
               </div>
               <div className="heroMeta" aria-label="VaxInfo principles">
@@ -61,7 +59,7 @@ export function Hero() {
           </div>
         </div>
       </HeroMotion>
-      <ScrollCue targetId="why" />
+      <ScrollCue targetId="app-tour" />
     </section>
   );
 }

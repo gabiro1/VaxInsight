@@ -1,10 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { hasGuestReceipt, guestSubmitError } = require("../src/utils/guestReceipt.cjs");
-test("guest success needs both receipt fields", () => {
-  for (const value of [null, {}, {reference: "synthetic"}, {reference: " ", tracking_code: "fake"}]) {
+test("guest success needs only a tracking code", () => {
+  for (const value of [null, {}, {reference: "synthetic"}, {tracking_code: " "}]) {
     assert.equal(hasGuestReceipt(value), false);
   }
+  assert.equal(hasGuestReceipt({tracking_code: "fake"}), true);
   assert.equal(hasGuestReceipt({reference: "synthetic", tracking_code: "fake"}), true);
 });
 test("guest feedback distinguishes rejection and uncertain delivery without echoing inputs", () => {
@@ -20,7 +21,7 @@ test("guest POST remains cancellable while reading the response body", async () 
   const vm = require("node:vm");
   const source = fs.readFileSync(require.resolve("../src/api/client.js"), "utf8")
     .replace('import { API_BASE_URL } from "../config";', 'const API_BASE_URL = "http://synthetic.invalid";')
-    .replaceAll("export ", "");
+    .replace('import { emitToastEvent } from "../utils/toastEvents";', 'const emitToastEvent = () => {};').replaceAll("export ", "");
   let trigger;
   let options;
   const sandbox = {

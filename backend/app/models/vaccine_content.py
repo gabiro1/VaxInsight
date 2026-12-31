@@ -13,6 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -24,6 +25,7 @@ class ContentLanguage(str, Enum):
 
     RW = "rw"
     EN = "en"
+    FR = "fr"
 
 
 class VaccineContentStatus(str, Enum):
@@ -92,6 +94,11 @@ class VaccineSource(Base):
 class VaccineContent(Base):
     __tablename__ = "vaccine_contents"
     __table_args__ = (
+        Index(
+            "uq_article_edition", "category", "language", "version", unique=True,
+            postgresql_where=text("category LIKE 'article/%'"),
+            sqlite_where=text("category LIKE 'article/%'"),
+        ),
         UniqueConstraint(
             "source_id",
             "language",
@@ -100,7 +107,7 @@ class VaccineContent(Base):
             name="uq_vaccine_contents_source_language_category_version",
         ),
         CheckConstraint(
-            "language IN ('rw', 'en')",
+            "language IN ('rw', 'en', 'fr')",
             name="ck_vaccine_contents_language",
         ),
         CheckConstraint(
@@ -150,6 +157,7 @@ class VaccineContent(Base):
         server_default=VaccineContentStatus.DRAFT.value,
         nullable=False,
     )
+    push_pending_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     published_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

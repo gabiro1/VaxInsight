@@ -8,3 +8,10 @@ docs/
 tests/
 *.jks
 *.keystore
+
+../.pytest_cache/
+../.venv/
+../work/
+../frontend/.next-dev/
+../frontend/.next-stale-*/
+

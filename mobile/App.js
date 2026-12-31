@@ -17,10 +17,12 @@ import {
 } from "@expo-google-fonts/space-grotesk";
 
 import { ChatConsentProvider } from "./src/context/ChatConsentContext";
+import { ArticlePreviewProvider } from "./src/context/ArticlePreview";
 import { AuthProvider } from "./src/context/AuthContext";
 import { FontSizeProvider } from "./src/context/FontSizeContext";
 import { LanguageProvider, useLanguage } from "./src/context/LanguageContext";
 import { ThemeProvider } from "./src/context/ThemeContext";
+import { ToastProvider } from "./src/context/ToastContext";
 import { FullScreenLoader } from "./src/components/StateView";
 import { InitializationFailureScreen } from "./src/screens/InitializationFailureScreen";
 import { RootNavigator } from "./src/navigation/RootNavigator";
@@ -48,12 +50,14 @@ function FontBootstrap({ onRetry }) {
   if (!fontsLoaded) return <FullScreenLoader label={t.loading} />;
 
   return (
-    <AuthProvider>
-      <ChatConsentProvider>
-        <RootNavigator />
-        <ReturnSurvey />
-      </ChatConsentProvider>
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <ChatConsentProvider>
+          {__DEV__ ? <ArticlePreviewProvider><RootNavigator /></ArticlePreviewProvider> : <RootNavigator />}
+          <ReturnSurvey />
+        </ChatConsentProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
 

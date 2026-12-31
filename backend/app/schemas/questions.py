@@ -52,7 +52,11 @@ class QuestionCreate(BaseModel):
         return _question_text(value, max_length=255) if value is not None else None
 
 
-class AssistantQuestionCreate(QuestionCreate):
+class AnalysisConsent(BaseModel):
+    external_ai: bool = Field(default=False, strict=True)
+
+
+class AssistantQuestionCreate(QuestionCreate, AnalysisConsent):
     language: Literal["rw", "en", "fr"]
 
 

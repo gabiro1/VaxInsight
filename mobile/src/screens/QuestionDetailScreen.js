@@ -1,8 +1,9 @@
+import { useChatConsent } from "../context/ChatConsentContext";
+import { RevealScreen } from "../components/FeedbackMotion";
 import { AnswerReview, reviewLabels } from "./AnswerReview";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
 import { FactCheckSources } from "../components/FactCheckSources";
@@ -34,6 +35,7 @@ export function QuestionDetailScreen({ navigation, route }) {
   const guest = Boolean(route?.params?.guest || !user);
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { externalAI } = useChatConsent();
   const [requestingAnalysis, setRequestingAnalysis] = useState(false);
   const [error, setError] = useState("");
 
@@ -61,11 +63,12 @@ export function QuestionDetailScreen({ navigation, route }) {
   }, [load]);
 
   const requestAnalysis = async () => {
+    if (requestingAnalysis) return;
     setRequestingAnalysis(true);
     setError("");
     try {
       const analysis = await authenticatedRequest((token) =>
-        api.requestQuestionAnalysis(token, questionId),
+        api.requestQuestionAnalysis(token, questionId, externalAI),
       );
       setDetail((current) =>
         current ? { ...current, latest_analysis: analysis } : current,
@@ -77,11 +80,11 @@ export function QuestionDetailScreen({ navigation, route }) {
     }
   };
 
-  if (loading) return <FullScreenLoader label={t.loading} />;
+  if (loading) return <FullScreenLoader variant="detail" label={t.loading} />;
 
   if (error || !detail) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <RevealScreen style={styles.safeArea}>
         <ErrorState
           actionLabel={t.retry}
           description={error || t.notFound}
@@ -91,7 +94,7 @@ export function QuestionDetailScreen({ navigation, route }) {
         <View style={styles.backRow}>
           <TextButton label={t.back} onPress={() => navigation.goBack()} />
         </View>
-      </SafeAreaView>
+      </RevealScreen>
     );
   }
 
@@ -102,7 +105,7 @@ export function QuestionDetailScreen({ navigation, route }) {
   const analysisReady = visibleAnalysis?.status === "ready";
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <RevealScreen style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <ScreenHeader navigation={navigation} right={<LanguageSelector />} title={t.questionDetails} />
 
@@ -114,7 +117,7 @@ export function QuestionDetailScreen({ navigation, route }) {
 
         <View style={styles.questionCard}>
           <View style={styles.cardHeading}>
-            <Ionicons color={colors.orange} name="help-circle-outline" size={22} />
+            <Ionicons color={colors.secondaryText} name="help-circle-outline" size={22} />
             <AppText variant="card">{t.questionContent}</AppText>
           </View>
           <AppText style={styles.questionText}>{question.content}</AppText>
@@ -222,7 +225,7 @@ export function QuestionDetailScreen({ navigation, route }) {
           </View>
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </RevealScreen>
   );
 }
 
@@ -256,7 +259,7 @@ const createStyles = (colors) => StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.sm,
   },
-  privateLabel: { color: colors.orange, fontSize: 12, fontFamily: typography.family.bodySemibold },
+  privateLabel: { color: colors.secondaryText, fontSize: 12, fontFamily: typography.family.bodySemibold },
   analysisCard: {
     padding: spacing.lg,
     borderRadius: radii.lg,
@@ -269,14 +272,12 @@ const createStyles = (colors) => StyleSheet.create({
     borderRadius: radii.lg,
     backgroundColor: colors.white,
     gap: spacing.md,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.success,
     ...getShadows(colors).card,
   },
   askerNoteCard: {
     padding: spacing.lg,
     borderRadius: radii.lg,
-    backgroundColor: colors.orangeLight,
+    backgroundColor: colors.surfaceSecondary,
     gap: spacing.md,
     ...getShadows(colors).card,
   },

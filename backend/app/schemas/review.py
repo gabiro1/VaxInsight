@@ -97,6 +97,9 @@ class ReviewEvidenceCreate(BaseModel):
 
 
 class ReviewCreate(BaseModel):
+    previous_review_id: UUID | None = Field(
+        default=None, description="Latest review ID required to revise a completed decision."
+    )
     outcome: ReviewOutcome
     notes: str | None = Field(default=None, max_length=10_000)
     public_message: str | None = Field(
@@ -141,6 +144,7 @@ class ReviewStatusUpdate(BaseModel):
 
 
 class AssignedNarrativeResponse(BaseModel):
+    followup_available: bool = False
     id: UUID
     is_guest: bool
     content: str
@@ -197,6 +201,10 @@ class NarrativeReviewResponse(BaseModel):
     public_message: str | None
     reviewed_at: datetime
     evidence: list[ReviewEvidenceResponse]
+
+
+class AssignmentDetailResponse(NarrativeAssignmentResponse):
+    latest_review: NarrativeReviewResponse | None = None
 
 
 class NarrativeReviewHistoryResponse(BaseModel):

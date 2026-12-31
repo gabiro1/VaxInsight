@@ -1,0 +1,84 @@
+{
+  "phase": "2",
+  "source": {
+    "path": "data/raw/external_vaccine_hesitancy/labelled_x/combined.csv",
+    "sha256": "3b4a06258217687398f323fc59a18e575f559ee73f67b1a6c22082105dc7f2a6"
+  },
+  "rows": {
+    "input": 9921,
+    "kept": 9921,
+    "rejected": 0
+  },
+  "quality": {
+    "rejection_counts": {},
+    "text_length_outlier_rows_review_only": 1,
+    "duplicate_normalized_text_rows": 0
+  },
+  "text": {
+    "minimum_characters": 29,
+    "median_characters": 235.0,
+    "mean_characters": 221.697107146457,
+    "maximum_characters": 885
+  },
+  "labels": {
+    "model_labels": [
+      "conspiracy",
+      "country",
+      "ineffective",
+      "ingredients",
+      "mandatory",
+      "pharma",
+      "political",
+      "religious",
+      "rushed",
+      "side-effect",
+      "unnecessary"
+    ],
+    "none_sentinel_rows": 629,
+    "atomic_counts": {
+      "conspiracy": 487,
+      "country": 200,
+      "ineffective": 1672,
+      "ingredients": 435,
+      "mandatory": 783,
+      "pharma": 1271,
+      "political": 625,
+      "religious": 64,
+      "rushed": 1474,
+      "side-effect": 3804,
+      "unnecessary": 720
+    }
+  },
+  "split": {
+    "random_state": 42,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "counts": {
+      "test": 1489,
+      "train": 6944,
+      "validation": 1488
+    },
+    "temporal_split": false,
+    "temporal_split_reason": "No source timestamp field is available.",
+    "stratification": "Exact normalized label combinations occurring at least five times; rarer combinations grouped into a deterministic rare stratum."
+  },
+  "preprocessing": {
+    "pipeline_artifact": "text_preprocessing.joblib",
+    "fit_scope": "train split only",
+    "tfidf_feature_count": 31939,
+    "lowercase": true,
+    "unicode_normalization": "NFKC before vectorization",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_df": 0.99
+  },
+  "limitations": [
+    "Source provenance, license, consent, collection period, and language remain unconfirmed.",
+    "Text normalization does not establish language quality or remove personal information.",
+    "URLs, mentions, hashtags, and emoji are preserved pending Phase 3 ablation and privacy review.",
+    "No model has been trained and no predictive performance is claimed."
+  ]
+}

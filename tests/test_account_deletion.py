@@ -125,7 +125,7 @@ def test_hard_delete_removes_dependents_and_frees_email_for_registration():
         )
         db.commit()
 
-        delete_account(db, user)
+        delete_account(db, user, "StrongPassword123!")
         db.expire_all()
 
         assert db.get(User, user_id) is None
@@ -183,9 +183,14 @@ def test_hard_delete_removes_dependents_and_frees_email_for_registration():
         for candidate_id in (new_user_id, user_id):
             if candidate_id is None:
                 continue
-            candidate = db.get(User, candidate_id)
-            if candidate is not None:
-                delete_account(db, candidate)
+            db.execute(
+                delete(AuditEvent).where(AuditEvent.target_user_id == candidate_id)
+            )
+            db.execute(
+                delete(AuditEvent).where(AuditEvent.actor_user_id == candidate_id)
+            )
+            db.execute(delete(User).where(User.id == candidate_id))
+        db.commit()
         db.close()
 
 
@@ -207,7 +212,7 @@ def test_hard_delete_rejects_the_last_active_administrator():
         db.refresh(admin)
 
         with pytest.raises(LastActiveAdministratorError):
-            delete_account(db, admin)
+            delete_account(db, admin, "StrongPassword123!")
 
         assert db.get(User, user_id) is not None
     finally:

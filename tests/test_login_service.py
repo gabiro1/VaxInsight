@@ -30,14 +30,14 @@ def test_authenticate_user_successfully():
             return_value=True,
         ),
         patch(
-            "app.services.auth.create_access_token",
-            return_value="test-jwt-token",
+            "app.services.auth.issue_tokens",
+            return_value=SimpleNamespace(access_token="test-jwt-token"),
         ) as mock_create_token,
     ):
         token = authenticate_user(db, login_data)
 
     assert token == "test-jwt-token"
-    mock_create_token.assert_called_once_with(subject=str(user.id))
+    mock_create_token.assert_called_once_with(db, user)
 
 
 def test_authenticate_user_with_unknown_email():
@@ -110,7 +110,7 @@ def test_authenticate_inactive_user():
             return_value=True,
         ),
         patch(
-            "app.services.auth.create_access_token",
+            "app.services.auth.issue_tokens",
         ) as mock_create_token,
         pytest.raises(InvalidCredentials),
     ):

@@ -1,0 +1,491 @@
+{
+  "category": "article/tt-td",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "title": "Tetanus-containing vaccines (TT and Td)",
+  "summary": "Tetanus vaccination protects against a toxin that can cause painful spasms and interfere with breathing. During pregnancy, protection can also reach the newborn.",
+  "source": {
+    "authority": "WHO",
+    "name": "Maternal and neonatal tetanus elimination strategies",
+    "url": "https://www.who.int/initiatives/maternal-and-neonatal-tetanus-elimination-%28mnte%29/the-strategies",
+    "jurisdiction": "Rwanda / international evidence"
+  },
+  "body": {
+    "facts": [
+      [
+        "Vaccine",
+        "TT/Td"
+      ],
+      [
+        "Protection",
+        "Tetanus"
+      ],
+      [
+        "Route",
+        "Into muscle"
+      ],
+      [
+        "Programme",
+        "Routine maternal / risk-based"
+      ],
+      [
+        "Routine timing",
+        "First antenatal contact · At least 4 weeks later · At least 6 months after dose 2 · At least 1 year after dose 3 · At least 1 year after dose 4"
+      ]
+    ],
+    "sections": [
+      {
+        "key": "overview",
+        "heading": "Introduction and Vaccine Overview",
+        "paragraphs": [
+          "TT stands for tetanus toxoid. Td combines tetanus toxoid with a reduced amount of diphtheria toxoid. Both train the immune system to recognise toxins. Other combinations used in infancy may also contain a tetanus component, so a record can contain several different abbreviations.",
+          "There are two common reasons to check a record. During antenatal care, the team needs to know which earlier doses count and whether another is due. After a wound, the team must also consider the injury itself and whether immediate additional protection is needed. An appointment booked for later in pregnancy cannot answer an urgent wound-care question.",
+          "A record may list tetanus separately on an antenatal card and as part of a combination on a childhood card. Taking both to the appointment helps the health worker reconstruct the sequence. The aim is to build on protection already acquired and give any remaining doses at times when they can contribute to lasting immunity."
+        ],
+        "sources": [
+          "C01",
+          "P01",
+          "RWA1",
+          "RWA4",
+          "W01",
+          "W02",
+          "W04",
+          "W05",
+          "W06"
+        ],
+        "figure": "protection",
+        "caption": "TT/Td • Into muscle • Protection against tetanus"
+      },
+      {
+        "key": "disease",
+        "heading": "Disease Information",
+        "paragraphs": [
+          "A wound can be the entry point for spores of a bacterium found in soil. Inside the wound the bacteria can produce a toxin that disrupts control of the muscles. A tight jaw, painful spasms and trouble swallowing can progress to breathing difficulty. Tetanus does not pass from person to person. A newborn can become ill when the umbilical stump is contaminated, especially if the mother has little protection to pass on.",
+          "Spores are a form in which the bacteria can survive in the environment for long periods. Soil, dust and animal waste can contain them. A puncture can carry spores deep into damaged tissue even if the opening in the skin is small. Burns and other injuries can also provide an entry point. The appearance of the object involved tells only part of the story.",
+          "Neonatal tetanus can appear in a baby who initially fed normally. Difficulty sucking, stiffness or spasms developing in the first weeks of life are emergency signs. Families should seek immediate care rather than waiting for a routine newborn visit. Clean delivery practices and clean care of the umbilical cord help prevent contamination during this period."
+        ],
+        "sources": [
+          "W04",
+          "W05",
+          "W06"
+        ]
+      },
+      {
+        "key": "immunity",
+        "heading": "How the Vaccine Works",
+        "paragraphs": [
+          "The vaccine contains a harmless form of the toxin called a toxoid. Antibodies recognise the toxin before it attaches to nerves. During pregnancy some of these antibodies cross the placenta, giving the baby temporary protection while still too young for the infant series.",
+          "An antigen is a feature that the immune system can recognise. After that first encounter, some responding cells remain as memory cells. When the same target appears again, these cells can help organise a faster response. This learning takes time. The absence of a noticeable reaction at the visit tells us little about what the immune cells are doing.",
+          "Toxoid is toxin that has been changed so it can teach the immune system without producing the toxic effect. The first encounter prepares responsive cells. Subsequent doses strengthen the antibody response and help it last. Toxin already attached to nerve endings is difficult to neutralise. This explains why an injection given after an injury cannot be relied upon to reverse symptoms that have already appeared."
+        ],
+        "sources": [
+          "IMM",
+          "W04",
+          "W05",
+          "W06"
+        ],
+        "figure": "memory",
+        "caption": "A vaccine target is recognised by immune cells. Memory cells help the body respond to later exposure."
+      },
+      {
+        "key": "benefits",
+        "heading": "Importance and Benefits",
+        "paragraphs": [
+          "A person with tetanus cannot pass protection or disease to a neighbour through ordinary contact. Each person needs their own protection. Antibodies passed through the placenta are a special benefit because a newborn cannot yet have completed an infant course.",
+          "The benefit is easiest to understand by looking at the outcome the vaccine was designed to prevent. Preventing a serious complication can make a difference even when a milder illness remains possible. Where a series is recommended, each scheduled opportunity matters. Ask which part of the series a visit completes before leaving the clinic.",
+          "When maternal antibodies cross the placenta, the baby receives ready-made defences. These gradually decline. The infant still needs tetanus-containing vaccination so that their own immune system can learn to respond. A mother and baby may therefore have appointments for related vaccines in the same period, each with a different purpose. The baby’s doses belong on the child’s own card."
+        ],
+        "sources": [
+          "C01",
+          "IMM",
+          "P01",
+          "RWA1",
+          "W04",
+          "W05",
+          "W06"
+        ]
+      },
+      {
+        "key": "eligibility",
+        "heading": "Target Population and Eligibility",
+        "paragraphs": [
+          "Pregnant people with incomplete or undocumented tetanus vaccination. Other people who need a booster or wound prophylaxis according to their documented history.",
+          "For an individual assessment, bring the vaccination record and describe previous reactions, current illnesses and medicines that affect immunity. Tell the team if another clinic or a campaign gave a recent dose. These details help distinguish a first visit from a return visit and identify circumstances that need a separate assessment.",
+          "At a first antenatal appointment, mention previous pregnancies, school vaccination, military or occupational vaccination and any injections received after injuries. A wound-care visit might have involved a vaccine, an antibody preparation or both. If the paperwork is unclear, the facility that treated the injury may be able to identify what was given. An injection remembered only as a treatment for a cut should not automatically be counted."
+        ],
+        "sources": [
+          "C01",
+          "P01",
+          "RWA1",
+          "W04",
+          "W06"
+        ]
+      },
+      {
+        "key": "schedule",
+        "heading": "Vaccination Schedule and Dosage",
+        "paragraphs": [
+          "Rwanda Biomedical Centre lists the following routine timing in Table 4 of its FY 2025–26 report. Ask the clinic about more recent changes and individual eligibility.",
+          "For a person without valid prior protection: dose 1 at first antenatal contact. Dose 2 ≥4 weeks later. Dose 3 ≥6 months after dose 2. Doses 4 and 5 ≥1 year apart. Previously valid tetanus-containing doses count. Do not automatically give five doses in each pregnancy.",
+          "Product information for professional review. The cited Serum Institute Td presentation uses 0.5 mL per dose. A TT-only product requires its own label check. Infant DTP contains tetanus antigen but is a distinct product.",
+          "Age at vaccination and time since a previous dose are different checks. A routine calendar describes planned visits. Once a visit is delayed, ask the clinic to write down the next eligible date based on the actual record.",
+          "Read the interval column from the previous valid dose. For example, the interval before the third dose is measured from the second dose, even when the second visit happened later than planned. The course can extend beyond a single pregnancy. Ask the team to record the next date and where to continue after delivery."
+        ],
+        "sources": [
+          "P01",
+          "RWA1",
+          "W01",
+          "W04",
+          "W06"
+        ],
+        "table": [
+          [
+            "Visit",
+            "Rwanda · FY 2025–26"
+          ],
+          [
+            "Dose 1",
+            "First antenatal contact"
+          ],
+          [
+            "Dose 2",
+            "At least 4 weeks later"
+          ],
+          [
+            "Dose 3",
+            "At least 6 months after dose 2"
+          ],
+          [
+            "Dose 4",
+            "At least 1 year after dose 3"
+          ],
+          [
+            "Dose 5",
+            "At least 1 year after dose 4"
+          ]
+        ],
+        "figure": "calendar",
+        "caption": "Compare the recorded visit with the clinic’s next appointment. A routine age alone cannot determine a catch-up date."
+      },
+      {
+        "key": "administration",
+        "heading": "Administration Method and Procedure",
+        "paragraphs": [
+          "What to expect at the visit. The team checks the recipient, vaccination history and product before giving the vaccine. Ask to see the entry on the card afterwards, including the date and product name.",
+          "For trained health workers. For adults, a vaccinator usually gives Td into the deltoid muscle of the upper arm. The product name and date should be recorded so that later antenatal or wound-care teams can identify the dose.",
+          "If vomiting occurs, the route and timing matter. Vomiting cannot remove an injected dose. Do not repeat solely because of vomiting. Persistent vomiting or symptoms of severe allergy require assessment.",
+          "With Td, the diphtheria component is present in a reduced amount compared with some childhood formulations. The small letter in the abbreviation helps distinguish preparations that might otherwise look similar on a card. The example insert concerns an adolescent and adult product. The infant pentavalent presentation has its own indications and cannot be selected by matching the tetanus component alone.",
+          "Health workers should confirm the vaccine product, dose, expiry date, and cold-chain condition before giving it. The vaccination should be recorded on the child or adult immunization card so future doses and follow-up are easy to track."
+        ],
+        "sources": [
+          "C01",
+          "P01",
+          "RWA1",
+          "RWA4",
+          "W02",
+          "W06"
+        ]
+      },
+      {
+        "key": "effects",
+        "heading": "Expected Side Effects",
+        "paragraphs": [
+          "Soreness, redness or swelling at the site. Mild fever, headache or tiredness may occur. Rarely severe allergy or pronounced local swelling.",
+          "Write down when the symptom started, how it changed and whether the person is drinking and responding normally. If several vaccines were given, keep the names together and note which site is affected. These observations are more useful than guessing which product was responsible.",
+          "Contact the clinic if symptoms persist, worsen or interfere with normal activity. A typical recovery time cannot be assumed for every symptom. Use the warning signs below to decide when assessment cannot wait.",
+          "A short account can help the clinician judge whether the person is improving. Compare how they are now with how they were before vaccination. Describe the first change you noticed, the most severe point and what has happened since. Mention any symptoms that began before the visit and any medicines taken afterwards, including the time they were given.",
+          "Arm tenderness may be most noticeable when lifting the arm or lying on that side. Tell the clinic if swelling is extensive, keeps increasing or substantially limits movement. Mention the date of the previous tetanus-containing injection, particularly if several facilities have treated recent injuries. A description of a local reaction helps the team plan future doses without automatically labelling the person allergic."
+        ],
+        "sources": [
+          "P01",
+          "RWA4",
+          "RWA5",
+          "W02",
+          "W06"
+        ]
+      },
+      {
+        "key": "serious",
+        "heading": "Serious Adverse Events and Warning Signs",
+        "paragraphs": [
+          "Urgent care for breathing difficulty, facial swelling, collapse, rapidly progressive severe illness. Report suspected adverse events to the clinic.",
+          "An adverse event following immunisation means a health problem was noticed after vaccination. Timing alone cannot establish cause. An infection already developing at the time of the visit can also become apparent later.",
+          "Seek care first. Once the person is safe, report the event to the vaccinating facility. Include the vaccination date, product, batch number if available, time symptoms began and care received. The health team can document and investigate the report through the surveillance system.",
+          "A report is useful even when the cause is uncertain. Investigators may compare the timing with the known pattern for that vaccine, look for another illness and check whether other people vaccinated at the same session became ill. A group of similar reports can prompt a review of storage, preparation or administration. The number of reports alone cannot tell us how often a vaccine causes a problem."
+        ],
+        "sources": [
+          "P01",
+          "RWA4",
+          "RWA5",
+          "W02",
+          "W06"
+        ]
+      },
+      {
+        "key": "safety",
+        "heading": "Safety and Precautions",
+        "paragraphs": [
+          "Before the visit, describe any past reaction in concrete terms. Tell the vaccinator what happened, how soon it began, whether breathing or consciousness changed and what treatment was needed. An account of the symptoms helps distinguish a possible allergy from another event.",
+          "Storage, expiry checks and preparation belong to the vaccination team. If the product name differs from an earlier entry, ask how it fits into the planned course. Keep the new record alongside the old one so that the next provider can check both.",
+          "After the visit, check that the record shows what was actually given. If you notice a discrepancy, contact the facility that made the entry. Its register may help identify the product and batch. Ask the team to correct the record and explain any implications for future visits. A documentation error and a dose given in error need different follow-up.",
+          "For a wound, describe how it happened, whether it was contaminated, when it occurred and what care has already been given. The health worker considers the injury alongside the documented series. In some circumstances tetanus immunoglobulin provides ready-made antibodies while vaccine protection develops. A person who receives immunoglobulin still needs a plan for completing any outstanding vaccine doses."
+        ],
+        "sources": [
+          "C01",
+          "P01",
+          "PRECAUTIONS",
+          "RWA4",
+          "W04",
+          "W05",
+          "W06"
+        ]
+      },
+      {
+        "key": "contraindications",
+        "heading": "Contraindications",
+        "paragraphs": [
+          "Severe allergic reaction to a previous dose or ingredient is a contraindication. Review prior doses to avoid unnecessary boosters. Pregnancy is not a contraindication to tetanus toxoid. Severe/dirty wounds require urgent clinical assessment and sometimes tetanus immunoglobulin.",
+          "A contraindication can rule out a specific product. A precaution may instead call for a delay, different timing or closer assessment. Ask the clinician to document which applies and whether another visit or a specialist opinion is needed. Do not assume the same decision applies to every vaccine.",
+          "People who are severely ill at the time of vaccination may need to postpone the visit until they are stable. A health worker should assess allergies, previous reactions, pregnancy, and immune conditions before giving the vaccine."
+        ],
+        "sources": [
+          "C01",
+          "P01",
+          "PRECAUTIONS",
+          "W04",
+          "W06"
+        ]
+      },
+      {
+        "key": "catch-up",
+        "heading": "Missed Doses and Catch-up Vaccination",
+        "paragraphs": [
+          "Return to antenatal or vaccination clinic promptly with vaccination history. Resume the remaining valid doses at their appropriate intervals. Do not restart simply because of delay. Wounds require prompt assessment, not waiting for routine appointment.",
+          "Bring dated records from all available clinics, including any photograph of a lost card. If dates are uncertain, explain which information is documented and which is from memory. The health worker can check age limits, intervals and current programme rules. Ask for the next step in writing, especially if the clinic needs to confirm a previous product before making a decision.",
+          "Bring the immunization card to the nearest health facility so a health worker can check which doses were already given and plan the next safe visit. Catch-up decisions should follow the national schedule and the person's age and health status."
+        ],
+        "sources": [
+          "RWA1",
+          "W01",
+          "W06"
+        ]
+      },
+      {
+        "key": "effectiveness",
+        "heading": "Vaccine Effectiveness and Protection",
+        "paragraphs": [
+          "Builds protection over time. Maternal vaccination protects the newborn via transferred antibodies. No immediate guarantee against tetanus following a contaminated wound.",
+          "When reading an effectiveness estimate, check the outcome measured, the group studied and the time elapsed since vaccination. Protection against infection and protection against serious complications answer different questions. Results from one product or population cannot automatically be applied to another. This guide does not establish a fixed duration of protection for an individual recipient.",
+          "Even recovery from tetanus does not reliably produce immunity. A very small amount of toxin can cause serious illness without generating a dependable protective antibody response. A survivor’s discharge plan should therefore include a review of vaccination history. For someone who has completed a series, later recommendations depend on the earlier doses and the circumstances in which protection is being assessed.",
+          "Protection can vary by vaccine product, number of doses received, age, and health condition. Completing the recommended series gives the best documented protection, but no vaccine should be described as giving absolute protection for every person."
+        ],
+        "sources": [
+          "IMM",
+          "W04",
+          "W05",
+          "W06"
+        ]
+      },
+      {
+        "key": "myths",
+        "heading": "Myths and Misconceptions",
+        "paragraphs": [
+          "MISCONCEPTION\nA rusty object is the only cause of tetanus.",
+          "EVIDENCE-BASED EXPLANATION\nThe risk comes from contamination of a break in the skin. Rust itself does not cause the disease. Even a wound that looks small can matter.",
+          "WHY IT MATTERS\nAsk for a prompt wound assessment even if the injury came from a clean-looking object. Bring any record of past tetanus doses.",
+          "MISCONCEPTION\nAn injection during pregnancy protects the baby throughout childhood.",
+          "EVIDENCE-BASED EXPLANATION\nThe antibodies a baby receives before birth are gradually lost. They offer an early bridge during a vulnerable period. The child’s own vaccine series builds immune memory that transferred antibodies cannot supply.",
+          "WHY IT MATTERS\nKeep the infant vaccination appointments even when the mother completed every recommended antenatal dose. Check the child’s record separately at each visit.",
+          "When vaccine rumours spread, check them against trusted sources such as RBC, WHO, or a qualified health worker. Clear, respectful answers help families make decisions based on evidence rather than fear."
+        ],
+        "sources": [
+          "C01",
+          "P01",
+          "RWA1",
+          "RWA4",
+          "W01",
+          "W02",
+          "W04",
+          "W05",
+          "W06"
+        ]
+      },
+      {
+        "key": "attention",
+        "heading": "When to Seek Medical Attention",
+        "paragraphs": [
+          "Difficulty breathing, swelling of the face or throat, collapse or failure to respond require emergency care. Get help immediately. Do not delay while looking for the vaccination card or trying to decide what caused the symptoms. In Rwanda, call 912 for an ambulance. The Rwanda Biomedical Centre also lists 114 for general enquiries.",
+          "Urgent care for breathing difficulty, facial swelling, collapse, rapidly progressive severe illness. Report suspected adverse events to the clinic.",
+          "For other concerns, contact the vaccinating health centre in Rwanda. Explain when the vaccine was given and how the person is now. If the condition deteriorates while waiting, seek urgent help."
+        ],
+        "sources": [
+          "RWA4",
+          "RWA5"
+        ],
+        "figure": "alert",
+        "caption": "Breathing difficulty or collapse requires immediate emergency assessment."
+      },
+      {
+        "key": "faq",
+        "heading": "Frequently Asked Questions",
+        "paragraphs": [],
+        "sources": [
+          "C01",
+          "P01",
+          "RWA1",
+          "RWA4",
+          "RWA5",
+          "W01",
+          "W02",
+          "W04",
+          "W05",
+          "W06"
+        ],
+        "faq": [
+          [
+            "Does every pregnancy mean starting again?",
+            "No. Documented earlier tetanus-containing doses can count across pregnancies. Take records of infant, school, wound-care and pregnancy visits so the antenatal team can identify any remaining doses."
+          ],
+          [
+            "Who should ask about TT/Td?",
+            "Pregnant people with incomplete or undocumented tetanus vaccination. Other people who need a booster or wound prophylaxis according to their documented history."
+          ],
+          [
+            "How is TT/Td given?",
+            "For adults, a vaccinator usually gives Td into the deltoid muscle of the upper arm. The product name and date should be recorded so that later antenatal or wound-care teams can identify the dose."
+          ],
+          [
+            "What if someone vomits after TT/Td?",
+            "Vomiting cannot remove an injected dose. Do not repeat solely because of vomiting. Persistent vomiting or symptoms of severe allergy require assessment."
+          ],
+          [
+            "What reactions can follow TT/Td?",
+            "Soreness, redness or swelling at the site. Mild fever, headache or tiredness may occur. Rarely severe allergy or pronounced local swelling."
+          ],
+          [
+            "What if a TT/Td visit was missed?",
+            "Return to antenatal or vaccination clinic promptly with vaccination history. Resume the remaining valid doses at their appropriate intervals. Do not restart simply because of delay. Wounds require prompt assessment, not waiting for routine appointment."
+          ],
+          [
+            "What protection can I expect from TT/Td?",
+            "Builds protection over time. Maternal vaccination protects the newborn via transferred antibodies. No immediate guarantee against tetanus following a contaminated wound."
+          ],
+          [
+            "When should I get help after TT/Td?",
+            "Urgent care for breathing difficulty, facial swelling, collapse, rapidly progressive severe illness. Report suspected adverse events to the clinic."
+          ],
+          [
+            "Should I wait for jaw stiffness before asking about a dirty wound?",
+            "No. A clinician can consider wound care and preventive measures before symptoms appear. Jaw stiffness or spasms already present require emergency assessment."
+          ],
+          [
+            "Can a dose recorded before my first pregnancy count?",
+            "It may count if the product, timing and record support it. Bring the earlier card so that the team can reconstruct the course across different stages of life."
+          ],
+          [
+            "Can TT/Td be given during pregnancy?",
+            "Yes. Tetanus-containing vaccine is used in pregnancy according to national guidance to protect the mother and help prevent neonatal tetanus. A health worker should review the woman's vaccination history and timing."
+          ],
+          [
+            "Where can I get TT/Td in Rwanda?",
+            "TT/Td vaccination is offered through Rwanda's health facilities and maternal immunization services. Contact the nearest health center for the current schedule and eligibility."
+          ]
+        ]
+      }
+    ],
+    "references": {
+      "C01": {
+        "organization": "CDC",
+        "title": "Vaccine administration (Pink Book, chapter 6)",
+        "url": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-6-vaccine-administration.html",
+        "evidence": "Routes and general technique; US oral rotavirus repeat-dose guidance differs from some labels.",
+        "kind": "Public health guidance",
+        "published": "2024-04-08"
+      },
+      "IMM": {
+        "organization": "WHO",
+        "title": "How do vaccines work?",
+        "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+        "kind": "Explainer",
+        "evidence": "Antigens, antibodies and memory",
+        "published": "2025-02-25"
+      },
+      "P01": {
+        "organization": "WHO prequalification / Serum Institute",
+        "title": "Td product insert (example)",
+        "url": "https://extranet.who.int/prequal/sites/default/files/vwa_vaccine/FVP-P-121-122-123_dT_SIIPL_PI-PAHO_2026.pdf",
+        "evidence": "0.5 mL product, administration and precautions.",
+        "kind": "Product information",
+        "published": "2026-01"
+      },
+      "RWA1": {
+        "organization": "RBC",
+        "title": "PHS&EPR annual report FY2025–26, Table 4 (p. 37)",
+        "url": "https://www.rbc.gov.rw/fileadmin/user_upload/report_2026/PHS-EPR_Annual_Report_FY2025-26.pdf#page=37",
+        "evidence": "Routine national schedule; IPV 2 doses, HPV 1; bOPV type 1/3.",
+        "kind": "National programme"
+      },
+      "RWA4": {
+        "organization": "Rwanda FDA / RBC",
+        "title": "Guidelines for adverse events following immunization surveillance",
+        "url": "https://rbc.gov.rw/fileadmin/user_upload/report_2024/Guideline_for_adverse_event_following_Immunization_compressed.pdf",
+        "evidence": "Rwanda AEFI surveillance and reporting. Effective 10 October 2022. Check the current reporting form with the facility.",
+        "kind": "National programme"
+      },
+      "RWA5": {
+        "organization": "RBC",
+        "title": "Contact and toll-free numbers",
+        "url": "https://rbc.gov.rw/contact",
+        "evidence": "Health information 114, ambulance 912.",
+        "kind": "National programme"
+      },
+      "W01": {
+        "organization": "WHO",
+        "title": "Table 3. WHO recommendations for interrupted or delayed routine immunization",
+        "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+        "evidence": "Catch-up principles; resume valid doses rather than restarting.",
+        "kind": "WHO schedule guidance",
+        "published": "2026-12"
+      },
+      "W02": {
+        "organization": "WHO",
+        "title": "Vaccine reaction rates information sheets",
+        "url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/guidance/reaction-rates-information-sheets",
+        "evidence": "Vaccine-specific common and rare reactions; causality assessment.",
+        "kind": "Public health guidance"
+      },
+      "W04": {
+        "organization": "WHO",
+        "title": "Maternal and neonatal tetanus elimination strategies",
+        "url": "https://www.who.int/initiatives/maternal-and-neonatal-tetanus-elimination-%28mnte%29/the-strategies",
+        "evidence": "Td five-dose maternal series if no valid prior doses.",
+        "kind": "Public health guidance"
+      },
+      "W05": {
+        "organization": "WHO",
+        "title": "Tetanus fact sheet",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/tetanus",
+        "evidence": "Disease and prevention.",
+        "kind": "Public health guidance",
+        "published": "2026-07-15"
+      },
+      "W06": {
+        "organization": "WHO",
+        "title": "Tetanus position paper",
+        "url": "https://www.who.int/docs/default-source/tetanus/wer9206.pdf",
+        "evidence": "Prior vaccination and wounds; tetanus immunoglobulin.",
+        "kind": "Public health guidance",
+        "published": "2017-02-10"
+      },
+      "PRECAUTIONS": {
+        "organization": "CDC",
+        "title": "Contraindications and precautions",
+        "url": "https://www.cdc.gov/vaccines/hcp/imz-best-practices/contraindications-precautions.html",
+        "kind": "US clinical reference",
+        "published": "2024-07-25",
+        "evidence": "General clinical screening principles. Use local guidance for the actual product."
+      }
+    }
+  }
+}

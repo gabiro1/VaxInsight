@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SUPPORT_EMAIL } from "../config";
+import { biometricCopy } from "../i18n/biometrics";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
@@ -87,9 +88,9 @@ function AboutModal({ visible, onClose }) {
 }
 
 export function ProfileMenu({ visible, navigation, user, onClose }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { colors } = useTheme();
-  const { signOut } = useAuth();
+  const { signOut, biometricEnabled } = useAuth();
   const insets = useSafeAreaInsets();
   const styles = createStyles(colors);
   const [aboutVisible, setAboutVisible] = useState(false);
@@ -114,7 +115,7 @@ export function ProfileMenu({ visible, navigation, user, onClose }) {
       <Modal
         animationType="fade"
         transparent
-        visible={visible}
+        visible={visible && !logoutPrompt}
         onRequestClose={onClose}
       >
         <View style={styles.overlay}>
@@ -130,7 +131,7 @@ export function ProfileMenu({ visible, navigation, user, onClose }) {
             <View style={styles.menuHeader}>
               <View style={styles.avatar}>
                 <Ionicons
-                  color={colors.primaryAccent}
+                  color={colors.icon}
                   name="person-outline"
                   size={21}
                 />
@@ -238,9 +239,10 @@ export function ProfileMenu({ visible, navigation, user, onClose }) {
         visible={aboutVisible}
       />
       <ConfirmDialog
+        signOut
         cancelLabel={t.cancel}
         confirmLabel={t.signOut}
-        description={t.confirmSignOutDescription}
+        description={biometricEnabled ? biometricCopy(language).logout : t.confirmSignOutDescription}
         onCancel={() => setLogoutPrompt(false)}
         onConfirm={async () => {
           setLogoutPrompt(false);
@@ -262,7 +264,7 @@ const createStyles = (colors) =>
       backgroundColor: colors.overlay,
       paddingHorizontal: layout.gutter,
     },
-    backdrop: { ...StyleSheet.absoluteFillObject },
+    backdrop: { ...StyleSheet.absoluteFill },
     menuCard: {
       width: "100%",
       maxWidth: 380,
@@ -285,7 +287,7 @@ const createStyles = (colors) =>
       borderRadius: 21,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.surfaceSecondary,
     },
     headerCopy: { flex: 1, gap: spacing.xxs },
     headerName: { color: colors.primaryText },
@@ -306,7 +308,7 @@ const createStyles = (colors) =>
       fontSize: 14,
     },
     destructiveLabel: { color: colors.error },
-    pressed: { backgroundColor: colors.accentBackground, opacity: 0.78 },
+    pressed: { backgroundColor: colors.surfaceSecondary, opacity: 0.78 },
     aboutOverlay: {
       flex: 1,
       padding: layout.gutter,

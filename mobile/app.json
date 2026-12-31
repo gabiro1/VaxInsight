@@ -3,7 +3,7 @@
     "name": "VaxInfo (EAR-VU)",
     "icon": "./assets/launch-icon.png",
     "slug": "vaxinsight-mobile",
-    "version": "1.0.11",
+    "version": "1.0.12",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "vaxinfo",
@@ -20,7 +20,7 @@
     "android": {
       "package": "com.VaxInfo.mobile",
       "usesCleartextTraffic": false,
-      "versionCode": 14,
+      "versionCode": 15,
       "permissions": [
         "INTERNET",
         "USE_BIOMETRIC",

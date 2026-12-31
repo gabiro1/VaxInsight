@@ -82,7 +82,7 @@ export function AnalysisResultsScreen({ navigation, route }) {
 
         <View style={styles.modelLine}>
           <View style={styles.modelBadge}>
-            <Ionicons color={colors.primaryAccent} name="hardware-chip-outline" size={17} />
+            <Ionicons color={colors.secondaryText} name="hardware-chip-outline" size={17} />
             <AppText style={styles.modelBadgeText}>{prediction.model_version}</AppText>
           </View>
           <AppText style={styles.taskText}>{t.analysisModelScore}</AppText>
@@ -101,7 +101,7 @@ export function AnalysisResultsScreen({ navigation, route }) {
         <View style={styles.card}>
           <View style={styles.sectionHeading}>
             <View style={styles.headingIcon}>
-              <Ionicons color={colors.primaryAccent} name="bar-chart-outline" size={20} />
+              <Ionicons color={colors.secondaryText} name="bar-chart-outline" size={20} />
             </View>
             <View style={styles.headingCopy}>
               <AppText variant="section">{t.analysisModelScores}</AppText>
@@ -136,7 +136,7 @@ export function AnalysisResultsScreen({ navigation, route }) {
             onPress={() => navigation.replace("AnalysisPrediction")}
             style={({ pressed }) => [styles.runAgain, pressed && styles.pressed]}
           >
-            <Ionicons color={colors.primaryAccent} name="refresh-outline" size={18} />
+            <Ionicons color={colors.secondaryText} name="refresh-outline" size={18} />
             <AppText style={styles.runAgainLabel}>{t.analysisRunAgain}</AppText>
           </Pressable>
         </View>
@@ -153,8 +153,8 @@ const createStyles = (colors) => StyleSheet.create({
   intro: { marginTop: spacing.xl, gap: spacing.sm },
   description: { color: colors.secondaryText, lineHeight: 23, maxWidth: 380 },
   modelLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  modelBadge: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: colors.accentBackground },
-  modelBadgeText: { color: colors.primaryAccent, fontFamily: typography.family.bodySemibold, fontSize: 12 },
+  modelBadge: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: colors.surfaceSecondary },
+  modelBadgeText: { color: colors.secondaryText, fontFamily: typography.family.bodySemibold, fontSize: 12 },
   taskText: { color: colors.mutedText, fontSize: 12 },
   summaryCard: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1 },
   summaryPositive: { backgroundColor: colors.successBackground, borderColor: colors.success },
@@ -164,12 +164,12 @@ const createStyles = (colors) => StyleSheet.create({
   summaryDescription: { color: colors.secondaryText, lineHeight: 20 },
   card: { padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: spacing.lg },
   sectionHeading: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
-  headingIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.accentBackground },
+  headingIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSecondary },
   headingCopy: { flex: 1, gap: spacing.xxs },
   sectionDescription: { color: colors.secondaryText, lineHeight: 20 },
   scoreList: { gap: spacing.md },
   actionStack: { gap: spacing.sm },
   runAgain: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.xs },
-  runAgainLabel: { color: colors.primaryAccent, fontFamily: typography.family.bodySemibold, fontSize: 14 },
+  runAgainLabel: { color: colors.accentText, fontFamily: typography.family.bodySemibold, fontSize: 14 },
   pressed: { opacity: 0.68 },
 });

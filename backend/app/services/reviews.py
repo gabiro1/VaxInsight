@@ -12,6 +12,7 @@ from app.models.narrative import (
     NarrativePublicationStatus,
     NarrativeStatus,
 )
+from app.services.guest_alerts import enqueue_review
 from app.models.fact_check import FactCheckRevision
 from app.models.review import (
     AssignmentStatus,
@@ -113,6 +114,7 @@ def create_assignment(
             narrative_id=narrative_id,
             reviewer_id=reviewer_id,
             assigned_by_user_id=actor.id,
+            assigned_at=datetime.now(UTC),
             status=AssignmentStatus.ACTIVE.value,
             review_status=ReviewStatus.PENDING.value,
         )
@@ -186,6 +188,7 @@ def reassign_assignment(
             narrative_id=narrative_id,
             reviewer_id=reviewer_id,
             assigned_by_user_id=actor.id,
+            assigned_at=datetime.now(UTC),
             status=AssignmentStatus.ACTIVE.value,
             review_status=ReviewStatus.PENDING.value,
         )
@@ -260,6 +263,26 @@ def revoke_assignment(
         raise ReviewPersistenceError from error
 
 
+def _round_has_review():
+    """Manual reassignment starts a new round. Automatic queues never reopen work."""
+    return (
+        select(NarrativeReview.id)
+        .where(
+            NarrativeReview.narrative_id == NarrativeAssignment.narrative_id,
+            NarrativeAssignment.assigned_by_user_id.is_(None)
+            | (NarrativeReview.reviewed_at >= NarrativeAssignment.assigned_at),
+        )
+        .correlate(NarrativeAssignment)
+        .exists()
+    )
+
+
+def _already_answered(db: Session, assignment_id: UUID) -> bool:
+    return bool(db.scalar(
+        select(_round_has_review()).where(NarrativeAssignment.id == assignment_id)
+    ))
+
+
 def list_assignments(
     db: Session,
     *,
@@ -267,16 +290,18 @@ def list_assignments(
     page: int,
     page_size: int,
     include_narratives: bool,
+    include_reviewed: bool = False,
 ) -> AssignmentPage:
     """List each expert's active narrative work without a manual assignment step."""
 
     filters = [NarrativeAssignment.status == AssignmentStatus.ACTIVE.value]
     if reviewer_id is not None:
         filters.append(NarrativeAssignment.reviewer_id == reviewer_id)
-        completed_review = select(NarrativeReview.id).where(
-            NarrativeReview.narrative_id == NarrativeAssignment.narrative_id
-        ).exists()
-        filters.append(~completed_review)
+        completed_review = _round_has_review()
+        if include_reviewed:
+            filters.append((~completed_review) | (NarrativeAssignment.review_status == ReviewStatus.REVIEWED.value))
+        else:
+            filters.append(~completed_review)
         private_response_in_progress = select(FactCheckRevision.narrative_id).where(
             FactCheckRevision.narrative_id == NarrativeAssignment.narrative_id,
             FactCheckRevision.state.in_(("submitted", "approved")),
@@ -295,6 +320,7 @@ def list_assignments(
                 select(NarrativeAssignment)
                 .where(*filters)
                 .order_by(
+                    (NarrativeAssignment.review_status == ReviewStatus.REVIEWED.value).asc(),
                     NarrativeAssignment.assigned_at.desc(),
                     NarrativeAssignment.id.desc(),
                 )
@@ -407,14 +433,13 @@ def get_visible_assignment(
         narrative = db.get(Narrative, assignment.narrative_id)
         if narrative is None:
             return None
-        if db.scalar(
-            select(NarrativeReview.id)
-            .where(NarrativeReview.narrative_id == assignment.narrative_id)
-            .limit(1)
-        ) is not None:
-            raise ReviewStateConflict(
-                "This narrative already has a Health Expert response"
-            )
+        # The submitting expert can revisit their completed work. Other
+        # experts' stale queue entries must no longer expose the narrative.
+        if (
+            assignment.review_status != ReviewStatus.REVIEWED.value
+            and _already_answered(db, assignment.id)
+        ):
+            return None
         return assignment, narrative
     except SQLAlchemyError as error:
         db.rollback()
@@ -429,6 +454,7 @@ def list_review_history(
     can_manage_assignments: bool,
     page: int,
     page_size: int,
+    newest_first: bool = False,
 ) -> ReviewHistoryPage | None:
     """List immutable review records only to the assigned Health Expert or administrators."""
 
@@ -453,7 +479,10 @@ def list_review_history(
             db.scalars(
                 select(NarrativeReview)
                 .where(review_filter)
-                .order_by(NarrativeReview.reviewed_at.asc(), NarrativeReview.id.asc())
+                .order_by(
+                    NarrativeReview.reviewed_at.desc() if newest_first else NarrativeReview.reviewed_at.asc(),
+                    NarrativeReview.id.desc() if newest_first else NarrativeReview.id.asc(),
+                )
                 .offset((page - 1) * page_size)
                 .limit(page_size)
             )
@@ -557,6 +586,7 @@ def submit_review(
     notes: str | None,
     public_message: str | None,
     evidence: list[ReviewEvidenceCreate],
+    previous_review_id: UUID | None = None,
 ) -> ReviewWithEvidence | None:
     """Append one immutable review record and mark the active assignment reviewed."""
 
@@ -573,19 +603,32 @@ def submit_review(
             or assignment.reviewer_id != actor.id
         ):
             return None
-        if assignment.review_status == ReviewStatus.PENDING.value:
-            # Opening a review and submitting its answer are one user action.
-            assignment.review_status = ReviewStatus.IN_REVIEW.value
-        elif assignment.review_status != ReviewStatus.IN_REVIEW.value:
-            raise ReviewStateConflict(
-                "Only pending or in-review assignments can receive an answer"
-            )
+        revising = assignment.review_status == ReviewStatus.REVIEWED.value
+        if not revising and assignment.review_status not in {
+            ReviewStatus.PENDING.value, ReviewStatus.IN_REVIEW.value
+        }:
+            raise ReviewStateConflict("This assignment cannot receive a review")
 
-        narrative = db.get(Narrative, assignment.narrative_id)
+        # Different experts have separate assignments for the same narrative.
+        # Serialize submissions on their shared row before checking for a reply.
+        narrative = db.get(Narrative, assignment.narrative_id, with_for_update=True)
         if narrative is None:
             return None
+        if revising:
+            latest = db.scalar(
+                select(NarrativeReview)
+                .where(NarrativeReview.narrative_id == assignment.narrative_id)
+                .order_by(NarrativeReview.reviewed_at.desc(), NarrativeReview.id.desc())
+                .limit(1)
+            )
+            if (not latest or latest.id != previous_review_id
+                    or latest.assignment_id != assignment.id or latest.reviewer_id != actor.id):
+                raise ReviewStateConflict("Reopen the latest review before submitting an update")
+        elif previous_review_id is not None or _already_answered(db, assignment.id):
+            raise ReviewStateConflict("This narrative already has a Health Expert response")
 
         review = NarrativeReview(
+            reviewed_at=datetime.now(UTC),
             assignment_id=assignment.id,
             narrative_id=assignment.narrative_id,
             reviewer_id=actor.id,
@@ -637,6 +680,7 @@ def submit_review(
             narrative.published_at = None
             narrative.published_by_user_id = None
         narrative.updated_at = datetime.now(UTC)
+        enqueue_review(db, narrative)
         add_audit_event(
             db,
             action="narrative_review_submitted",
@@ -646,6 +690,7 @@ def submit_review(
                 "assignment_status": assignment.status,
                 "review_status": ReviewStatus.REVIEWED.value,
                 "outcome": _permission_value(outcome),
+                **({"previous_review_id": str(previous_review_id)} if revising else {}),
             },
         )
         db.commit()

@@ -54,6 +54,7 @@ class Page(BaseModel):
 
 @router.post("/vaccine-content/{article_id}/reports")
 def report(article_id: UUID, body: ReportInput, request: Request, actor: Reader, db: Database):
+    """Report an issue with a vaccine article."""
     if not settings.RATE_LIMIT_ENABLED:
         raise HTTPException(503, "Report intake unavailable")
     enforce_rate_limit(db, request, scope="article_report", limit=settings.ARTICLE_REPORT_RATE_LIMIT, identity=str(actor.id))
@@ -82,6 +83,7 @@ def report(article_id: UUID, body: ReportInput, request: Request, actor: Reader,
 
 @router.get("/admin/article-reports", response_model=Page)
 def queue(actor: Moderator, db: Database, before: Annotated[int | None, Query(ge=1)] = None):
+    """List article reports for moderation."""
     query = select(ArticleReport, VaccineContent).join(VaccineContent).where(ArticleReport.state == "open")
     if before is not None:
         query = query.where(ArticleReport.id < before)
@@ -94,6 +96,7 @@ def queue(actor: Moderator, db: Database, before: Annotated[int | None, Query(ge
 
 @router.post("/admin/article-reports/{report_id}/decision")
 def decide(report_id: int, body: DecisionInput, actor: Moderator, db: Database):
+    """Record a moderation decision for an article report."""
     result = db.execute(update(ArticleReport).where(ArticleReport.id == report_id, ArticleReport.state == "open",
         ArticleReport.article_version == body.article_version).values(state=body.decision).returning(ArticleReport.article_id))
     article_id = result.scalar_one_or_none()
