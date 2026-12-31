@@ -44,7 +44,7 @@ for (const mode of ["light", "dark"]) {
     visit(exports.Document({article, list:[]}));
     const find = type => nodes.filter(n => n.type === type);
     const questions = article.sections.at(-1).faq;
-    assert.equal(questions.length, 10);
+    assert.equal(questions.length, 12);
     assert.deepEqual(find("Disclosure").map(node => node.props.title), questions.map(([title]) => title));
     assert.equal(find("View").filter(n => n.props.accessibilityRole === "image").length, 4);
     assert.equal(find("ScrollView").filter(n => n.props.horizontal).length, 1);

@@ -13,7 +13,7 @@ test("administrator and Health Expert content reads use the public content contr
   const content = read("src/screens/AdminVaccineContentScreen.js");
   const publicContent = read("src/screens/OfficialVaccineInfoScreen.js");
 
-  assert.match(content, /api\.listAdminVaccineContent\(token, \{ language: form\.language \}\)/);
+  assert.match(content, /api\.listAdminVaccineContent\(token\)/);
   assert.match(content, /\["administrator", "reviewer"\]\.includes\(user\?\.role\)/);
   assert.match(publicContent, /\["administrator", "reviewer"\]\.includes\(user\?\.role\)/);
   assert.match(publicContent, /!isLearningMaterials && canManageContent/);

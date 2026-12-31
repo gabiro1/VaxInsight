@@ -66,8 +66,10 @@ test("CHW home copy and data sections remain source-backed", () => {
   assert.match(home, /personalSummary\.activity\?\.submitted/);
   assert.match(home, /personalSummary\.activity\?\.under_review/);
   assert.match(home, /personalSummary\.activity\?\.reviewed/);
+  assert.match(home, /api\.listVaccineContent/);
+  assert.match(home, /api\.listArticles/);
   assert.match(home, /api\.listVaxInfoKnowledge/);
-  assert.match(home, /knowledge: vaccineContent\[0\]/);
+  assert.match(home, /knowledge: item/);
   assert.match(home, /VaccineArticleDetail/);
   assert.doesNotMatch(home, /navigation\.navigate\("Resources"\)/);
   assert.doesNotMatch(home, /\{mayAsk\(user\)/);

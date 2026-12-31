@@ -138,12 +138,12 @@ async function writePreferences(token, body) {
 
 // Public knowledge only. Never store questions or responses in this cache.
 const knowledgeCache = new Map();
-function knowledge(path) {
+function knowledge(path, force = false) {
   const cached = knowledgeCache.get(path);
-  if (cached && cached.expires > Date.now()) return cached.value;
-  const value = request(path).catch(error => {
+  if (!force && cached && cached.expires > Date.now()) return cached.value;
+  const value = request(path);
+  value.catch(() => {
     if (knowledgeCache.get(path)?.value === value) knowledgeCache.delete(path);
-    throw error;
   });
   if (knowledgeCache.size >= 24) knowledgeCache.delete(knowledgeCache.keys().next().value);
   knowledgeCache.set(path, { value, expires: Date.now() + 300000 });
@@ -301,8 +301,8 @@ export const api = {
   } : {}),
   listArticles: (language) => request(withQuery("/vaxinfo/articles", { language })),
   getArticle: (slug, language) => request(withQuery(`/vaxinfo/articles/${encodeURIComponent(slug)}`, { language })),
-  listVaxInfoKnowledge: (params) =>
-    knowledge(withQuery("/vaxinfo/knowledge", params)),
+  listVaxInfoKnowledge: (params, force = false) =>
+    knowledge(withQuery("/vaxinfo/knowledge", params), force),
   getVaccineContent: (contentId) =>
     request(`/vaccine-content/${contentId}`),
   createQuestion: (token, body, headers) =>

@@ -48,6 +48,12 @@ import { StatusPill } from "../components/StatusPill";
 import { EmptyState, ErrorState } from "../components/StateView";
 import { NotificationInboxScreen } from "./NotificationInboxScreen";
 
+function updateTimestamp(item) {
+  const value = item.published_at || item.approved_at || item.updated_at || item.reviewed_at || item.created_at;
+  const time = value ? Date.parse(value) : 0;
+  return Number.isFinite(time) ? time : 0;
+}
+
 function PlatformMetric({ colors, icon, label, value, suffix = "", styles }) {
   return (
     <View style={styles.platformMetric}>
@@ -162,18 +168,32 @@ export function HomeScreen({ navigation }) {
     [navigation, loadPersonalSummary],
   );
 
-  const loadVaccineContent = useCallback(async () => {
+  const loadVaccineContent = useCallback(async (force = false) => {
     setVaccineLoading(true);
     setVaccineError("");
+    const articleLanguage = ["en", "rw", "fr"].includes(language) ? language : "en";
     try {
-      const result = await api.listVaxInfoKnowledge({});
-      setVaccineContent((Array.isArray(result) ? result : []).slice(0, 1));
+      const [published, editions, knowledge] = await Promise.allSettled([
+        api.listVaccineContent({}),
+        api.listArticles(articleLanguage).then(items =>
+          items.length || articleLanguage === "en" ? items : api.listArticles("en")),
+        api.listVaxInfoKnowledge({}, force),
+      ]);
+      if (published.status === "rejected" && editions.status === "rejected" && knowledge.status === "rejected") {
+        throw published.reason;
+      }
+      const entries = [
+        ...(Array.isArray(published.value) ? published.value : []),
+        ...(Array.isArray(editions.value) ? editions.value : []),
+        ...(Array.isArray(knowledge.value) ? knowledge.value : []),
+      ].sort((left, right) => updateTimestamp(right) - updateTimestamp(left));
+      setVaccineContent(entries.slice(0, 1));
     } catch (requestError) {
       setVaccineError(getPublicContentErrorMessage(requestError, t));
     } finally {
       setVaccineLoading(false);
     }
-  }, [t]);
+  }, [language, t]);
 
   const loadAdminSummary = useCallback(async () => {
     if (!isAdmin) return;
@@ -217,7 +237,7 @@ export function HomeScreen({ navigation }) {
           : canManageNarratives && !isChw
             ? loadRecentNarratives()
             : Promise.resolve(),
-        loadVaccineContent(),
+        loadVaccineContent(true),
         isAdmin ? loadAdminSummary() : Promise.resolve(),
       ]);
     } catch (requestError) {
@@ -607,7 +627,7 @@ export function HomeScreen({ navigation }) {
           </View>
         ) : null}
 
-        <VaccinePreview navigation={navigation} styles={styles} colors={colors} t={t}
+        <VaccinePreview navigation={navigation} styles={styles} colors={colors} language={language} t={t}
           vaccineContent={vaccineContent} vaccineError={vaccineError} vaccineLoading={vaccineLoading}
           retry={loadVaccineContent} />
 
@@ -691,9 +711,14 @@ export function HomeScreen({ navigation }) {
   );
 }
 
-function VaccinePreview({ navigation, styles, colors, t, vaccineContent, vaccineError, vaccineLoading, retry }) {
+function VaccinePreview({ navigation, styles, colors, language, t, vaccineContent, vaccineError, vaccineLoading, retry }) {
   const article = useRef(null);
   const reduced = useMotionDisabled();
+  const item = vaccineContent[0];
+  const title = item?.title || item?.vaccine || "";
+  const subtitle = item?.topic || item?.category || (item?.slug ? item.slug.toUpperCase() : "");
+  const date = item?.published_at || item?.updated_at || item?.reviewed_at;
+  const meta = [subtitle, date ? formatDate(date, language) : ""].filter(Boolean).join("  •  ");
   return (
     <View style={styles.updatesSection}>
       <View style={styles.sectionHeader}>
@@ -727,7 +752,7 @@ function VaccinePreview({ navigation, styles, colors, t, vaccineContent, vaccine
         <ErrorState
           actionLabel={t.retry}
           description={vaccineError}
-          onRetry={retry}
+          onRetry={() => retry(true)}
           title={
             vaccineError === t.serviceUnavailable
               ? t.serviceUnavailable
@@ -743,13 +768,13 @@ function VaccinePreview({ navigation, styles, colors, t, vaccineContent, vaccine
           <Pressable
             accessibilityRole="button"
             ref={article}
-            accessibilityLabel={vaccineContent[0].vaccine}
+            accessibilityLabel={title}
             onPress={() => measureOrigin(article, reduced, origin =>
-              navigation.navigate("VaccineArticleDetail", {
-                origin,
-                previewTitle: vaccineContent[0].vaccine,
-                knowledge: vaccineContent[0],
-              })
+              navigation.navigate("VaccineArticleDetail", item.slug
+                ? { origin, slug: item.slug, previewTitle: title }
+                : item.title
+                  ? { origin, contentId: item.id, previewTitle: title }
+                  : { origin, previewTitle: title, knowledge: item })
             )}
             style={({ pressed }) => [
               styles.updateCard,
@@ -765,14 +790,14 @@ function VaccinePreview({ navigation, styles, colors, t, vaccineContent, vaccine
                 />
               </View>
               <View style={styles.updateCopy}>
-                <AppText variant="card">{vaccineContent[0].vaccine}</AppText>
+                <AppText variant="card">{title}</AppText>
                 <AppText style={styles.updateMeta}>
-                  {vaccineContent[0].topic}
+                  {meta}
                 </AppText>
               </View>
             </View>
             <AppText numberOfLines={4} style={styles.updateSummary}>
-              {vaccineContent[0].detail}
+              {item.summary || item.detail}
             </AppText>
           </Pressable>
         </Reveal>
@@ -895,7 +920,7 @@ function GuestHome({
           ))}
         </View>
 
-        <VaccinePreview navigation={navigation} styles={styles} colors={colors} t={t}
+        <VaccinePreview navigation={navigation} styles={styles} colors={colors} language={language} t={t}
           vaccineContent={vaccineContent} vaccineError={vaccineError} vaccineLoading={vaccineLoading}
           retry={retry} />
       </Animated.ScrollView>

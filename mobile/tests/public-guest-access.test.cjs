@@ -35,8 +35,10 @@ test("guest Home keeps the contribution actions public and minimal", () => {
   const account = read("src/screens/AccountScreen.js");
 
   assert.match(home, /if \(!user\)/);
+  assert.match(home, /api\.listVaccineContent/);
+  assert.match(home, /api\.listArticles/);
   assert.match(home, /api\.listVaxInfoKnowledge/);
-  assert.match(home, /knowledge: vaccineContent\[0\]/);
+  assert.match(home, /knowledge: item/);
   assert.match(home, /<EmptyState/);
   assert.doesNotMatch(home, /<ProfileMenu/);
   assert.match(home, /onPress=\{\(\) => navigation\.navigate\("Account"\)\}/);
