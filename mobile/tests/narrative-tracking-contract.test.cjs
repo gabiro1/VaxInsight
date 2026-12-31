@@ -33,3 +33,14 @@ test("narrative tracking uses the existing narrative surfaces and secure API con
   assert.doesNotMatch(narrativeDetail, /TrackNarrative|trackNarrative/);
   assert.doesNotMatch(tabs, /TrackNarrative/);
 });
+
+test("guest receipt feedback never uses native animation runtimes", () => {
+  const composer = read("src/screens/NarrativeComposerScreen.js");
+  const feedback = read("src/components/RiveFeedback.js");
+
+  assert.match(composer, /submittedNarrative\.tracking_code/);
+  assert.match(composer, /<ReceiptBurst \/>/);
+  assert.doesNotMatch(composer, /react-native-reanimated|receiptEntrance/);
+  assert.doesNotMatch(feedback, /@rive-app\/react-native|useRiveFile|react-native-reanimated/);
+  assert.match(feedback, /Animated\.timing/);
+});

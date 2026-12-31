@@ -1,6 +1,4 @@
 import { ConsentField } from "./PolicyScreen";
-import Animated from "react-native-reanimated";
-import { receiptEntrance } from "../components/Motion";
 import { ReceiptBurst } from "../components/RiveFeedback";
 import { RevealScreen } from "../components/FeedbackMotion";
 import { guestAlertHeaders } from "../utils/guestAlertProfile";
@@ -119,9 +117,9 @@ export function NarrativeComposerScreen({ navigation, route }) {
             title={t.narrativeSubmittedTitle}
           />
           <View style={styles.successCard}>
-            <Animated.View entering={receiptEntrance} style={styles.successIcon}>
+            <View style={styles.successIcon}>
               <Ionicons color={colors.success} name="checkmark" size={30} />
-            </Animated.View>
+            </View>
             <ReceiptBurst />
             <AppText style={styles.description}>{t.narrativeSubmittedDescription}</AppText>
             <View style={styles.trackingCard}>
