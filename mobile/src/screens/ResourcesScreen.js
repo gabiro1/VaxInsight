@@ -1,6 +1,4 @@
-import { Skeleton } from "../components/Skeleton";
 import { Ionicons } from "@expo/vector-icons";
-import { useCallback, useEffect, useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -9,58 +7,29 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
-import { getPublicContentErrorMessage } from "../utils/errors";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { EmptyState, ErrorState } from "../components/StateView";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { TextButton } from "../components/PrimaryButton";
 import { ScreenHeader } from "../components/ScreenPrimitives";
 
 export function ResourcesScreen({ navigation }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { colors } = useTheme();
   const { user } = useAuth();
   const styles = createStyles(colors);
-  const contentLanguage = language === "rw" ? "rw" : "en";
   const isReviewer = user?.role === "reviewer";
   const canAskQuestion =
     !user || ["community_member", "chw", "reviewer"].includes(user.role);
-  const [learningMaterials, setLearningMaterials] = useState([]);
-  const [learningMaterialsLoading, setLearningMaterialsLoading] =
-    useState(true);
-  const [learningMaterialsError, setLearningMaterialsError] = useState("");
   const reviewerGuidanceSteps = [
     t.reviewerGuidanceStepOne,
     t.reviewerGuidanceStepTwo,
     t.reviewerGuidanceStepThree,
     t.reviewerGuidanceStepFour,
   ];
-
-  const loadLearningMaterials = useCallback(async () => {
-    setLearningMaterialsLoading(true);
-    setLearningMaterialsError("");
-    try {
-      const result = await api.listVaccineContent({
-        language: contentLanguage,
-        category: "learning_materials",
-      });
-      setLearningMaterials(Array.isArray(result) ? result : []);
-    } catch (requestError) {
-      setLearningMaterials([]);
-      setLearningMaterialsError(getPublicContentErrorMessage(requestError, t));
-    } finally {
-      setLearningMaterialsLoading(false);
-    }
-  }, [contentLanguage, t]);
-
-  useEffect(() => {
-    loadLearningMaterials();
-  }, [loadLearningMaterials]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -190,66 +159,6 @@ export function ResourcesScreen({ navigation }) {
           </View>
         </Pressable>
 
-        {learningMaterials.length ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.learningMaterials}
-            onPress={() =>
-              navigation.navigate("VaccineInfo", {
-                category: "learning_materials",
-              })
-            }
-            style={({ pressed }) => [
-              styles.featureCard,
-              pressed && styles.pressed,
-            ]}
-          >
-            <View style={[styles.featureIcon, styles.learningMaterialsIcon]}>
-              <Ionicons
-                color={colors.secondaryText}
-                name="school-outline"
-                size={25}
-              />
-            </View>
-            <View style={styles.cardCopy}>
-              <AppText variant="card">{t.learningMaterials}</AppText>
-              <AppText style={styles.cardDescription}>
-                {t.learningMaterialsIntro}
-              </AppText>
-              <View style={styles.cardAction}>
-                <AppText style={styles.actionLabel}>
-                  {t.viewLearningMaterials}
-                </AppText>
-              </View>
-            </View>
-          </Pressable>
-        ) : null}
-        {learningMaterialsError ? (
-          <ErrorState
-            actionLabel={t.retry}
-            description={learningMaterialsError}
-            onRetry={loadLearningMaterials}
-            title={
-              learningMaterialsError === t.serviceUnavailable
-                ? t.serviceUnavailable
-                : t.genericError
-            }
-          />
-        ) : null}
-        {learningMaterialsLoading ? (
-          <Skeleton label={t.loading} count={3} />
-        ) : null}
-        {!isReviewer &&
-        !learningMaterialsLoading &&
-        !learningMaterialsError &&
-        !learningMaterials.length ? (
-          <EmptyState
-            description={t.learningResourcesEmptyDescription}
-            icon="school-outline"
-            title={t.learningResourcesEmptyTitle}
-          />
-        ) : null}
-
         {isReviewer ? (
           <>
             <View style={styles.learningSection}>
@@ -346,7 +255,6 @@ const createStyles = (colors) =>
       backgroundColor: colors.surfaceSecondary,
     },
     questionIcon: { backgroundColor: colors.surfaceSecondary },
-    learningMaterialsIcon: { backgroundColor: colors.surfaceSecondary },
     cardCopy: { flex: 1, gap: spacing.xs },
     cardDescription: { color: colors.secondaryText, lineHeight: 21 },
     cardAction: {

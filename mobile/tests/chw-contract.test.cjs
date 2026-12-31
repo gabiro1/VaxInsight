@@ -86,21 +86,21 @@ test("CHWs open the community narrative queue from the primary navigation", () =
   assert.match(tabs, /privateCopy\(language\)\.title/);
 });
 
-test("CHWs use official vaccine information instead of a separate learning-materials shortcut", () => {
+test("More menu uses official vaccine information without a learning-materials shortcut", () => {
   const tabs = read("src/components/BottomTabBar.js");
 
-  assert.match(tabs, /role !== "reviewer" && role !== "chw"/);
+  assert.doesNotMatch(tabs, /learning-materials/);
   assert.match(tabs, /official-vaccine-info/);
   assert.match(tabs, /route: "VaccineInfo"/);
 });
 
-test("resources keep unavailable learning content honest and expose original sources", () => {
+test("resources link to official sources and the vaccine information library", () => {
   const resources = read("src/screens/ResourcesScreen.js");
   const article = read("src/screens/VaccineArticleDetailScreen.js");
   const vaccineInfo = read("src/screens/OfficialVaccineInfoScreen.js");
 
-  assert.match(resources, /<EmptyState/);
-  assert.match(resources, /learningResourcesEmptyDescription/);
+  assert.doesNotMatch(resources, /learning_materials/);
+  assert.match(resources, /navigation\.navigate\("VaccineInfo"\)/);
   assert.match(article, /Linking\.openURL/);
   assert.match(vaccineInfo, /item\.source\?\.url/);
 });

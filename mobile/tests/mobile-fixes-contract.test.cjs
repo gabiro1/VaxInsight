@@ -16,7 +16,7 @@ test("administrator and Health Expert content reads use the public content contr
   assert.match(content, /api\.listAdminVaccineContent\(token\)/);
   assert.match(content, /\["administrator", "reviewer"\]\.includes\(user\?\.role\)/);
   assert.match(publicContent, /\["administrator", "reviewer"\]\.includes\(user\?\.role\)/);
-  assert.match(publicContent, /!isLearningMaterials && canManageContent/);
+  assert.match(publicContent, /!reviewing && canManageContent/);
   assert.doesNotMatch(publicContent, /navigation\.navigate\("AuthChoice"\)/);
 });
 
@@ -119,7 +119,7 @@ test("verification, notification, invalid-route, and picker failures have recove
   assert.match(notifications, /ErrorState/);
   assert.match(routeState, /invalidRouteDescription/);
   assert.match(adminImport, /catch \(pickerError\)/);
-  assert.match(resources, /onRetry=\{loadLearningMaterials\}/);
+  assert.doesNotMatch(resources, /loadLearningMaterials/);
   assert.match(hero, /onError=\{\(\) => setImageError\(true\)\}/);
 });
 

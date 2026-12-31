@@ -221,17 +221,6 @@ export function BottomTabBar({
       icon: "checkmark-circle-outline",
       label: t.approvedNarratives,
     },
-    ...(role !== "reviewer" && role !== "chw"
-      ? [
-          {
-            id: "learning-materials",
-            route: "VaccineInfo",
-            params: { category: "learning_materials" },
-            icon: "school-outline",
-            label: t.learningMaterials,
-          },
-        ]
-      : []),
     ...(role === "community_member" || role === "chw" || role === "reviewer"
       ? [
           {

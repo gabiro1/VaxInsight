@@ -11,7 +11,7 @@ import { PreviewControl, useArticlePreview } from "../context/ArticlePreview";
 import { useAuth } from "../context/AuthContext";
 import { getShadows, layout, radii, spacing } from "../theme/tokens";
 import { AppText } from "../components/AppText";
-import { EmptyState, ErrorState, FullScreenLoader } from "../components/StateView";
+import { EmptyState, ErrorState } from "../components/StateView";
 import { InlineNotice } from "../components/InlineNotice";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { PrimaryButton } from "../components/PrimaryButton";
@@ -24,7 +24,6 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
   const { user } = useAuth();
   const preview = useArticlePreview()?.articles;
   const styles = createStyles(colors);
-  const contentLanguage = language === "rw" ? "rw" : "en";
   const articleLanguage = ["en", "rw", "fr"].includes(language) ? language : "en";
   const canManageContent = ["administrator", "reviewer"].includes(user?.role);
   const [items, setItems] = useState([]);
@@ -33,7 +32,6 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
   const [error, setError] = useState("");
   const [sourceError, setSourceError] = useState("");
   const contentCategory = route?.params?.category || "";
-  const isLearningMaterials = contentCategory === "learning_materials";
 
   const load = useCallback(
     async (isRefresh = false) => {
@@ -42,10 +40,8 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
       setError("");
       try {
         const [library, editions] = await Promise.allSettled([
-          isLearningMaterials
-            ? api.listVaccineContent({ language: contentLanguage, category: contentCategory })
-            : api.listVaxInfoKnowledge(contentCategory ? { topic: contentCategory } : {}),
-          isLearningMaterials ? [] : api.listArticles(articleLanguage),
+          api.listVaxInfoKnowledge(contentCategory ? { topic: contentCategory } : {}),
+          api.listArticles(articleLanguage),
         ]);
         const guides = editions.value || [];
         if (library.status === "rejected" && (!guides.length || contentCategory)) throw library.reason;
@@ -68,7 +64,7 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
         setRefreshing(false);
       }
     },
-    [contentCategory, contentLanguage, articleLanguage, t],
+    [contentCategory, articleLanguage, t],
   );
 
   useEffect(() => {
@@ -89,8 +85,6 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
   const visibleItems = reviewing ? preview : items;
   const noteIndex = visibleItems.findIndex(row => !row.slug && !row.title);
   const notesLabel = ({ rw: "Ingingo z’ubuzima", fr: "Fiches thématiques" })[language] || "Topic notes";
-  if (!reviewing && isLearningMaterials && loading && !items.length) return <FullScreenLoader label={t.loading} />;
-
   return (
     <RevealScreen style={styles.safeArea}>
       <FlatList
@@ -112,15 +106,15 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
         <ScreenHeader
           navigation={navigation}
           right={<LanguageSelector />}
-          title={isLearningMaterials ? t.learningMaterials : t.officialVaccineInfo}
+          title={t.officialVaccineInfo}
         />
 
         <View style={styles.intro}>
           <AppText style={styles.description}>
-            {isLearningMaterials ? t.learningMaterialsIntro : t.officialVaccineInfoIntro}
+            {t.officialVaccineInfoIntro}
           </AppText>
           {__DEV__ && !contentCategory && <PreviewControl />}
-          {!reviewing && !isLearningMaterials && canManageContent ? (
+          {!reviewing && canManageContent ? (
             <PrimaryButton
               icon={<Ionicons color={colors.primaryButtonText} name="add-outline" size={19} />}
               label={t.adminAddAnotherContent}
@@ -141,9 +135,9 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
         ) : null}
         {!reviewing && !loading && !error && !items.length ? (
           <EmptyState
-            description={isLearningMaterials ? t.learningMaterialsEmptyDescription : t.officialVaccineInfoEmptyDescription}
-            icon={isLearningMaterials ? "school-outline" : "shield-checkmark-outline"}
-            title={isLearningMaterials ? t.learningMaterialsEmptyTitle : t.officialVaccineInfoEmptyTitle}
+            description={t.officialVaccineInfoEmptyDescription}
+            icon="shield-checkmark-outline"
+            title={t.officialVaccineInfoEmptyTitle}
           />
         ) : null}
         {sourceError ? <InlineNotice message={sourceError} /> : null}
@@ -165,7 +159,7 @@ export function OfficialVaccineInfoScreen({ navigation, route }) {
                   <View style={styles.iconCircle}>
                     <Ionicons
                       color={colors.icon}
-                      name={isLearningMaterials ? "school-outline" : "shield-checkmark-outline"}
+                      name="shield-checkmark-outline"
                       size={22}
                     />
                   </View>
