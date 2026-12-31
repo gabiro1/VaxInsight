@@ -6006,6 +6006,7 @@ for (const language of Object.keys(translations)) {
 
 const vaccineContentManagementCopy = {
   en: {
+    adminAddContent: "Add content",
     adminEditContent: "Edit content",
     adminUpdateContent: "Update vaccine content",
     adminDeleteContent: "Delete",
@@ -6016,6 +6017,7 @@ const vaccineContentManagementCopy = {
     noManagedContent: "No managed vaccine content is available yet.",
   },
   rw: {
+    adminAddContent: "Ongeraho amakuru",
     adminEditContent: "Hindura amakuru",
     adminUpdateContent: "Vugurura amakuru y'inkingo",
     adminDeleteContent: "Siba",
@@ -6026,6 +6028,7 @@ const vaccineContentManagementCopy = {
     noManagedContent: "Nta makuru y'inkingo acungwa arimo.",
   },
   fr: {
+    adminAddContent: "Ajouter du contenu",
     adminEditContent: "Modifier le contenu",
     adminUpdateContent: "Mettre à jour le contenu vaccinal",
     adminDeleteContent: "Supprimer",
@@ -6036,6 +6039,7 @@ const vaccineContentManagementCopy = {
     noManagedContent: "Aucun contenu vaccinal géré n’est disponible.",
   },
   ar: {
+    adminAddContent: "????? ?????",
     adminEditContent: "تعديل المحتوى",
     adminUpdateContent: "تحديث محتوى اللقاح",
     adminDeleteContent: "حذف",
@@ -6046,6 +6050,7 @@ const vaccineContentManagementCopy = {
     noManagedContent: "لا يوجد محتوى لقاحات مُدار بعد.",
   },
   am: {
+    adminAddContent: "??? ???",
     adminEditContent: "ይዘቱን አርትዕ",
     adminUpdateContent: "የክትባት ይዘትን አዘምን",
     adminDeleteContent: "ሰርዝ",
@@ -6056,6 +6061,7 @@ const vaccineContentManagementCopy = {
     noManagedContent: "ምንም የሚተዳደር የክትባት ይዘት የለም።",
   },
   id: {
+    adminAddContent: "Tambah konten",
     adminEditContent: "Edit konten",
     adminUpdateContent: "Perbarui konten vaksin",
     adminDeleteContent: "Hapus",
@@ -6066,6 +6072,7 @@ const vaccineContentManagementCopy = {
     noManagedContent: "Belum ada konten vaksin yang dikelola.",
   },
   sw: {
+    adminAddContent: "Ongeza maudhui",
     adminEditContent: "Hariri maudhui",
     adminUpdateContent: "Sasisha maudhui ya chanjo",
     adminDeleteContent: "Futa",
@@ -6076,6 +6083,7 @@ const vaccineContentManagementCopy = {
     noManagedContent: "Hakuna maudhui ya chanjo yanayosimamiwa bado.",
   },
   lg: {
+    adminAddContent: "Yongeraho obubaka",
     adminEditContent: "Kyusa obubaka",
     adminUpdateContent: "Kyusa obubaka bw'enso y'okugema",
     adminDeleteContent: "Ssaawo",

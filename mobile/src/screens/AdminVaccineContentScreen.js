@@ -43,6 +43,7 @@ export function AdminVaccineContentScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [formVisible, setFormVisible] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -84,15 +85,25 @@ export function AdminVaccineContentScreen({ navigation }) {
     setForm((current) => ({ ...current, [name]: value }));
   };
 
+  const closeForm = () => {
+    setForm({ ...initialForm });
+    setEditingId(null);
+    setFormVisible(false);
+    setError("");
+    setNotice("");
+  };
+
   const startNewContent = () => {
     setForm({ ...initialForm });
     setEditingId(null);
+    setFormVisible(true);
     setError("");
     setNotice("");
   };
 
   const editContent = (item) => {
     setEditingId(item.id);
+    setFormVisible(true);
     setForm({
       sourceAuthority: item.source?.authority || "",
       sourceName: item.source?.name || "",
@@ -124,7 +135,7 @@ export function AdminVaccineContentScreen({ navigation }) {
             setNotice("");
             try {
               await authenticatedRequest((token) => api.deleteVaccineContent(token, item.id));
-              if (editingId === item.id) startNewContent();
+              if (editingId === item.id) closeForm();
               setNotice(t.adminContentDeleted);
               await loadManagedContent();
             } catch (requestError) {
@@ -184,6 +195,7 @@ export function AdminVaccineContentScreen({ navigation }) {
         setNotice(`${t.contentCreated}. ${t.contentCreatedDescription}`);
       }
       setEditingId(null);
+      setFormVisible(false);
       await loadManagedContent();
     } catch (requestError) {
       setError(getErrorMessage(requestError, t));
@@ -202,79 +214,76 @@ export function AdminVaccineContentScreen({ navigation }) {
           {error ? <InlineNotice message={error} /> : null}
           {notice ? <InlineNotice message={notice} tone="success" /> : null}
 
-          <AdminCard>
-            <View style={styles.formHeading}>
-              <View style={styles.iconCircle}><Ionicons color={colors.secondaryText} name="shield-checkmark-outline" size={23} /></View>
-              <View style={styles.formCopy}>
-                <AppText variant="card">{t.adminManageContent}</AppText>
-                <AppText style={styles.helper}>{t.contentApprovalNote}</AppText>
+          {formVisible ? (
+            <AdminCard>
+              <View style={styles.formHeading}>
+                <View style={styles.iconCircle}><Ionicons color={colors.secondaryText} name="shield-checkmark-outline" size={23} /></View>
+                <View style={styles.formCopy}>
+                  <AppText variant="card">{editingId ? t.adminEditContent : t.adminAddContent}</AppText>
+                  <AppText style={styles.helper}>{t.contentApprovalNote}</AppText>
+                </View>
               </View>
-            </View>
-            {notice ? (
-              <SecondaryButton
-                label={t.adminAddAnotherContent}
-                onPress={startNewContent}
-              />
-            ) : null}
-            {editingId ? <AppText style={styles.editingLabel}>{t.adminEditContent}</AppText> : null}
-            <AppText variant="section">{t.vaccineSource}</AppText>
-            <InputField label={t.contentAuthority} onChangeText={(value) => updateField("sourceAuthority", value)} value={form.sourceAuthority} />
-            <InputField label={t.contentSourceName} onChangeText={(value) => updateField("sourceName", value)} value={form.sourceName} />
-            <InputField autoCapitalize="none" autoCorrect={false} keyboardType="url" label={t.contentSourceUrl} onChangeText={(value) => updateField("sourceUrl", value)} value={form.sourceUrl} />
-            <InputField label={t.contentJurisdiction} onChangeText={(value) => updateField("sourceJurisdiction", value)} value={form.sourceJurisdiction} />
+              <SecondaryButton icon={<Ionicons color={colors.primaryAccent} name="arrow-back-outline" size={18} />} label={t.cancel} onPress={closeForm} />
+              <AppText variant="section">{t.vaccineSource}</AppText>
+              <InputField label={t.contentAuthority} onChangeText={(value) => updateField("sourceAuthority", value)} value={form.sourceAuthority} />
+              <InputField label={t.contentSourceName} onChangeText={(value) => updateField("sourceName", value)} value={form.sourceName} />
+              <InputField autoCapitalize="none" autoCorrect={false} keyboardType="url" label={t.contentSourceUrl} onChangeText={(value) => updateField("sourceUrl", value)} value={form.sourceUrl} />
+              <InputField label={t.contentJurisdiction} onChangeText={(value) => updateField("sourceJurisdiction", value)} value={form.sourceJurisdiction} />
 
-            <AppText variant="section">{t.contentLanguage}</AppText>
-            <View style={styles.chipWrap}>
-              <ChoiceChip label="Kinyarwanda" onPress={() => updateField("language", "rw")} selected={form.language === "rw"} />
-              <ChoiceChip label="English" onPress={() => updateField("language", "en")} selected={form.language === "en"} />
-              <ChoiceChip label="Fran?ais" onPress={() => updateField("language", "fr")} selected={form.language === "fr"} />
-            </View>
-            <InputField label={t.contentCategory} onChangeText={(value) => updateField("category", value)} value={form.category} />
-            <InputField label={t.contentTitle} onChangeText={(value) => updateField("title", value)} value={form.title} />
-            <MultilineField label={t.contentSummary} onChangeText={(value) => updateField("summary", value)} value={form.summary} />
-            <MultilineField label={t.contentBody} onChangeText={(value) => updateField("body", value)} style={styles.bodyField} value={form.body} />
-            <InputField keyboardType="number-pad" label={t.contentVersion} onChangeText={(value) => updateField("version", value.replace(/[^0-9]/g, ""))} value={form.version} />
-            <AppText variant="section">{t.contentStatus}</AppText>
-            <View style={styles.chipWrap}>
-              <ChoiceChip label={t.draft} onPress={() => updateField("status", "draft")} selected={form.status === "draft"} />
-              <ChoiceChip label={t.published} onPress={() => updateField("status", "published")} selected={form.status === "published"} />
-            </View>
-            <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="save-outline" size={18} />} label={editingId ? t.adminUpdateContent : t.saveContent} loading={saving} onPress={submit} />
-          </AdminCard>
-
-          <View style={styles.publishedSection}>
-            <View style={{ gap: spacing.sm }}>
-              <AppText variant="section">{t.adminManageContent}</AppText>
-              <SecondaryButton label="Import article drafts" loading={saving && !editingId && !form.title} onPress={importDrafts} />
-            </View>
-            {error && !items.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={loadManagedContent} title={t.genericError} /> : null}
-            {loading && !items.length ? <Skeleton label={t.loading} /> : null}
-            {!loading && !error && !items.length ? <AppText style={styles.helper}>{t.noManagedContent}</AppText> : null}
-            {items.map((item) => (
-              <View key={item.id} style={styles.contentCard}>
-                <View style={styles.contentTop}>
-                  <View style={styles.contentIcon}><Ionicons color={colors.secondaryText} name="newspaper-outline" size={20} /></View>
-                  <View style={styles.contentCopy}>
-                    <AppText variant="card">{item.title}</AppText>
-                    <AppText style={styles.meta}>{item.language?.toUpperCase()} ? {item.category} ? v{item.version} ? {item.status === "published" ? formatDate(item.published_at, language) : t.draft}</AppText>
+              <AppText variant="section">{t.contentLanguage}</AppText>
+              <View style={styles.chipWrap}>
+                <ChoiceChip label="Kinyarwanda" onPress={() => updateField("language", "rw")} selected={form.language === "rw"} />
+                <ChoiceChip label="English" onPress={() => updateField("language", "en")} selected={form.language === "en"} />
+                <ChoiceChip label="Fran?ais" onPress={() => updateField("language", "fr")} selected={form.language === "fr"} />
+              </View>
+              <InputField label={t.contentCategory} onChangeText={(value) => updateField("category", value)} value={form.category} />
+              <InputField label={t.contentTitle} onChangeText={(value) => updateField("title", value)} value={form.title} />
+              <MultilineField label={t.contentSummary} onChangeText={(value) => updateField("summary", value)} value={form.summary} />
+              <MultilineField label={t.contentBody} onChangeText={(value) => updateField("body", value)} style={styles.bodyField} value={form.body} />
+              <InputField keyboardType="number-pad" label={t.contentVersion} onChangeText={(value) => updateField("version", value.replace(/[^0-9]/g, ""))} value={form.version} />
+              <AppText variant="section">{t.contentStatus}</AppText>
+              <View style={styles.chipWrap}>
+                <ChoiceChip label={t.draft} onPress={() => updateField("status", "draft")} selected={form.status === "draft"} />
+                <ChoiceChip label={t.published} onPress={() => updateField("status", "published")} selected={form.status === "published"} />
+              </View>
+              <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="save-outline" size={18} />} label={editingId ? t.adminUpdateContent : t.saveContent} loading={saving} onPress={submit} />
+            </AdminCard>
+          ) : (
+            <View style={styles.publishedSection}>
+              <PrimaryButton icon={<Ionicons color={colors.primaryButtonText} name="add-outline" size={19} />} label={t.adminAddContent} onPress={startNewContent} />
+              <View style={{ gap: spacing.sm }}>
+                <AppText variant="section">{t.adminManageContent}</AppText>
+                <SecondaryButton label="Import article drafts" loading={saving} onPress={importDrafts} />
+              </View>
+              {error && !items.length ? <ErrorState actionLabel={t.retry} description={error} onRetry={loadManagedContent} title={t.genericError} /> : null}
+              {loading && !items.length ? <Skeleton label={t.loading} /> : null}
+              {!loading && !error && !items.length ? <AppText style={styles.helper}>{t.noManagedContent}</AppText> : null}
+              {items.map((item) => (
+                <View key={item.id} style={styles.contentCard}>
+                  <View style={styles.contentTop}>
+                    <View style={styles.contentIcon}><Ionicons color={colors.secondaryText} name="newspaper-outline" size={20} /></View>
+                    <View style={styles.contentCopy}>
+                      <AppText variant="card">{item.title}</AppText>
+                      <AppText style={styles.meta}>{item.language?.toUpperCase()} ? {item.category} ? v{item.version} ? {item.status === "published" ? formatDate(item.published_at, language) : t.draft}</AppText>
+                    </View>
+                    <StatusPill label={item.status === "published" ? t.published : t.draft} tone={item.status === "published" ? "success" : "warning"} />
                   </View>
-                  <StatusPill label={item.status === "published" ? t.published : t.draft} tone={item.status === "published" ? "success" : "warning"} />
+                  <AppText style={styles.summary}>{item.summary}</AppText>
+                  <AppText style={styles.meta}>{item.source?.name}, {item.source?.authority}</AppText>
+                  <View style={styles.contentActions}>
+                    <Pressable accessibilityRole="button" onPress={() => editContent(item)} style={styles.actionButton}>
+                      <Ionicons color={colors.secondaryText} name="create-outline" size={18} />
+                      <AppText style={styles.actionLabel}>{t.adminEditContent}</AppText>
+                    </Pressable>
+                    <Pressable accessibilityRole="button" onPress={() => confirmDelete(item)} style={styles.actionButton}>
+                      <Ionicons color={colors.error} name="trash-outline" size={18} />
+                      <AppText style={styles.actionLabel}>{t.adminDeleteContent}</AppText>
+                    </Pressable>
+                  </View>
                 </View>
-                <AppText style={styles.summary}>{item.summary}</AppText>
-                <AppText style={styles.meta}>{item.source?.name}, {item.source?.authority}</AppText>
-                <View style={styles.contentActions}>
-                  <Pressable accessibilityRole="button" onPress={() => editContent(item)} style={styles.actionButton}>
-                    <Ionicons color={colors.secondaryText} name="create-outline" size={18} />
-                    <AppText style={styles.actionLabel}>{t.adminEditContent}</AppText>
-                  </Pressable>
-                  <Pressable accessibilityRole="button" onPress={() => confirmDelete(item)} style={styles.actionButton}>
-                    <Ionicons color={colors.error} name="trash-outline" size={18} />
-                    <AppText style={styles.actionLabel}>{t.adminDeleteContent}</AppText>
-                  </Pressable>
-                </View>
-              </View>
-            ))}
-          </View>
+              ))}
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

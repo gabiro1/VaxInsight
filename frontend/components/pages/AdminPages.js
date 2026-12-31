@@ -188,6 +188,7 @@ export function AdminContentPage() {
   const [form, setForm] = useState(empty);
   const [items, setItems] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [formVisible, setFormVisible] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -203,10 +204,12 @@ export function AdminContentPage() {
   useEffect(() => { load(); }, [load]);
   function edit(item) {
     setEditingId(item.id);
+    setFormVisible(true);
     setForm({ title: item.title || "", summary: item.summary || "", body: item.body || "", category: item.category || "", language: item.language || "en", status: item.status || "draft", version: String(item.version || 1), authority: item.source?.authority || "", name: item.source?.name || "", url: item.source?.url || "", jurisdiction: item.source?.jurisdiction || "" });
     setNotice(""); setError("");
   }
-  function reset() { setEditingId(null); setForm(empty); }
+  function showCreateForm() { setEditingId(null); setForm(empty); setFormVisible(true); setNotice(""); setError(""); }
+  function reset() { setEditingId(null); setForm(empty); setFormVisible(false); }
   async function importDrafts() {
     setSaving(true); setError(""); setNotice("");
     try { const created = await api.importArticleDrafts(token); setNotice(created?.length ? `Imported ${created.length} article draft${created.length === 1 ? "" : "s"}.` : "Article drafts are already in the registry."); await load(); }
@@ -230,27 +233,32 @@ export function AdminContentPage() {
     } catch (requestError) { setError(getApiErrorMessage(requestError)); }
     finally { setSaving(false); }
   }
-  return <AppShell role="administrator"><FaqSection scope="admin"/><PageHeader eyebrow="Vaccine content" title="Manage vaccine content and article drafts." description="Import the on-disk article drafts, then review, edit, publish, or delete managed records. Article drafts stay hidden from the public until medically reviewed and published through the article workflow." actions={<button className="secondaryButton" type="button" onClick={importDrafts} disabled={saving}>Import article drafts</button>} />
+  return <AppShell role="administrator"><FaqSection scope="admin"/><PageHeader eyebrow="Vaccine content" title="Manage vaccine content and article drafts." description="Import the on-disk article drafts, then review, edit, publish, or delete managed records. Article drafts stay hidden from the public until medically reviewed and published through the article workflow." actions={<><button className="primaryButton" type="button" onClick={showCreateForm}>Add content</button><button className="secondaryButton" type="button" onClick={importDrafts} disabled={saving}>Import article drafts</button></>} />
+    {error ? <div className="formError" role="alert">{error}</div> : null}
+    {notice ? <div className="formNotice"><CheckCircle2 size={17} /> {notice}</div> : null}
     <div className="workspaceGrid">
-      <section className="workspacePanel"><div className="panelHeader"><div><h2>{editingId ? "Edit content" : "Create content"}</h2><p>Source attribution is required for every record.</p></div>{editingId ? <button className="inlineLink" type="button" onClick={reset}>New record</button> : null}</div>
-        <form className="authForm" onSubmit={submit}>{error ? <div className="formError" role="alert">{error}</div> : null}{notice ? <div className="formNotice"><CheckCircle2 size={17} /> {notice}</div> : null}
-          <label className="formField"><span className="formLabel">Title</span><input className="formInput" value={form.title} onChange={(event) => update("title", event.target.value)} required /></label>
-          <label className="formField"><span className="formLabel">Category</span><input className="formInput" value={form.category} onChange={(event) => update("category", event.target.value)} required placeholder="article/tt-td or a content category" /></label>
-          <label className="formField"><span className="formLabel">Summary</span><textarea className="formTextarea" style={{ minHeight: 120 }} value={form.summary} onChange={(event) => update("summary", event.target.value)} required /></label>
-          <label className="formField"><span className="formLabel">Body (JSON for article/*, text for normal content)</span><textarea className="formTextarea" style={{ minHeight: 240, fontFamily: "monospace", fontSize: 12 }} value={form.body} onChange={(event) => update("body", event.target.value)} required /></label>
-          <div className="formFieldRow"><label className="formField"><span className="formLabel">Language</span><select className="formSelect" value={form.language} onChange={(event) => update("language", event.target.value)}><option value="en">English</option><option value="rw">Kinyarwanda</option><option value="fr">French</option></select></label><label className="formField"><span className="formLabel">Status</span><select className="formSelect" value={form.status} onChange={(event) => update("status", event.target.value)}><option value="draft">Draft</option><option value="published">Published</option></select></label><label className="formField"><span className="formLabel">Version</span><input className="formInput" type="number" min="1" value={form.version} onChange={(event) => update("version", event.target.value)} required /></label></div>
-          <div className="sectionRule"><p className="sectionLabel">Source attribution</p></div>
-          <div className="formFieldRow"><label className="formField"><span className="formLabel">Authority</span><input className="formInput" value={form.authority} onChange={(event) => update("authority", event.target.value)} required /></label><label className="formField"><span className="formLabel">Source name</span><input className="formInput" value={form.name} onChange={(event) => update("name", event.target.value)} required /></label></div>
-          <label className="formField"><span className="formLabel">Source URL</span><input className="formInput" type="url" value={form.url} onChange={(event) => update("url", event.target.value)} required placeholder="https://example.org/source" /></label>
-          <label className="formField"><span className="formLabel">Jurisdiction</span><input className="formInput" value={form.jurisdiction} onChange={(event) => update("jurisdiction", event.target.value)} required /></label>
-          <button className="primaryButton" type="submit" disabled={saving}>{saving ? "Saving..." : (editingId ? "Update content" : "Save content")} <ArrowRight size={16} /></button>
-        </form>
-      </section>
-      <section className="workspacePanel"><div className="panelHeader"><div><h2>Managed records</h2><p>Drafts and published records. Article drafts need medical review before public publication.</p></div></div>
-        {loading ? <LoadingState label="Loading content" /> : null}
-        {!loading && !items.length ? <EmptyWorkspace title="No managed content" description="Create a record or import the local article drafts." /> : null}
-        <div className="dataList">{items.map((item) => <article key={item.id} className="dataRow"><div className="dataRowMain"><div className="dataRowCopy"><p className="dataRowTitle">{item.title}</p><p className="dataRowDescription">{item.language?.toUpperCase()} ? {item.category} ? v{item.version} ? {item.status}</p></div><div style={{ display: "flex", gap: 10 }}><button className="inlineLink" type="button" onClick={() => edit(item)}>Edit</button><button className="inlineLink" type="button" onClick={() => remove(item)} style={{ color: "var(--danger, #b42318)" }}>Delete</button></div></div></article>)}</div>
-      </section>
+      {formVisible ? (
+        <section className="workspacePanel"><div className="panelHeader"><div><h2>{editingId ? "Edit content" : "Add content"}</h2><p>Source attribution is required for every record.</p></div><button className="inlineLink" type="button" onClick={reset}>Cancel</button></div>
+          <form className="authForm" onSubmit={submit}>
+            <label className="formField"><span className="formLabel">Title</span><input className="formInput" value={form.title} onChange={(event) => update("title", event.target.value)} required /></label>
+            <label className="formField"><span className="formLabel">Category</span><input className="formInput" value={form.category} onChange={(event) => update("category", event.target.value)} required placeholder="article/tt-td or a content category" /></label>
+            <label className="formField"><span className="formLabel">Summary</span><textarea className="formTextarea" style={{ minHeight: 120 }} value={form.summary} onChange={(event) => update("summary", event.target.value)} required /></label>
+            <label className="formField"><span className="formLabel">Body (JSON for article/*, text for normal content)</span><textarea className="formTextarea" style={{ minHeight: 240, fontFamily: "monospace", fontSize: 12 }} value={form.body} onChange={(event) => update("body", event.target.value)} required /></label>
+            <div className="formFieldRow"><label className="formField"><span className="formLabel">Language</span><select className="formSelect" value={form.language} onChange={(event) => update("language", event.target.value)}><option value="en">English</option><option value="rw">Kinyarwanda</option><option value="fr">French</option></select></label><label className="formField"><span className="formLabel">Status</span><select className="formSelect" value={form.status} onChange={(event) => update("status", event.target.value)}><option value="draft">Draft</option><option value="published">Published</option></select></label><label className="formField"><span className="formLabel">Version</span><input className="formInput" type="number" min="1" value={form.version} onChange={(event) => update("version", event.target.value)} required /></label></div>
+            <div className="sectionRule"><p className="sectionLabel">Source attribution</p></div>
+            <div className="formFieldRow"><label className="formField"><span className="formLabel">Authority</span><input className="formInput" value={form.authority} onChange={(event) => update("authority", event.target.value)} required /></label><label className="formField"><span className="formLabel">Source name</span><input className="formInput" value={form.name} onChange={(event) => update("name", event.target.value)} required /></label></div>
+            <label className="formField"><span className="formLabel">Source URL</span><input className="formInput" type="url" value={form.url} onChange={(event) => update("url", event.target.value)} required placeholder="https://example.org/source" /></label>
+            <label className="formField"><span className="formLabel">Jurisdiction</span><input className="formInput" value={form.jurisdiction} onChange={(event) => update("jurisdiction", event.target.value)} required /></label>
+            <button className="primaryButton" type="submit" disabled={saving}>{saving ? "Saving..." : (editingId ? "Update content" : "Save content")} <ArrowRight size={16} /></button>
+          </form>
+        </section>
+      ) : (
+        <section className="workspacePanel"><div className="panelHeader"><div><h2>Managed records</h2><p>Drafts and published records. Article drafts need medical review before public publication.</p></div></div>
+          {loading ? <LoadingState label="Loading content" /> : null}
+          {!loading && !items.length ? <EmptyWorkspace title="No managed content" description="Add a record or import the local article drafts." /> : null}
+          <div className="dataList">{items.map((item) => <article key={item.id} className="dataRow"><div className="dataRowMain"><div className="dataRowCopy"><p className="dataRowTitle">{item.title}</p><p className="dataRowDescription">{item.language?.toUpperCase()} ? {item.category} ? v{item.version} ? {item.status}</p></div><div style={{ display: "flex", gap: 10 }}><button className="inlineLink" type="button" onClick={() => edit(item)}>Edit</button><button className="inlineLink" type="button" onClick={() => remove(item)} style={{ color: "var(--danger, #b42318)" }}>Delete</button></div></div></article>)}</div>
+        </section>
+      )}
     </div>
   </AppShell>;
 }

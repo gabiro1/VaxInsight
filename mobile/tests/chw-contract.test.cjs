@@ -45,7 +45,8 @@ test("administrators get the administration dashboard in the primary navbar slot
   assert.match(dashboard, /label=\{t\.adminManageContent\}/);
   assert.match(content, /api\.createVaccineContent/);
   assert.match(content, /status: form\.status/);
-  assert.match(content, /adminAddAnotherContent/);
+  assert.match(content, /adminAddContent/);
+  assert.match(content, /formVisible \? \(/);
   assert.match(content, /setForm\(\{ \.\.\.initialForm \}\)/);
   assert.match(navigator, /name="AdminNarrativeImport"/);
   assert.match(dashboard, /navigate\("AdminNarrativeImport"\)/);
